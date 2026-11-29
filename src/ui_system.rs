@@ -1,6 +1,5 @@
 use imgui::{Context, FontConfig, FontGlyphRanges, FontSource, StyleColor, StyleStackToken, Ui};
 use imgui_winit_support::{HiDpiMode, WinitPlatform};
-use winit::keyboard::NamedKey::DisplaySwap;
 use winit::window::Window;
 use imgui::internal::RawWrapper;
 
@@ -54,6 +53,7 @@ pub struct UiSystem {
     selected_bone: usize,
     open_bone_windows: Vec<usize>,
     tiled_windows: Vec<(usize, usize)>,
+    dragged_bone_window: Option<usize>,
 }
 
 
@@ -585,6 +585,7 @@ impl UiSystem {
             selected_bone: 0,
             open_bone_windows: Vec::new(),
             tiled_windows: Vec::new(),
+            dragged_bone_window: None,
         })
     }
 
@@ -799,9 +800,116 @@ impl UiSystem {
         Ok(command_buffer)
     }
 
-    unsafe fn set_tiling_zone() {
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    unsafe fn draw_menu_bar(ui: &Ui, show_bone_search: &mut bool, display_size: [f32; 2]) {
+        let menu_label = "Bones";
+        let btn_h: f32 = 24.0;
+        let btn_w: f32 = (ui.calc_text_size(menu_label)[0] + 24.0).max(70.0);
+
+        let start_x = ((display_size[0] - btn_w) * 0.5).max(8.0);
+        let start_y = ((MENU_BAR_SIZE_PX - btn_h) * 0.5).max(2.0);
+        let popup_id = "##bones_dropdown";
+
+        let _padding = ui.push_style_var(imgui::StyleVar::WindowPadding([display_size[0] * 0.33, 0.0]));
+        let _background = ui.push_style_color(imgui::StyleColor::WindowBg, [0.05, 0.055, 0.065, 0.98]);
+        let _popup_rounding = ui.push_style_var(imgui::StyleVar::PopupRounding(3.0));
+        let _popup_border = ui.push_style_var(imgui::StyleVar::PopupBorderSize(1.0));
+        let _frame_rounding = ui.push_style_var(imgui::StyleVar::FrameRounding(3.0));
+        let _item_spacing = ui.push_style_var(imgui::StyleVar::ItemSpacing([8.0, 6.0]));
+        let _btn_idle = ui.push_style_color(imgui::StyleColor::Button, [0.0, 0.0, 0.0, 0.0]);
+        let _btn_hover = ui.push_style_color(imgui::StyleColor::ButtonHovered, [0.0, 0.0, 0.0, 0.0]);
+        let _btn_active = ui.push_style_color(imgui::StyleColor::ButtonActive, [1.0, 1.0, 1.0, 0.08]);
+
+        ui.window("Editor")
+            .size([display_size[0], MENU_BAR_SIZE_PX], imgui::Condition::Always)
+            .position([0.0, 0.0], imgui::Condition::Always)
+            .flags(
+                imgui::WindowFlags::NO_MOVE
+                    | imgui::WindowFlags::NO_COLLAPSE
+                    | imgui::WindowFlags::NO_TITLE_BAR
+                    | imgui::WindowFlags::NO_RESIZE
+                    | imgui::WindowFlags::NO_SCROLLBAR
+                    | imgui::WindowFlags::NO_SCROLL_WITH_MOUSE,
+            )
+            .build(|| {
+                ui.set_cursor_pos([start_x, start_y]);
+
+                if ui.button_with_size(menu_label, [btn_w, btn_h]) || ui.is_item_hovered() {
+                    ui.open_popup(popup_id);
+                }
+
+                let item_min = ui.item_rect_min();
+                // Positionne le menu déroulant juste en dessous de la barre du haut
+                unsafe {
+                    imgui::sys::igSetNextWindowPos(
+                        imgui::sys::ImVec2 {
+                            x: item_min[0],
+                            y: MENU_BAR_SIZE_PX + 2.0,
+                        },
+                        imgui::sys::ImGuiCond_Always as i32,
+                        imgui::sys::ImVec2 { x: 0.0, y: 0.0 },
+                    );
+                }
+
+                let _menu_pad = ui.push_style_var(imgui::StyleVar::WindowPadding([10.0, 8.0]));
+                ui.popup(popup_id, || {
+                    if ui.menu_item("Search bone") {
+                        *show_bone_search = true;
+                    }
+                });
+                drop(_menu_pad);
+            });
+
+        drop(_btn_active);
+        drop(_btn_hover);
+        drop(_btn_idle);
+        drop(_item_spacing);
+        drop(_frame_rounding);
+        drop(_popup_border);
+        drop(_popup_rounding);
+        drop(_padding);
+        drop(_background);
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     pub unsafe fn draw_window(app: &mut App) -> Result<()> {
         // Render UI
@@ -813,76 +921,7 @@ impl UiSystem {
 
 
             // -- Menu Bar --------------------------------------------------------------------
-            let menu_label = "Bones";
-            let btn_h: f32 = 24.0;
-            let btn_w: f32 = (ui.calc_text_size(menu_label)[0] + 24.0).max(70.0);
-
-            let start_x = ((display_size[0] - btn_w) * 0.5).max(8.0);
-            let start_y = ((MENU_BAR_SIZE_PX - btn_h) * 0.5).max(2.0);
-            let popup_id = "##bones_dropdown";
-
-            let _padding = ui.push_style_var(imgui::StyleVar::WindowPadding([display_size[0] * 0.33, 0.0]));
-            let _background = ui.push_style_color(imgui::StyleColor::WindowBg, [0.05, 0.055, 0.065, 0.98]);
-            let _popup_rounding = ui.push_style_var(imgui::StyleVar::PopupRounding(3.0));
-            let _popup_border = ui.push_style_var(imgui::StyleVar::PopupBorderSize(1.0));
-            let _frame_rounding = ui.push_style_var(imgui::StyleVar::FrameRounding(3.0));
-            let _item_spacing = ui.push_style_var(imgui::StyleVar::ItemSpacing([8.0, 6.0]));
-            let _btn_idle = ui.push_style_color(imgui::StyleColor::Button, [0.0, 0.0, 0.0, 0.0]);
-            let _btn_hover = ui.push_style_color(imgui::StyleColor::ButtonHovered, [0.0, 0.0, 0.0, 0.0]);
-            let _btn_active = ui.push_style_color(imgui::StyleColor::ButtonActive, [1.0, 1.0, 1.0, 0.08]);
-
-            ui.window("Editor")
-                .size([display_size[0], MENU_BAR_SIZE_PX], imgui::Condition::Always)
-                .position([0.0, 0.0], imgui::Condition::Always)
-                .flags(
-                    imgui::WindowFlags::NO_MOVE
-                        | imgui::WindowFlags::NO_COLLAPSE
-                        | imgui::WindowFlags::NO_TITLE_BAR
-                        | imgui::WindowFlags::NO_RESIZE
-                        | imgui::WindowFlags::NO_SCROLLBAR
-                        | imgui::WindowFlags::NO_SCROLL_WITH_MOUSE,
-                )
-                .build(|| {
-                    ui.set_cursor_pos([start_x, start_y]);
-
-                    if ui.button_with_size(menu_label, [btn_w, btn_h]) || ui.is_item_hovered() {
-                        ui.open_popup(popup_id);
-                    }
-
-                    let item_min = ui.item_rect_min();
-                    // Positionne le menu déroulant juste en dessous de la barre du haut
-                    unsafe {
-                        imgui::sys::igSetNextWindowPos(
-                            imgui::sys::ImVec2 {
-                                x: item_min[0],
-                                y: MENU_BAR_SIZE_PX + 2.0,
-                            },
-                            imgui::sys::ImGuiCond_Always as i32,
-                            imgui::sys::ImVec2 { x: 0.0, y: 0.0 },
-                        );
-                    }
-
-                    let _menu_pad = ui.push_style_var(imgui::StyleVar::WindowPadding([10.0, 8.0]));
-                    ui.popup(popup_id, || {
-                        if ui.menu_item("Search bone") {
-                            app.ui_system.show_bone_search = true;
-                        }
-                    });
-                    drop(_menu_pad);
-                });
-
-            drop(_btn_active);
-            drop(_btn_hover);
-            drop(_btn_idle);
-            drop(_item_spacing);
-            drop(_frame_rounding);
-            drop(_popup_border);
-            drop(_popup_rounding);
-            drop(_padding);
-            drop(_background);
-
-
-
+            UiSystem::draw_menu_bar(ui, &mut app.ui_system.show_bone_search, display_size);
 
             // -- Search Bone Window --------------------------------------------------------------------
             // Search Bone Window
@@ -935,6 +974,7 @@ impl UiSystem {
             }
 
             // -- Tiling and Windows --------------------------------------------------------------------
+            // Get bone count and tiling zones
             let zones = set_tiling_zone(display_size);
             let bone_count = app.skeleton.bones().len();
 
@@ -958,17 +998,24 @@ impl UiSystem {
                     .count()
             };
 
+            // Update Struct and Helper Var
             let mut slot_in_zone: [usize; 2] = [0, 0];
             let mut pending_tile_set: Vec<(usize, usize)> = Vec::new();
             let mut pending_tile_remove: Vec<usize> = Vec::new();
             let mut pending_color_update: Vec<(usize, Rgba)> = Vec::new();
             let mut still_open: Vec<usize> = Vec::new();
 
+            // Var to check if dragging
+            let mouse_down_left = ui.is_mouse_down(imgui::MouseButton::Left);
+            let mut next_dragged_bone: Option<usize> = None;
+
             for (i, &bone_idx) in app.ui_system.open_bone_windows.iter().enumerate() {
+                // Get bone
                 let Some(bone) = app.skeleton.bones().get(bone_idx) else {
                     continue;
                 };
 
+                // Init Var for colors
                 let colors = bone.color();
                 let mut rgb: [f32; 4] = [
                     colors.r as f32 / 255.0,
@@ -976,6 +1023,7 @@ impl UiSystem {
                     colors.b as f32 / 255.0,
                     colors.a as f32 / 255.0,
                 ];
+
 
                 let mut color_changed = false;
                 let window_title = format!("Bone: {}##bone_{}", bone.label(), bone_idx);
@@ -990,8 +1038,8 @@ impl UiSystem {
                     .map(|(_, z)| *z);
 
                 let mut next_zone_id: Option<usize> = current_zone_id;
-                let mut request_untile = false;
 
+                // Calculate the size we will use for the first time we open the window
                 let free_size = [display_size[0] / 6.0, display_size[1] / 4.0];
                 let free_pos = [
                     (display_size[0] / 2.0) + (i as f32 * 20.0),
@@ -1000,24 +1048,35 @@ impl UiSystem {
 
                 let mut win_size = free_size;
                 let mut win_pos = free_pos;
-                let mut dragging_window = false;
 
                 let mut builder = ui.window(&window_title).opened(&mut is_open);
                 let _style: StyleStackToken<'_>;
 
+                let was_dragged = app.ui_system.dragged_bone_window == Some(bone_idx);
+                let mut dragging_window = false;
+
                 // Check if tiled or free and create appropriate builder
                 if let Some(z_id) = current_zone_id {
+                    // Get the zone
                     let zone = zones.iter().find(|z| z.id == z_id).unwrap_or(&zones[0]);
+                    // Count how many window in zone
                     let z_count = count_in_zone(zone.id).max(1);
+                    // Calculate size of window in zone
                     let item_h = zone.height / z_count as f32;
+                    // Calculate position of window in zone
                     let y = zone.y + (slot_in_zone[zone.id] as f32) * item_h;
                     slot_in_zone[zone.id] += 1;
 
-                    builder = builder
-                        .position([zone.x, y], imgui::Condition::Always)
-                        .size([zone.width, item_h], imgui::Condition::Always);
+                    // If the window wasn't dragged --> tiled window builder
+                    if !was_dragged {
+                        builder = builder
+                            .position([zone.x, y], imgui::Condition::Always)
+                            .size([zone.width, item_h], imgui::Condition::Always);
+                    }
+
                     _style = UiSystem::set_style_tiled(ui);
                 } else {
+                    // If window not in tiled zone --> free window builder
                     builder = builder
                         .position(free_pos, imgui::Condition::FirstUseEver)
                         .size(free_size, imgui::Condition::FirstUseEver);
@@ -1028,13 +1087,15 @@ impl UiSystem {
                 builder.build(|| {
                     win_pos = ui.window_pos();
                     win_size = ui.window_size();
-                    dragging_window =
-                        ui.is_window_hovered() && ui.is_mouse_dragging(imgui::MouseButton::Left);
+
+                    if mouse_down_left
+                        && ui.is_mouse_dragging(imgui::MouseButton::Left)
+                        && (was_dragged || ui.is_window_hovered() || ui.is_window_focused()) {
+                        dragging_window = true;
+                        next_dragged_bone = Some(bone_idx);
+                    }
 
                     ui.text("Change color !");
-                    if current_zone_id.is_some() && ui.small_button("untile") {
-                        request_untile = true;
-                    }
 
                     let picker_id = format!("##picker_{}", bone_idx);
                     if ui.color_picker4(&picker_id, &mut rgb) {
@@ -1045,22 +1106,20 @@ impl UiSystem {
                 // Get the zone if the window moves in one
                 let matched_zone = zones
                     .iter()
-                    .find(|z| z.contains_window(win_pos, win_size))
+                    .find(|z| z.contains_window(win_pos, win_size, 25.0))
                     .map(|z| z.id);
 
-                if !is_open || request_untile {
+                if !is_open {
                     next_zone_id = None;
-                } else if let Some(z_id) = matched_zone {
-                    // If it's already tiled, we untile it only if we move it
-                    if let Some(cur_z) = current_zone_id {
-                        if dragging_window && cur_z != z_id {
-                            next_zone_id = Some(z_id);
-                        }
-                    } else {
+                } else if let Some(cur_z) = current_zone_id {
+                    let cur_zone = zones.iter().find(|z| z.id == cur_z).unwrap_or(&zones[0]);
+                    if dragging_window && !cur_zone.contains_window(win_pos, win_size, 25.0) {
+                        next_zone_id = None;
+                    } else if !mouse_down_left && let Some(z_id) = matched_zone && z_id != cur_z {
                         next_zone_id = Some(z_id);
                     }
-                } else if current_zone_id.is_some() && dragging_window {
-                    next_zone_id = None;
+                } else if !mouse_down_left && let Some(z_id) = matched_zone {
+                    next_zone_id = Some(z_id);
                 }
 
                 match (current_zone_id, next_zone_id) {
@@ -1092,6 +1151,7 @@ impl UiSystem {
 
             // Apply changes after the loop
             app.ui_system.open_bone_windows = still_open;
+            app.ui_system.dragged_bone_window = next_dragged_bone;
 
             for bone_idx in pending_tile_remove {
                 app.ui_system.tiled_windows.retain(|(idx, _)| *idx != bone_idx);
@@ -1117,144 +1177,6 @@ impl UiSystem {
             }
         }
 
-        //     // Free and tiled windows
-        //     let bone_count = app.skeleton.bones().len();
-        //     let snap_zone_x = display_size[0] * 0.80;
-        //
-        //     // Get tiled windows that are still displayed
-        //     app.ui_system
-        //         .tiled_windows
-        //         .retain(|(idx, _)| *idx < bone_count && app.ui_system.open_bone_windows.contains(idx));
-        //
-        //     // Count the number of tiled windows
-        //     let tiled_count = app.ui_system.tiled_windows.len();
-        //
-        //     let tiled_height = if tiled_count > 0 {
-        //         display_size[1] / tiled_count as f32
-        //     } else {
-        //         0.0
-        //     };
-        //
-        //     let mut tiled_slot: usize = 0;
-        //     let mut pending_tile_update : Vec<(usize, bool)> = Vec::new();
-        //     let mut pending_color_update : Vec<(usize, Rgba)> = Vec::new();
-        //     let mut still_open: Vec<usize> = Vec::new();
-        //
-        //     // Draw all windows to change bones color
-        //     for (i, &bone_idx) in app.ui_system.open_bone_windows.iter().enumerate() {
-        //         let Some(bone) = app.skeleton.bones().get(bone_idx) else {
-        //             continue;
-        //         };
-        //         // Get the rgb color of the actual bone
-        //         let colors = bone.color();
-        //         let mut rgb: [f32;4] = [
-        //             colors.r as f32 / 255.0,
-        //             colors.g as f32 / 255.0,
-        //             colors.b as f32 / 255.0,
-        //             colors.a as f32 / 255.0
-        //         ];
-        //
-        //         // Var to see if color has changed
-        //         let mut color_changed = false;
-        //         // Var to get the right window title
-        //         let window_title = format!("Color: {}##bone_color_{}", bone.label(), bone_idx);
-        //         // Var to see if window is still open
-        //         let mut is_open = true;
-        //         // See if the window is tiled
-        //         let is_tiled = *app.ui_system.tiled_windows.get(&bone_idx).unwrap_or(&false);
-        //         let mut next_tiled = is_tiled;
-        //
-        //         let free_size = [display_size[0] / 6.0, display_size[1] / 4.0];
-        //         let free_pos = [(display_size[0] / 2.0) + (i as f32 * 20.0), (display_size[1] / 4.0) + (i as f32 * 20.0)];
-        //
-        //         let mut win_size = free_size;
-        //         let mut win_pos = free_pos;
-        //         let mut dragging_window = false;
-        //
-        //         let mut builder = ui
-        //             .window(&window_title)
-        //             .opened(&mut is_open);
-        //
-        //         let _style: StyleStackToken<'_>;
-        //
-        //         if is_tiled {
-        //             let y = (tiled_slot as f32) * tiled_height;
-        //             tiled_slot += 1;
-        //             builder = builder
-        //                 .position([snap_zone_x, y], imgui::Condition::Always)
-        //                 .size([display_size[0] - snap_zone_x, tiled_height], imgui::Condition::Always);
-        //             _style = UiSystem::set_style_tiled(&ui);
-        //         } else {
-        //             builder = builder
-        //                 .position(free_pos, imgui::Condition::FirstUseEver)
-        //                 .size(free_size, imgui::Condition::FirstUseEver);
-        //             _style = UiSystem::set_style_window(&ui);
-        //         };
-        //
-        //         builder.build(|| {
-        //             win_pos = ui.window_pos();
-        //             win_size = ui.window_size();
-        //             dragging_window = ui.is_window_hovered()
-        //                 && ui.is_mouse_dragging(imgui::MouseButton::Left);
-        //
-        //
-        //             // Color selector for the bone
-        //             ui.text("Change color !");
-        //             if is_tiled && ui.small_button("untile") {
-        //                 next_tiled = false;
-        //             }
-        //
-        //             let picker_id = format!("##picker_{}", bone_idx);
-        //             if ui.color_picker4(&picker_id, &mut rgb) {
-        //                 color_changed = true;
-        //             }
-        //         });
-        //
-        //         let right_edge = win_pos[0] + win_size[0];
-        //         let enters_right_zone = right_edge >= display_size[0];
-        //
-        //         if !is_tiled && enters_right_zone {
-        //             next_tiled = true;
-        //         } else if is_tiled && dragging_window && win_pos[0] < snap_zone_x - 20.0 {
-        //             next_tiled = false;
-        //         }
-        //
-        //         if next_tiled != is_tiled {
-        //             pending_tile_update.push((bone_idx, next_tiled));
-        //         }
-        //
-        //         if is_open {
-        //             still_open.push(bone_idx);
-        //         }
-        //
-        //         if color_changed {
-        //             pending_color_update.push((
-        //                 bone_idx,
-        //                 Rgba {
-        //                     r: (rgb[0] * 255.0).round() as u8,
-        //                     g: (rgb[1] * 255.0).round() as u8,
-        //                     b: (rgb[2] * 255.0).round() as u8,
-        //                     a: (rgb[3] * 255.0).round() as u8
-        //                 }
-        //             ));
-        //         }
-        //         drop(_style);
-        //     }
-        //
-        //     // Close windows that need to be closed
-        //     app.ui_system.open_bone_windows = still_open;
-        //
-        //     for (bone_idx, tiled) in pending_tile_update {
-        //         app.ui_system.tiled_windows.insert(bone_idx, tiled);
-        //     }
-        //
-        //     // Change bone color if the color has been changed
-        //     for (bone_idx, new_color) in pending_color_update {
-        //         if let Some(bone) = app.skeleton.bones_mut().get_mut(bone_idx) {
-        //             bone.change_color(new_color);
-        //         }
-        //     }
-        // }
         Ok(())
     }
 
@@ -1285,18 +1207,19 @@ struct TilingZone {
 }
 
 impl TilingZone {
-    fn contains_window(&self, win_pos: [f32; 2], win_size: [f32; 2]) -> bool {
+    fn contains_window(&self, win_pos: [f32; 2], win_size: [f32; 2], margin: f32) -> bool {
         if self.id == 0 {
-            return win_pos[0] <= self.x;
+            win_pos[0] <= self.x + margin
         } else if self.id == 1 {
-            return win_pos[0] + win_size[0] >= self.x + self.width;
+            (win_pos[0] + win_size[0]) >= self.x + self.width - margin
+        } else {
+            false
         }
-        false
     }
 }
 
 unsafe fn set_tiling_zone(display_size: [f32; 2]) -> [TilingZone; 2] {
-    let top_y = MENU_BAR_SIZE_PX;
+    let top_y = MENU_BAR_SIZE_PX + 1.0;
     let usable_h = (display_size[1] - top_y).max(50.0);
     let zone_w = (display_size[0] * 0.20).max(140.0);
 
