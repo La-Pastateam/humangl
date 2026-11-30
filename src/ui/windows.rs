@@ -237,21 +237,29 @@ unsafe fn draw_search_bone_window(
         ctx,
         changes,
         |ui| {
+            let _search_width = ui.push_item_width(-1.0);
+
             ui.input_text("##search_bone", search_query)
                 .hint("Type a bone name...")
                 .build();
 
+            drop(_search_width);
+
             ui.separator();
 
-            let query = search_query.to_lowercase();
-            for (idx, label) in &bones_list {
-                if query.is_empty() || label.to_lowercase().contains(&query) {
-                    let is_selected = selected_bone == *idx;
-                    if ui.selectable_config(label).selected(is_selected).build() {
-                        action = SearchBoneAction::OpenBone(*idx);
+            ui.child_window("##search_results")
+                .size([0.0, 0.0])
+                .build(|| {
+                    let query = search_query.to_lowercase();
+                    for (idx, label) in &bones_list {
+                        if query.is_empty() || label.to_lowercase().contains(&query) {
+                            let is_selected = selected_bone == *idx;
+                            if ui.selectable_config(label).selected(is_selected).build() {
+                                action = SearchBoneAction::OpenBone(*idx);
+                            }
+                        }
                     }
-                }
-            }
+            });
         },
     );
 
