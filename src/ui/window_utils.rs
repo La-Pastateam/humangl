@@ -1,5 +1,6 @@
 use crate::model::Skeleton;
 use crate::utils::color::Rgba;
+use crate::utils::math::Vector3;
 use crate::app::App;
 
 use super::menu_bar::MenuBarAction;
@@ -16,6 +17,7 @@ pub fn apply_frame_actions(
     mut still_open: Vec<usize>,
     changes: PendingTilingChanges,
     color_updates: Vec<(usize, Rgba)>,
+    dimension_updates: Vec<(usize, Vector3)>,
 ) {
 
     // Check if we need to open Search Bone window next frame
@@ -39,12 +41,21 @@ pub fn apply_frame_actions(
     cleanup_tiled_windows(app);
     apply_tiling_changes(app, changes);
     apply_color_updates(app, color_updates);
+    apply_dimension_updates(app, dimension_updates);
 }
 
 fn apply_color_updates(app: &mut App, updates: Vec<(usize, Rgba)>) {
     for (bone_idx, new_color) in updates {
         if let Some(bone) = app.skeleton.bones_mut().get_mut(bone_idx) {
             bone.change_color(new_color);
+        }
+    }
+}
+
+fn apply_dimension_updates(app: &mut App, updates: Vec<(usize, Vector3)>) {
+    for (bone_idx, new_color) in updates {
+        if let Some(bone) = app.skeleton.bones_mut().get_mut(bone_idx) {
+            bone.change_dimension(new_color);
         }
     }
 }

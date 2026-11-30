@@ -3,6 +3,7 @@ use anyhow::Result;
 use crate::model::Skeleton;
 use crate::app::App;
 use crate::utils::color::Rgba;
+use crate::utils::math::Vector3;
 
 use super::window_utils::{apply_frame_actions, collect_windows};
 use super::setup::UiSystem;
@@ -60,6 +61,7 @@ impl UiSystem {
         // Vec to store pending updates
         let mut changes = PendingTilingChanges::new();
         let mut color_updates: Vec<(usize, Rgba)> = Vec::new();
+        let mut dimension_updates: Vec<(usize, Vector3)> = Vec::new();
         let mut still_open: Vec<usize> = Vec::new();
         let mut search_action = SearchBoneAction::None;
 
@@ -78,6 +80,7 @@ impl UiSystem {
                         &mut ctx,
                         &mut changes,
                         &mut color_updates,
+                        &mut dimension_updates,
                         &mut still_open,
                     );
                 }
@@ -107,6 +110,7 @@ impl UiSystem {
             still_open,
             changes,
             color_updates,
+            dimension_updates,
         );
 
 
@@ -128,6 +132,7 @@ unsafe fn draw_bone_window(
     ctx: &mut TilingFrameCtx<'_>,
     changes: &mut PendingTilingChanges,
     pending_color_update: &mut Vec<(usize, Rgba)>,
+    pending_dimension_update: &mut Vec<(usize, Vector3)>,
     still_open: &mut Vec<usize>,
 ) {
     // Get bone
@@ -144,7 +149,14 @@ unsafe fn draw_bone_window(
         colors.a as f32 / 255.0,
     ];
 
+    //Init var for dimensions
+    let dimensions = bone.dimension();
+    let mut temp_dim: [f32; 3] = [dimensions.x, dimensions.y, dimensions.z];
+
+
+
     let mut color_changed = false;
+    let mut dimension_changed = false;
     let window_title = format!("Bone: {}##bone_{}", bone.label(), bone_idx);
     let mut is_open = true;
 
@@ -169,7 +181,15 @@ unsafe fn draw_bone_window(
         ctx,
         changes,
         |ui| {
-            ui.text("Change color !");
+            ui.text("Dimension");
+            let dim_id = format!("##dim_{}", bone_idx);
+            if ui.input_float3(dim_id, &mut temp_dim).build() {
+                dimension_changed = true;
+            }
+
+            ui.separator();
+
+            ui.text("Color");
             let picker_id = format!("##picker_{}", bone_idx);
             if ui.color_picker4(&picker_id, &mut rgb) {
                 color_changed = true;
@@ -190,6 +210,17 @@ unsafe fn draw_bone_window(
                 g: (rgb[1] * 255.0).round() as u8,
                 b: (rgb[2] * 255.0).round() as u8,
                 a: (rgb[3] * 255.0).round() as u8,
+            },
+        ));
+    }
+
+    if dimension_changed {
+        pending_dimension_update.push((
+            bone_idx,
+            Vector3 {
+                x: temp_dim[0],
+                y: temp_dim[1],
+                z: temp_dim[2],
             },
         ));
     }

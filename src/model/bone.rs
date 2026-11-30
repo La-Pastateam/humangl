@@ -91,12 +91,20 @@ impl Bone {
         self.color = color;
     }
 
+    pub fn change_dimension(&mut self, dimension: Vector3) {
+        self.dimension = dimension;
+    }
+
     pub fn id(&self) -> usize {
         self.id
     }
 
     pub fn color(&self) -> Rgba {
         self.color
+    }
+
+    pub fn dimension(&self) -> Vector3 {
+        self.dimension
     }
 
     pub fn label(&self) -> &String {
