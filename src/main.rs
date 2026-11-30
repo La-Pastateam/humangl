@@ -28,7 +28,7 @@ mod parser;
 mod utils;
 mod vulkan;
 
-mod ui_system;
+mod ui;
 mod matrix_stack;
 
 // ── Entry Point ───────────────────────────────────────────────────────────────
