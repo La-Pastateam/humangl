@@ -46,7 +46,7 @@ impl UiSystem {
         let dragged_window = app.ui_system.dragged_window;
 
         let windows = collect_windows(
-            &app.human.skeleton(),
+            app.human.skeleton(),
             &open_bones,
             show_search,
             &tiled_windows,
@@ -75,7 +75,7 @@ impl UiSystem {
                 WindowType::Bone { list_idx, bone_idx } => {
                     draw_bone_window(
                         ui,
-                        &app.human.skeleton(),
+                        app.human.skeleton(),
                         list_idx,
                         bone_idx,
                         &open_bones,
@@ -92,7 +92,7 @@ impl UiSystem {
                 WindowType::SearchBone => {
                     search_action = draw_search_bone_window(
                         ui,
-                        &app.human.skeleton(),
+                        app.human.skeleton(),
                         &mut show_search,
                         &mut search_query,
                         selected_bone,

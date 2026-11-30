@@ -1,8 +1,8 @@
 use imgui::StyleStackToken;
 
-use crate::{app::App};
 use super::menu_bar::MenuBarLayout;
 use super::setup::UiSystem;
+use crate::app::App;
 
 const TILE_MARGIN_PX: f32 = 25.0;
 
@@ -130,19 +130,21 @@ fn evaluate_tile_transition(
 
     if let Some(cur_zone_id) = current_zone_id {
         // If the window is already in a tiling zone
-        let cur_zone = zones.iter().find(|z| z.id == cur_zone_id).unwrap_or(&zones[0]);
+        let cur_zone = zones
+            .iter()
+            .find(|z| z.id == cur_zone_id)
+            .unwrap_or(&zones[0]);
         // Check if the window is still in the tiling zone and is getting dragged
         if dragging_window && !cur_zone.contains_window(win_pos, win_size, margin) {
             return None;
         }
         // Check if the user let go the window, if it's in a tiling zone different from the base
         // one, get the zone id
-        if !mouse_down_left {
-            if let Some(z_id) = matched_zone {
-                if z_id != cur_zone_id {
-                    return Some(z_id);
-                }
-            }
+        if !mouse_down_left
+            && let Some(z_id) = matched_zone
+            && z_id != cur_zone_id
+        {
+            return Some(z_id);
         }
         Some(cur_zone_id)
     } else if !mouse_down_left {
@@ -164,7 +166,9 @@ pub fn cleanup_tiled_windows(app: &mut App) {
     });
 
     let mut seen = std::collections::HashSet::new();
-    app.ui_system.tiled_windows.retain(|(w_id, _)| seen.insert(*w_id));
+    app.ui_system
+        .tiled_windows
+        .retain(|(w_id, _)| seen.insert(*w_id));
 }
 
 // Apply changes in tiled_windows vec if there is any
@@ -190,7 +194,6 @@ pub fn apply_tiling_changes(app: &mut App, changes: PendingTilingChanges) {
         }
     }
 }
-
 
 pub struct TileableWindowSpec<'a> {
     pub id: TileWindowId,
