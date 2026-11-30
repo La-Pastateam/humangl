@@ -94,6 +94,10 @@ impl Human {
         &self.skeleton
     }
 
+    pub fn skeleton_mut(&mut self) -> &mut Skeleton {
+        &mut self.skeleton
+    }
+
     pub fn label(&self) -> &String {
         &self.label
     }
