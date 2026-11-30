@@ -1,17 +1,17 @@
 use anyhow::Result;
 
-use crate::model::Skeleton;
 use crate::app::App;
+use crate::model::Skeleton;
 use crate::utils::color::Rgba;
 use crate::utils::math::Vector3;
 
-use super::window_utils::{apply_frame_actions, collect_windows};
-use super::setup::UiSystem;
 use super::menu_bar::MenuBarLayout;
-use super::tiling::{    PendingTilingChanges, TileWindowId, set_tiling_zone,
-                        TilingFrameCtx, TileableWindowSpec, draw_tileable_window
+use super::setup::UiSystem;
+use super::tiling::{
+    PendingTilingChanges, TileWindowId, TileableWindowSpec, TilingFrameCtx, draw_tileable_window,
+    set_tiling_zone,
 };
-
+use super::window_utils::{apply_frame_actions, collect_windows};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SearchBoneAction {
@@ -45,7 +45,12 @@ impl UiSystem {
         let tiled_windows = app.ui_system.tiled_windows.clone();
         let dragged_window = app.ui_system.dragged_window;
 
-        let windows = collect_windows(&app.skeleton, &open_bones, show_search, &tiled_windows);
+        let windows = collect_windows(
+            &app.human.skeleton(),
+            &open_bones,
+            show_search,
+            &tiled_windows,
+        );
 
         // Prepare an array to save how many window in each tiling zone
         let mut slot_in_zone = [0; 2];
@@ -65,13 +70,12 @@ impl UiSystem {
         let mut still_open: Vec<usize> = Vec::new();
         let mut search_action = SearchBoneAction::None;
 
-
         for window in windows {
             match window {
-                WindowType::Bone {list_idx, bone_idx} => {
+                WindowType::Bone { list_idx, bone_idx } => {
                     draw_bone_window(
                         ui,
-                        &app.skeleton,
+                        &app.human.skeleton(),
                         list_idx,
                         bone_idx,
                         &open_bones,
@@ -88,7 +92,7 @@ impl UiSystem {
                 WindowType::SearchBone => {
                     search_action = draw_search_bone_window(
                         ui,
-                        &app.skeleton,
+                        &app.human.skeleton(),
                         &mut show_search,
                         &mut search_query,
                         selected_bone,
@@ -113,12 +117,9 @@ impl UiSystem {
             dimension_updates,
         );
 
-
         Ok(())
     }
 }
-
-
 
 // Draw each Modif Bone window
 unsafe fn draw_bone_window(
@@ -137,7 +138,7 @@ unsafe fn draw_bone_window(
 ) {
     // Get bone
     let Some(bone) = skeleton.bones().get(bone_idx) else {
-        return ;
+        return;
     };
 
     // Init var for colors
@@ -152,8 +153,6 @@ unsafe fn draw_bone_window(
     //Init var for dimensions
     let dimensions = bone.dimension();
     let mut temp_dim: [f32; 3] = [dimensions.x, dimensions.y, dimensions.z];
-
-
 
     let mut color_changed = false;
     let mut dimension_changed = false;
@@ -290,7 +289,7 @@ unsafe fn draw_search_bone_window(
                             }
                         }
                     }
-            });
+                });
         },
     );
 

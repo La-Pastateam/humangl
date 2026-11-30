@@ -1,12 +1,13 @@
+use crate::app::App;
 use crate::model::Skeleton;
 use crate::utils::color::Rgba;
 use crate::utils::math::Vector3;
-use crate::app::App;
 
 use super::menu_bar::MenuBarAction;
+use super::tiling::{
+    PendingTilingChanges, TileWindowId, apply_tiling_changes, cleanup_tiled_windows,
+};
 use super::windows::{SearchBoneAction, WindowType};
-use super::tiling::{ TileWindowId, PendingTilingChanges, apply_tiling_changes, cleanup_tiled_windows };
-
 
 pub fn apply_frame_actions(
     app: &mut App,
@@ -19,7 +20,6 @@ pub fn apply_frame_actions(
     color_updates: Vec<(usize, Rgba)>,
     dimension_updates: Vec<(usize, Vector3)>,
 ) {
-
     // Check if we need to open Search Bone window next frame
     if menu_action == MenuBarAction::OpenBoneSearch {
         show_search = true;
@@ -45,16 +45,18 @@ pub fn apply_frame_actions(
 }
 
 fn apply_color_updates(app: &mut App, updates: Vec<(usize, Rgba)>) {
+    let skeleton = app.human.skeleton_mut();
     for (bone_idx, new_color) in updates {
-        if let Some(bone) = app.skeleton.bones_mut().get_mut(bone_idx) {
+        if let Some(bone) = skeleton.bones_mut().get_mut(bone_idx) {
             bone.change_color(new_color);
         }
     }
 }
 
 fn apply_dimension_updates(app: &mut App, updates: Vec<(usize, Vector3)>) {
+    let skeleton = app.human.skeleton_mut();
     for (bone_idx, new_color) in updates {
-        if let Some(bone) = app.skeleton.bones_mut().get_mut(bone_idx) {
+        if let Some(bone) = skeleton.bones_mut().get_mut(bone_idx) {
             bone.change_dimension(new_color);
         }
     }

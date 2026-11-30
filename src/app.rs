@@ -53,7 +53,7 @@ pub struct App {
     device: Device,
     frame: usize,
     start: Instant,
-    human: Human,
+    pub human: Human,
     pub ui_system: UiSystem,
 }
 
@@ -102,7 +102,7 @@ impl App {
             device,
             frame: 0,
             start: Instant::now(),
-            human: human,
+            human,
             ui_system: ui_system?,
         })
     }
