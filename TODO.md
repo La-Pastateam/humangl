@@ -83,11 +83,17 @@
 
 * Préparer des points précis d'étapes pour les animations (voir avec l'interface ?)
   * Je pense perso (tcros) a un fichier externe qu'on lit pour effectuer l'animation.
-* Ajouter des états généraux `AnimationState` en enum(Idle, Walking, Jumping, SixSevening, FortniteDancing)
-  * Préparer une interpolation d'état (transition smooth entre deux états) afin d'empêcher de la "téléortation" des membres
+* Ajouter des états généraux `AnimationState` en enum(Idle, Walking, Jumping, SixSevening, FortniteDancing)✅
+  * Préparer une interpolation d'état (transition smooth entre deux états) afin d'empêcher de la "téléortation" des membres✅
   * Les mouvement de base risque d'être rigide, peut être ajouter une fonction de "easing" pour une acceleration et décélération entre les étapes du mouvement.
-* Déterminer combien de temps prends une transformation afin d'établir une durée d'animation (ou alors boucler l'anim ?)
-  * A faire avec `time_elapsed` probablement
+* ~Déterminer combien de temps prends une transformation afin d'établir une durée d'animation~ (ou alors boucler l'anim ?) La durée d'une animation est indépendante de sa transformation donc rien besoin de faire✅
+  * ~A faire avec `time_elapsed` probablement~ il a fallu calculer la last_frame a chaque update afin d'avoir un dt.
+* Ajout de structure Animation + Traits afin de transformer au bon vouloir✅
+  * Struct animator = Rend le Skeleton animable
+  * Trait Animate = Rend le skeleton animable ! fonctionne seulement avec un champ Animator dans le skeleton
+  * Enum AnimationState = Type d'animation du Skeleton
+  * Trait AnimationClip = Trait pour l'enum AnimationState, récupère la durée.
+* Ajout gestion fichier d'animation (sous RON, il faut le Parser).
 * Pouvoir modifier la vitesse d'une animation ?
 * Ajouter une BoxDyn<> pour l'app afin de render n'importe quel model possedant une animation.
 
