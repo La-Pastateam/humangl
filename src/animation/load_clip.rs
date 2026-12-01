@@ -11,17 +11,7 @@ pub fn load_clip(path: &Path) -> Result<AnimationClip> {
     let mut clip: AnimationClip = ron::from_str(&text)
         .with_context(|| format!("Fichier d'animation invalide : {:?}", path.display()))?;
 
-    let ends: Vec<f32> = clip
-        .keyframes()
-        .iter()
-        .map(KeyFrame::duration)
-        .scan(0.0, |total, s| {
-            *total += s;
-            Some(*total)
-        })
-        .collect();
-
-    clip.change_ends(ends);
+    clip.compute_ends();
 
     Ok(clip)
 }

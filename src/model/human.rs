@@ -123,37 +123,14 @@ impl Human {
 
 impl Animate for Human {
     fn update(&mut self, dt: f32) {
-        let clip;
-
         let time = self.animation.advance(dt);
-        if let Some(state) = self.animation.current() {
-            clip = &self.animation.clips()[state];
-        } else {
-            return;
+
+        if let Some(clip) = self.animation.current_clip() {
+            clip.apply_pose(time, &mut self.skeleton);
         }
 
-        let looping = clip.looping();
-        let keyframes = clip.keyframes();
-        let kf_len = keyframes.len();
-
-        let bones = self.skeleton.bones_mut();
-
-        let i = clip.ends().partition_point(|&end| end <= time);
-
-        let start = clip.ends()[i] - keyframes[i].duration();
-        let progress = (time - start) / (keyframes[i].duration());
-
-        for bone in bones {
-            if let (Some(curr), Some(next)) = (
-                keyframes[i].bones().get(bone.label()),
-                keyframes[(i + 1) % kf_len].bones().get(bone.label()),
-            ) {
-                bone.change_rotation(lerp(
-                    vec3(curr[0], curr[1], curr[2]),
-                    vec3(next[0], next[1], next[2]),
-                    progress,
-                ));
-            }
+        if self.animation.is_finished() {
+            self.animation.change_to(Some("idle".into()));
         }
     }
 
