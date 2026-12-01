@@ -1,4 +1,4 @@
-use crate::animation::{Animate, AnimationClip, Animator};
+use crate::animation::{self, Animate, AnimationClip, Animator};
 use crate::interactions::key;
 use crate::model::bone::Bone;
 use crate::model::{Skeleton, skeleton};
@@ -17,30 +17,6 @@ const FOREARM_DIM: Vector3 = vec3(7.5, 25.0, 7.5);
 const THIGH_DIM: Vector3 = vec3(14.5, 42.0, 15.5);
 const LOWERLEG_DIM: Vector3 = vec3(10.5, 42.0, 11.0);
 const LEG_LENGTH: f32 = THIGH_DIM.y + LOWERLEG_DIM.y;
-
-// ── AnimationState ─────────────────────────────────────────────────────────────────
-
-#[derive(Clone, Debug, Default)]
-enum AnimationState {
-    #[default]
-    Idle,
-    Walking,
-    Jumping,
-    SixSevening,
-    FortniteDancing,
-}
-
-impl AnimationClip for AnimationState {
-    fn duration(&self) -> f32 {
-        match self {
-            Self::Idle => 5.0,
-            Self::Walking => 1.0,
-            Self::Jumping => 1.0,
-            Self::SixSevening => 1.0,
-            Self::FortniteDancing => 1.0,
-        }
-    }
-}
 
 // ── Side ─────────────────────────────────────────────────────────────────
 
@@ -72,7 +48,7 @@ impl Side {
 pub struct Human {
     label: String,
     skeleton: Skeleton,
-    animation: Animator<AnimationState>,
+    animation: Animator,
 }
 
 // ── Associated Functions ─────────────────────────────────────────────────────────────────
