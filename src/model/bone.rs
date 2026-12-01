@@ -111,6 +111,10 @@ impl Bone {
         self.color
     }
 
+    pub fn rotation(&self) -> Vector3 {
+        self.rotation
+    }
+
     pub fn dimension(&self) -> Vector3 {
         self.dimension
     }
