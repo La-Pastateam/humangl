@@ -118,6 +118,8 @@
 * Changer l'image de l'app (favicon)
 * Tester les edges cases (suppression de fichier anim, resources...)
 * Nettoyer ce qui est inutilisé (resoures par exemple)
+* Animation :
+ 	* AJouter la possibilité de changer la position dans l'espace du Bone 0 (Torso) afin de simuler un Jump notamment
 
 ## **INFO**
 
