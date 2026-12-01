@@ -89,7 +89,7 @@ impl Human {
         //INFO: Ici pour optimiser il faudrait sortir le loading des clips (cas ou il y a plusieurs
         //humain => Pas besoin de reload les animations des humain)
         let clips = load_clip_repo(Path::new(CLIP_REPO_PATH))?;
-        let animation = Animator::new(None, clips);
+        let animation = Animator::new(Some(String::from("walk")), clips);
 
         Ok(Human {
             label: label.into(),
@@ -124,18 +124,37 @@ impl Human {
 impl Animate for Human {
     fn update(&mut self, dt: f32) {
         let clip;
+
+        let time = self.animation.advance(dt);
         if let Some(state) = self.animation.current() {
             clip = &self.animation.clips()[state];
         } else {
             return;
         }
 
-        let duration = clip.duration();
         let looping = clip.looping();
         let keyframes = clip.keyframes();
+        let kf_len = keyframes.len();
 
-        let time = self.animation.advance(dt);
-        let bones = self.skeleton().bones_mut();
+        let bones = self.skeleton.bones_mut();
+
+        let i = clip.ends().partition_point(|&end| end <= time);
+
+        let start = clip.ends()[i] - keyframes[i].duration();
+        let progress = (time - start) / (keyframes[i].duration());
+
+        for bone in bones {
+            if let (Some(curr), Some(next)) = (
+                keyframes[i].bones().get(bone.label()),
+                keyframes[(i + 1) % kf_len].bones().get(bone.label()),
+            ) {
+                bone.change_rotation(lerp(
+                    vec3(curr[0], curr[1], curr[2]),
+                    vec3(next[0], next[1], next[2]),
+                    progress,
+                ));
+            }
+        }
     }
 
     fn skeleton(&self) -> &Skeleton {
