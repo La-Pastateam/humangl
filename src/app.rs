@@ -91,7 +91,7 @@ impl App {
 
         let ui_system = unsafe { UiSystem::new(&instance, window, &device, &mut data) };
 
-        let human = Human::woman("Bob");
+        let human = Human::woman("Bob")?;
 
         //TODO: Faire une Box<Dyn> pour le human -> Permet de prendre n'importe quel model
         //posseddant le trait animate
