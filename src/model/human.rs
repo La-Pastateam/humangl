@@ -1,7 +1,7 @@
 use anyhow::Result;
 use std::path::Path;
 
-use crate::animation::{Animate, AnimationClip, Animator, load_clip_repo};
+use crate::animation::{Animate, AnimationClip, Animator, KeyFrame, load_clip_repo};
 use crate::model::bone::Bone;
 use crate::model::{Skeleton, skeleton};
 use crate::utils::color::Rgba;
@@ -123,21 +123,19 @@ impl Human {
 
 impl Animate for Human {
     fn update(&mut self, dt: f32) {
-        let time = self.animation.advance(dt);
-        let state = self.animation.state();
-        let duration = state.duration();
-        let skeleton = self.skeleton_mut();
-        let bones = skeleton.bones_mut();
-        let keyframes = [vec3(90.0, 50.0, 20.0), vec3(7.0, 7.0, 7.0)];
-
-        println!("time = {time}");
-        for bone in bones {
-            if bone.label() == "RightUpperArm" {
-                let new_pivot = lerp(keyframes[0], keyframes[1], time / (duration / 2.0));
-
-                bone.change_rotation(new_pivot);
-            }
+        let clip;
+        if let Some(state) = self.animation.current() {
+            clip = &self.animation.clips()[state];
+        } else {
+            return;
         }
+
+        let duration = clip.duration();
+        let looping = clip.looping();
+        let keyframes = clip.keyframes();
+
+        let time = self.animation.advance(dt);
+        let bones = self.skeleton().bones_mut();
     }
 
     fn skeleton(&self) -> &Skeleton {
