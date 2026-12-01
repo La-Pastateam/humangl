@@ -130,6 +130,12 @@ impl Vector3 {
     }
 }
 
+impl From<[f32; 3]> for Vector3 {
+    fn from([x, y, z]: [f32; 3]) -> Self {
+        vec3(x, y, z)
+    }
+}
+
 impl fmt::Display for Vector3 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         write!(f, "(x: {}, y: {}, z: {})", self.x, self.y, self.z)
