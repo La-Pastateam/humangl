@@ -32,6 +32,10 @@ impl Animator {
         &self.current
     }
 
+    pub fn clips(&self) -> &HashMap<String, AnimationClip> {
+        &self.clips
+    }
+
     pub fn change_to(&mut self, new_current: Option<String>) {
         self.reset();
         self.current = new_current;

@@ -3,7 +3,7 @@ use std::collections::HashMap;
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct KeyFrame {
-    time: f32,
+    duration: f32,
     bones: HashMap<String, [f32; 3]>,
 }
 
@@ -12,8 +12,8 @@ pub struct KeyFrame {
 // ── Methods ─────────────────────────────────────────────────────────────────
 
 impl KeyFrame {
-    pub fn time(&self) -> f32 {
-        self.time
+    pub fn duration(&self) -> f32 {
+        self.duration
     }
 
     pub fn bones(&self) -> &HashMap<String, [f32; 3]> {

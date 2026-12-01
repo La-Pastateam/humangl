@@ -4,7 +4,7 @@ use serde::Deserialize;
 #[derive(Clone, Debug, Deserialize)]
 pub struct AnimationClip {
     name: String,
-    duration: f32,
+    speed: f32,
     #[serde(default)]
     looping: bool,
     keyframes: Vec<KeyFrame>,
@@ -21,9 +21,10 @@ impl AnimationClip {
         &self.name
     }
 
-    pub fn duration(&self) -> f32 {
-        self.duration
+    pub fn speed(&self) -> f32 {
+        self.speed
     }
+
     pub fn looping(&self) -> bool {
         self.looping
     }
