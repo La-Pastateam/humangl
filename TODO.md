@@ -93,7 +93,8 @@
   * Enum AnimationState = Type d'animation du Skeleton
   * Trait AnimationClip = Trait pour l'enum AnimationState, récupère la durée.
 * Ajout gestion fichier d'animation (sous RON, il faut le Parser).✅
-* Ajout d'une fonciton update qui calcule la rotation qu'effectue les Bones à un instant t
+  * J'ai ajouter en bonus la possibilité de charger toutes les anims d'un dossier
+* Ajout d'une fonciton update qui calcule la rotation qu'effectue les Bones à un instant t✅
 
 ### Propositions d'ajout
 
@@ -115,6 +116,8 @@
   * Dimension Bone : préciser le nom des champs.
   * Mettre des raccourcis pour lancer les options etc...
 * Changer l'image de l'app (favicon)
+* Tester les edges cases (suppression de fichier anim, resources...)
+* Nettoyer ce qui est inutilisé (resoures par exemple)
 
 ## **INFO**
 
