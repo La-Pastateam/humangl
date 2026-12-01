@@ -5,6 +5,7 @@ use crate::animation::AnimationClip;
 #[derive(Clone, Debug, Default)]
 pub struct Animator {
     time: f32,
+    speed: f32,
     current: Option<String>,
     clips: HashMap<String, AnimationClip>,
 }
@@ -16,6 +17,7 @@ impl Animator {
         Self {
             current,
             time: 0.0,
+            speed: 1.0,
             clips,
         }
     }
@@ -24,12 +26,16 @@ impl Animator {
 // ── Methods ─────────────────────────────────────────────────────────────────
 
 impl Animator {
+    pub fn current(&self) -> &Option<String> {
+        &self.current
+    }
+
     pub fn time(&self) -> f32 {
         self.time
     }
 
-    pub fn current(&self) -> &Option<String> {
-        &self.current
+    pub fn speed(&self) -> f32 {
+        self.speed
     }
 
     pub fn clips(&self) -> &HashMap<String, AnimationClip> {
@@ -39,6 +45,10 @@ impl Animator {
     pub fn change_to(&mut self, new_current: Option<String>) {
         self.reset();
         self.current = new_current;
+    }
+
+    pub fn change_speed(&mut self, new_speed: f32) {
+        self.speed = new_speed.clamp(-5.0, 5.0);
     }
 
     pub fn reset(&mut self) {
@@ -56,7 +66,7 @@ impl Animator {
             .and_then(|name| self.clips.get(name))
             .map_or(0.0, AnimationClip::duration);
 
-        self.time += dt;
+        self.time += dt * self.speed;
 
         if duration > 0.0 {
             self.time %= duration;
