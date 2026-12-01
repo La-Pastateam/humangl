@@ -1,11 +1,15 @@
-use crate::animation::{self, Animate, AnimationClip, Animator};
-use crate::interactions::key;
+use anyhow::Result;
+use std::path::Path;
+
+use crate::animation::{Animate, AnimationClip, Animator, load_clip_repo};
 use crate::model::bone::Bone;
 use crate::model::{Skeleton, skeleton};
 use crate::utils::color::Rgba;
 use crate::utils::math::{Vector3, lerp, vec3};
 
 // ── Constants ─────────────────────────────────────────────────────────────────
+
+const CLIP_REPO_PATH: &str = "resources/animation/human/";
 
 const HEAD_DIM: Vector3 = vec3(16.0, 20.0, 18.5);
 
@@ -54,7 +58,7 @@ pub struct Human {
 // ── Associated Functions ─────────────────────────────────────────────────────────────────
 
 impl Human {
-    pub fn woman(label: impl Into<String>) -> Self {
+    pub fn woman(label: impl Into<String>) -> Result<Self> {
         let head_color = Rgba::new(50, 150, 50, 255);
         let torso_color = Rgba::new(50, 250, 50, 255);
         let arms_color = Rgba::new(100, 100, 255, 255);
@@ -82,12 +86,16 @@ impl Human {
         bones.extend(leg(Side::Right, 8, legs_color));
 
         let skeleton = Skeleton::from_bones(bones);
+        //INFO: Ici pour optimiser il faudrait sortir le loading des clips (cas ou il y a plusieurs
+        //humain => Pas besoin de reload les animations des humain)
+        let clips = load_clip_repo(Path::new(CLIP_REPO_PATH))?;
+        let animation = Animator::new(None, clips);
 
-        Human {
+        Ok(Human {
             label: label.into(),
             skeleton,
-            animation: Animator::default(),
-        }
+            animation,
+        })
     }
 }
 
