@@ -68,7 +68,6 @@ impl App {
         let now = Instant::now();
         let dt = now.duration_since(self.last_frame).as_secs_f32();
         self.last_frame = now;
-        println!("dt: {dt}");
         self.human.update(dt.min(0.1));
 
         self.update_command_buffer(image_index)?;
