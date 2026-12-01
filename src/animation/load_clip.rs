@@ -2,7 +2,7 @@ use anyhow::{Context, Result, bail};
 use std::path::{Path, PathBuf};
 use std::{collections::HashMap, fs};
 
-use crate::animation::{AnimationClip, KeyFrame};
+use crate::animation::AnimationClip;
 
 pub fn load_clip(path: &Path) -> Result<AnimationClip> {
     let text = fs::read_to_string(path)

@@ -1,11 +1,11 @@
 use anyhow::Result;
 use std::path::Path;
 
-use crate::animation::{Animate, AnimationClip, Animator, KeyFrame, load_clip_repo};
+use crate::animation::{Animate, Animator, load_clip_repo};
 use crate::model::bone::Bone;
-use crate::model::{Skeleton, skeleton};
+use crate::model::Skeleton;
 use crate::utils::color::Rgba;
-use crate::utils::math::{Vector3, lerp, vec3};
+use crate::utils::math::{Vector3, vec3};
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
