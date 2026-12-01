@@ -1,4 +1,4 @@
-use imgui::{Context, FontConfig, FontGlyphRanges, FontSource, StyleColor};
+use imgui::{Context, FontConfig, FontGlyphRanges, FontSource, StyleColor, Ui};
 use imgui_winit_support::{HiDpiMode, WinitPlatform};
 use winit::window::Window;
 use imgui::internal::RawWrapper;
@@ -14,6 +14,7 @@ use crate::vulkan::image::{create_image, create_image_view, transition_image_lay
 use crate::vulkan::pipeline::{create_shader_module};
 use crate::vulkan::device::QueueFamilyIndices;
 
+use super::tiling::{ TileWindowId };
 
 const DEFAULT_VTX_COUNT: usize = 5000;
 const DEFAULT_IDX_COUNT: usize = 10000;
@@ -26,31 +27,33 @@ pub struct UiSystem {
     pub pipeline: vk::Pipeline,
     pub pipeline_layout: vk::PipelineLayout,
 
-    pub vertex_buffer: vk::Buffer,
-    pub vertex_buffer_memory: vk::DeviceMemory,
-    pub vertex_buffer_size: vk::DeviceSize,
+    vertex_buffer: vk::Buffer,
+    vertex_buffer_memory: vk::DeviceMemory,
+    vertex_buffer_size: vk::DeviceSize,
 
-    pub index_buffer: vk::Buffer,
-    pub index_buffer_memory: vk::DeviceMemory,
-    pub index_buffer_size: vk::DeviceSize,
+    index_buffer: vk::Buffer,
+    index_buffer_memory: vk::DeviceMemory,
+    index_buffer_size: vk::DeviceSize,
 
-    pub font_image: vk::Image,
-    pub font_image_memory: vk::DeviceMemory,
-    pub font_view: vk::ImageView,
-    pub font_sampler: vk::Sampler,
-    pub descriptor_pool: vk::DescriptorPool,
-    pub font_descriptor_set: vk::DescriptorSet,
+    font_image: vk::Image,
+    font_image_memory: vk::DeviceMemory,
+    font_view: vk::ImageView,
+    font_sampler: vk::Sampler,
+    descriptor_pool: vk::DescriptorPool,
+    font_descriptor_set: vk::DescriptorSet,
     pub descriptor_set_layout: vk::DescriptorSetLayout,
 
-    pub ui_secondary_command_buffers: Vec<vk::CommandBuffer>,
-    pub ui_command_pool: vk::CommandPool,
+    ui_secondary_command_buffers: Vec<vk::CommandBuffer>,
+    ui_command_pool: vk::CommandPool,
 
-    pub ui_visible: bool,
-    interface_x: f32,
+    pub show_ui: bool,
+    pub show_bone_search: bool,
+    pub bone_search_query: String,
+    pub selected_bone: usize,
+    pub open_bone_windows: Vec<usize>,
+    pub tiled_windows: Vec<(TileWindowId, usize)>,
+    pub dragged_window: Option<TileWindowId>,
 }
-
-
-
 
 impl UiSystem {
     pub unsafe fn setup_font(
@@ -71,7 +74,7 @@ impl UiSystem {
         let font_size = (20.0 * hidpi_factor) as f32;
 
         // Load font from file
-        let font_data = include_bytes!("../resources/fonts/JetBrainsMono-Medium.ttf");
+        let font_data = include_bytes!("../../resources/fonts/JetBrainsMono-Medium.ttf");
 
         imgui.fonts().add_font(&[
             FontSource::TtfData {
@@ -292,8 +295,8 @@ impl UiSystem {
 
 
         // Shaders loading and config
-        let vert_shader_code = include_bytes!("../shaders/imgui.vert.spv");
-        let frag_shader_code = include_bytes!("../shaders/imgui.frag.spv");
+        let vert_shader_code = include_bytes!("../../shaders/imgui.vert.spv");
+        let frag_shader_code = include_bytes!("../../shaders/imgui.frag.spv");
 
         let vert_shader_module = create_shader_module(device, vert_shader_code)?;
         let frag_shader_module = create_shader_module(device, frag_shader_code)?;
@@ -386,7 +389,15 @@ impl UiSystem {
         Ok((pipeline, pipeline_layout))
     }
 
-    fn setup_style(imgui: &mut Context) {
+    pub fn set_style_window<'ui>(ui: &'ui Ui) -> imgui::StyleStackToken<'ui> {
+        ui.push_style_var(imgui::StyleVar::WindowRounding(10.0))
+    }
+
+    pub fn set_style_tiled<'ui>(ui: &'ui Ui) -> imgui::StyleStackToken<'ui> {
+        ui.push_style_var(imgui::StyleVar::WindowRounding(0.0))
+    }
+
+    fn setup_general_style(imgui: &mut Context) {
         // Get style var
         let style = imgui.style_mut();
 
@@ -481,7 +492,7 @@ impl UiSystem {
         // Link with window and imgui
         let mut imgui = Context::create();
 
-        UiSystem::setup_style(&mut imgui);
+        UiSystem::setup_general_style(&mut imgui);
 
         let mut platform = WinitPlatform::new(&mut imgui);
         platform.attach_window(imgui.io_mut(), window, HiDpiMode::Default);
@@ -564,8 +575,13 @@ impl UiSystem {
             descriptor_set_layout,
             ui_secondary_command_buffers,
             ui_command_pool,
-            ui_visible: true,
-            interface_x: 300.0,
+            show_ui: true,
+            show_bone_search: false,
+            bone_search_query: "".to_string(),
+            selected_bone: 0,
+            open_bone_windows: Vec::new(),
+            tiled_windows: Vec::new(),
+            dragged_window: None,
         })
     }
 
@@ -778,38 +794,6 @@ impl UiSystem {
 
         device.end_command_buffer(command_buffer)?;
         Ok(command_buffer)
-    }
-
-    pub unsafe fn draw_window(&mut self, data: &mut AppData) {
-
-        // Render UI
-        let ui = self.imgui.frame();
-        if self.ui_visible {
-
-            let display_size = ui.io().display_size;
-            let mut current_interface_x = self.interface_x;
-
-            if let Some(vertex) = data.vertices.last_mut() {
-                let mut colors = vertex.color;
-
-                // Prepare window
-                ui.window("Editor")
-                    .size([current_interface_x, display_size[1] + 50.0], imgui::Condition::Always)
-                    .position([0.0, 0.0], imgui::Condition::Always)
-                    .flags(
-                        imgui::WindowFlags::NO_MOVE
-                        | imgui::WindowFlags::NO_COLLAPSE
-                    )
-                    .build(|| {
-                        current_interface_x = ui.window_size()[0];
-                        ui.slider("Red", 0.0, 255.0, &mut colors[0]);
-                        ui.slider("Green", 0.0, 255.0, &mut colors[1]);
-                        ui.slider("Blue", 0.0, 255.0, &mut colors[2]);
-                    });
-                self.interface_x = current_interface_x;
-                vertex.color = colors;
-            }
-        }
     }
 
     pub unsafe fn destroy(&mut self, device: &Device) {

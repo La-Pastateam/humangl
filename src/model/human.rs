@@ -117,6 +117,14 @@ impl Human {
 // ── Methods ─────────────────────────────────────────────────────────────────
 
 impl Human {
+    pub fn skeleton(&self) -> &Skeleton {
+        &self.skeleton
+    }
+
+    pub fn skeleton_mut(&mut self) -> &mut Skeleton {
+        &mut self.skeleton
+    }
+
     pub fn label(&self) -> &String {
         &self.label
     }

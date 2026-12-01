@@ -74,6 +74,10 @@
 * rendre selectionnable les objets afin de les modifier
 * Pouvoir sauvegarder des points du personnage afin de lui attribuer un mouvement.
   * Il faudrait pouvoir enregistrer une série de mouvements afin de permettre de les rejouer
+* Régler les bugs :
+  * Affichage étrange lors du changement de fenêtre entre les bones (vu sur tcros pc portable)
+  * lors d'un appuie long avec la souris du pad, la fenetre d'un bone se resize tte seule.
+* Mettre des Validations Layers / Sorties d'erreurs pour repérer les bugs (...? comme tu veux après c'est toi le boss)
 
 ## **VI.** Les Animations
 
@@ -93,6 +97,13 @@
 * Ajotuer un scroll de caméra par la souris
 * Modifier la structure Human afin d'avoir une plus grande latitude dans la création d'humain.
 * Adapter le main a winit 0.30 ✅
+* Interface :
+  * Bones barre de tache : 1. s'enlève dès que la souris n'est plus dessus. 2. Faire comprendre qu'il s'agit d'un bouton. 3. mettre le paramètre a gauche
+  * Bone : redimensionnement min et max pour le champ couleur. (trop grand quand la fenêtre est grande)
+  * Bone fenetre : mettre un bouton Reset par champ (dimension/couleur/global)
+  * Dimension Bone : préciser le nom des champs.
+  * Mettre des raccourcis pour lancer les options etc...
+* Changer l'image de l'app (favicon)
 
 ## **INFO**
 

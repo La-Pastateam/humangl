@@ -22,7 +22,8 @@ use vulkanalia::vk::KhrSurfaceExtensionInstanceCommands;
 use vulkanalia::vk::KhrSwapchainExtensionDeviceCommands;
 
 use crate::model::{BoxMesh, Human, load_model};
-use crate::ui_system::UiSystem;
+use crate::ui::UiSystem;
+
 use crate::vulkan::attachment::{create_color_objects, create_depth_objects};
 use crate::vulkan::buffer::{create_index_buffer, create_uniform_buffers, create_vertex_buffer};
 use crate::vulkan::command::{
@@ -52,7 +53,7 @@ pub struct App {
     device: Device,
     frame: usize,
     start: Instant,
-    human: Human,
+    pub human: Human,
     pub ui_system: UiSystem,
 }
 
@@ -101,7 +102,7 @@ impl App {
             device,
             frame: 0,
             start: Instant::now(),
-            human: human,
+            human,
             ui_system: ui_system?,
         })
     }
