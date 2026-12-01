@@ -96,3 +96,10 @@ pub fn collect_windows(
     // Throw out the order we calculated because it's already sorted now
     windows.into_iter().map(|(_, w)| w).collect()
 }
+
+// Function to desable the window dragging when using an item
+pub fn no_drag_on_item(ui: &imgui::Ui, dragging_item: &mut bool) {
+    if ui.is_item_active() {
+        *dragging_item = true;
+    }
+}

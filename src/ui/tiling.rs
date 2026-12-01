@@ -210,7 +210,7 @@ pub unsafe fn draw_tileable_window(
     dragged_window: Option<TileWindowId>,
     ctx: &mut TilingFrameCtx<'_>,
     changes: &mut PendingTilingChanges,
-    draw_content: impl FnOnce(&imgui::Ui),
+    draw_content: impl FnOnce(&imgui::Ui, &mut bool),
 ) {
     // Get zone if window is tiled
     let current_zone_id: Option<usize> = tiled_windows
@@ -253,7 +253,13 @@ pub unsafe fn draw_tileable_window(
         win_pos = ui.window_pos();
         win_size = ui.window_size();
 
+        let mut dragging_item = false;
+
+        // Content of the window we want to put
+        draw_content(ui, &mut dragging_item);
+
         if ctx.mouse_down_left
+            && !dragging_item
             && ui.is_mouse_dragging(imgui::MouseButton::Left)
             && (was_dragged || ui.is_window_hovered() || ui.is_window_focused())
         {
@@ -261,8 +267,6 @@ pub unsafe fn draw_tileable_window(
             changes.next_dragged = Some(spec.id);
         }
 
-        // Content of the window we want to put
-        draw_content(ui);
     });
 
     // Get the zone if the window moves in one

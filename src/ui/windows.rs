@@ -11,7 +11,7 @@ use super::tiling::{
     PendingTilingChanges, TileWindowId, TileableWindowSpec, TilingFrameCtx, draw_tileable_window,
     set_tiling_zone,
 };
-use super::window_utils::{apply_frame_actions, collect_windows};
+use super::window_utils::{apply_frame_actions, collect_windows, no_drag_on_item};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SearchBoneAction {
@@ -179,12 +179,13 @@ unsafe fn draw_bone_window(
         dragged_window,
         ctx,
         changes,
-        |ui| {
+        |ui, dragging_item| {
             ui.text("Dimension");
             let dim_id = format!("##dim_{}", bone_idx);
             if ui.input_float3(dim_id, &mut temp_dim).build() {
                 dimension_changed = true;
             }
+            no_drag_on_item(ui, dragging_item);
 
             ui.separator();
 
@@ -193,6 +194,7 @@ unsafe fn draw_bone_window(
             if ui.color_picker4(&picker_id, &mut rgb) {
                 color_changed = true;
             }
+            no_drag_on_item(ui, dragging_item);
         },
     );
 
@@ -266,12 +268,13 @@ unsafe fn draw_search_bone_window(
         dragged_window,
         ctx,
         changes,
-        |ui| {
+        |ui, dragging_item| {
             let _search_width = ui.push_item_width(-1.0);
 
             ui.input_text("##search_bone", search_query)
                 .hint("Type a bone name...")
                 .build();
+            no_drag_on_item(ui, dragging_item);
 
             drop(_search_width);
 
