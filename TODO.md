@@ -81,8 +81,7 @@
 
 ## **VI.** Les Animations
 
-* Préparer des points précis d'étapes pour les animations (voir avec l'interface ?)
-  * Je pense perso (tcros) a un fichier externe qu'on lit pour effectuer l'animation.
+* Je pense perso (tcros) a un fichier externe qu'on lit pour effectuer l'animation.
 * Ajouter des états généraux `AnimationState` en enum(Idle, Walking, Jumping, SixSevening, FortniteDancing)✅
   * Préparer une interpolation d'état (transition smooth entre deux états) afin d'empêcher de la "téléortation" des membres✅
   * Les mouvement de base risque d'être rigide, peut être ajouter une fonction de "easing" pour une acceleration et décélération entre les étapes du mouvement.
@@ -93,8 +92,14 @@
   * Trait Animate = Rend le skeleton animable ! fonctionne seulement avec un champ Animator dans le skeleton
   * Enum AnimationState = Type d'animation du Skeleton
   * Trait AnimationClip = Trait pour l'enum AnimationState, récupère la durée.
-* Ajout gestion fichier d'animation (sous RON, il faut le Parser).
+* Ajout gestion fichier d'animation (sous RON, il faut le Parser).✅
+* Ajout d'une fonciton update qui calcule la rotation qu'effectue les Bones à un instant t
+
+### Propositions d'ajout
+
 * Pouvoir modifier la vitesse d'une animation ?
+* Ajouter une donnée temporelle pour une précision accrue des animations (à voir plus tard)
+* Préparer des points précis d'étapes pour les animations (voir avec l'interface ?)
 * Ajouter une BoxDyn<> pour l'app afin de render n'importe quel model possedant une animation.
 
 ## **VII.** Finitions
