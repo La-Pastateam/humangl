@@ -1,0 +1,74 @@
+// Cycle de marche : 4 poses, 0.25 s par transition (1 s au total).
+// Rotations en degrés (x, y, z). x négatif = membre vers l'avant.
+// `duration` = temps pour arriver à cette pose depuis la précédente.
+// Pour Key0, c'est le retour depuis la dernière pose quand l'animation boucle.
+AnimationClip(
+    name: "walk",
+    looping: true,
+    keyframes: [
+        // Key0 : contact, jambe gauche devant, bras droit devant
+        KeyFrame(
+            duration: 0.25,
+            bones: {
+                "Torso": (-3.0, 5.0, 0.0),
+                "Head": (0.0, -4.0, 0.0),
+                "LeftUpperArm": (20.0, 0.0, 0.0),
+                "LeftForeArm": (-10.0, 0.0, 0.0),
+                "RightUpperArm": (-20.0, 0.0, 0.0),
+                "RightForeArm": (-25.0, 0.0, 0.0),
+                "LeftThigh": (-25.0, 0.0, 0.0),
+                "LeftLowerLeg": (5.0, 0.0, 0.0),
+                "RightThigh": (20.0, 0.0, 0.0),
+                "RightLowerLeg": (25.0, 0.0, 0.0),
+            },
+        ),
+        // Key1 : passage, jambe gauche d'appui, jambe droite qui passe genou plié
+        KeyFrame(
+            duration: 0.25,
+            bones: {
+                "Torso": (-3.0, 0.0, 0.0),
+                "Head": (0.0, 0.0, 0.0),
+                "LeftUpperArm": (0.0, 0.0, 0.0),
+                "LeftForeArm": (-15.0, 0.0, 0.0),
+                "RightUpperArm": (0.0, 0.0, 0.0),
+                "RightForeArm": (-15.0, 0.0, 0.0),
+                "LeftThigh": (0.0, 0.0, 0.0),
+                "LeftLowerLeg": (0.0, 0.0, 0.0),
+                "RightThigh": (-5.0, 0.0, 0.0),
+                "RightLowerLeg": (45.0, 0.0, 0.0),
+            },
+        ),
+        // Key2 : contact, jambe droite devant, bras gauche devant (miroir de Key0)
+        KeyFrame(
+            duration: 0.25,
+            bones: {
+                "Torso": (-3.0, -5.0, 0.0),
+                "Head": (0.0, 4.0, 0.0),
+                "LeftUpperArm": (-20.0, 0.0, 0.0),
+                "LeftForeArm": (-25.0, 0.0, 0.0),
+                "RightUpperArm": (20.0, 0.0, 0.0),
+                "RightForeArm": (-10.0, 0.0, 0.0),
+                "LeftThigh": (20.0, 0.0, 0.0),
+                "LeftLowerLeg": (25.0, 0.0, 0.0),
+                "RightThigh": (-25.0, 0.0, 0.0),
+                "RightLowerLeg": (5.0, 0.0, 0.0),
+            },
+        ),
+        // Key3 : passage, jambe droite d'appui, jambe gauche qui passe (miroir de Key1)
+        KeyFrame(
+            duration: 0.25,
+            bones: {
+                "Torso": (-3.0, 0.0, 0.0),
+                "Head": (0.0, 0.0, 0.0),
+                "LeftUpperArm": (0.0, 0.0, 0.0),
+                "LeftForeArm": (-15.0, 0.0, 0.0),
+                "RightUpperArm": (0.0, 0.0, 0.0),
+                "RightForeArm": (-15.0, 0.0, 0.0),
+                "LeftThigh": (-5.0, 0.0, 0.0),
+                "LeftLowerLeg": (45.0, 0.0, 0.0),
+                "RightThigh": (0.0, 0.0, 0.0),
+                "RightLowerLeg": (0.0, 0.0, 0.0),
+            },
+        ),
+    ],
+)
