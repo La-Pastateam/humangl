@@ -1,8 +1,9 @@
 use crate::animation::{Animate, AnimationClip, Animator};
-use crate::model::Skeleton;
+use crate::interactions::key;
 use crate::model::bone::Bone;
+use crate::model::{Skeleton, skeleton};
 use crate::utils::color::Rgba;
-use crate::utils::math::{Vector3, vec3};
+use crate::utils::math::{Vector3, lerp, vec3};
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -32,7 +33,7 @@ enum AnimationState {
 impl AnimationClip for AnimationState {
     fn duration(&self) -> f32 {
         match self {
-            Self::Idle => 1.0,
+            Self::Idle => 5.0,
             Self::Walking => 1.0,
             Self::Jumping => 1.0,
             Self::SixSevening => 1.0,
@@ -140,6 +141,19 @@ impl Animate for Human {
     fn update(&mut self, dt: f32) {
         let time = self.animation.advance(dt);
         let state = self.animation.state();
+        let duration = state.duration();
+        let skeleton = self.skeleton_mut();
+        let bones = skeleton.bones_mut();
+        let keyframes = [vec3(90.0, 50.0, 20.0), vec3(7.0, 7.0, 7.0)];
+
+        println!("time = {time}");
+        for bone in bones {
+            if bone.label() == "RightUpperArm" {
+                let new_pivot = lerp(keyframes[0], keyframes[1], time / (duration / 2.0));
+
+                bone.change_rotation(new_pivot);
+            }
+        }
     }
 
     fn skeleton(&self) -> &Skeleton {
