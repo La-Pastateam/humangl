@@ -490,7 +490,7 @@ impl From<PerspectiveFov> for Matrix4 {
         );
 
         let two: f32 = 2.0;
-        let f = Rad::cot(p.fovy.0 / two);
+        let f = (p.fovy / two).cot();
 
         mat4(
             vec4(f / p.aspect, 0.0, 0.0, 0.0),
@@ -507,9 +507,32 @@ pub const fn mat4(x: Vector4, y: Vector4, z: Vector4, w: Vector4) -> Matrix4 {
 
 // ── Deg & Rad ─────────────────────────────────────────────────────────────────
 
+pub trait Angle: Copy {
+    fn to_radians(self) -> f32;
+
+    fn sin(self) -> f32 {
+        self.to_radians().sin()
+    }
+    fn cos(self) -> f32 {
+        self.to_radians().cos()
+    }
+    fn tan(self) -> f32 {
+        self.to_radians().tan()
+    }
+    fn cot(self) -> f32 {
+        1.0 / self.tan()
+    }
+}
+
 #[repr(C)]
 #[derive(Copy, Clone, PartialEq, PartialOrd, Debug)]
 pub struct Deg(pub f32);
+
+impl Angle for Deg {
+    fn to_radians(self) -> f32 {
+        self.0.to_radians()
+    }
+}
 
 impl Mul<f32> for Deg {
     type Output = Deg;
@@ -521,7 +544,7 @@ impl Mul<f32> for Deg {
 impl From<Rad> for Deg {
     #[inline]
     fn from(rad: Rad) -> Deg {
-        Deg(rad.0 * (180.0 / PI))
+        Deg(rad.0.to_degrees())
     }
 }
 
@@ -533,9 +556,11 @@ impl Rad {
     pub fn turn_div_2() -> Rad {
         Rad(PI)
     }
+}
 
-    pub fn cot(x: f32) -> f32 {
-        1.0 / x.tan()
+impl Angle for Rad {
+    fn to_radians(self) -> f32 {
+        self.0
     }
 }
 
@@ -565,7 +590,7 @@ impl Mul<f32> for Rad {
 impl From<Deg> for Rad {
     #[inline]
     fn from(deg: Deg) -> Rad {
-        Rad(deg.0 * (PI / 180.0))
+        Rad(deg.0.to_radians())
     }
 }
 
