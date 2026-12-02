@@ -59,7 +59,7 @@
 
 * Créer une matrice stack afin de déterminer les positions de points d'accroche entre les membres✅ (nbacconn)
 * fonction permettant de déplacer un membre "enfant". Devra modifier aussi les membres "parents"
-* fonction qui fait une translation entre 2 points
+* fonction qui fait une translation entre 2 points✅
   * Formula : T⁻¹RT, On fait une translation du bone a partir de l'origin, on applique la rotation puis on réapplique la translation.
 
 ## **V.** Ajouter une interface de modification des modèles -> nbacconn
@@ -81,7 +81,7 @@
 
 ## **VI.** Les Animations
 
-* Je pense perso (tcros) a un fichier externe qu'on lit pour effectuer l'animation.
+* Je pense perso (tcros) a un fichier externe qu'on lit pour effectuer l'animation.✅
 * Ajouter des états généraux `AnimationState` en enum(Idle, Walking, Jumping, SixSevening, FortniteDancing)✅
   * Préparer une interpolation d'état (transition smooth entre deux états) afin d'empêcher de la "téléortation" des membres✅
   * Les mouvement de base risque d'être rigide, peut être ajouter une fonction de "easing" pour une acceleration et décélération entre les étapes du mouvement.
@@ -119,7 +119,9 @@
 * Tester les edges cases (suppression de fichier anim, resources...)
 * Nettoyer ce qui est inutilisé (resoures par exemple)
 * Animation :
- 	* AJouter la possibilité de changer la position dans l'espace du Bone 0 (Torso) afin de simuler un Jump notamment
+  * AJouter la possibilité de changer la position dans l'espace du Bone 0 (Torso) afin de simuler un Jump notamment
+* Skeleton :
+ 	* Ajouter la possibilité de load un skeleton depuis un fichier pour load des squelettes plus impressionnant
 
 ## **INFO**
 
