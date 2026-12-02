@@ -75,8 +75,8 @@
 * Pouvoir sauvegarder des points du personnage afin de lui attribuer un mouvement.
   * Il faudrait pouvoir enregistrer une série de mouvements afin de permettre de les rejouer
 * Régler les bugs :
-  * Affichage étrange lors du changement de fenêtre entre les bones (vu sur tcros pc portable)
-  * lors d'un appuie long avec la souris du pad, la fenetre d'un bone se resize tte seule.
+  * Affichage étrange lors du changement de fenêtre entre les bones (vu sur tcros pc portable) ✅
+  * lors d'un appuie long avec la souris du pad, la fenetre d'un bone se resize tte seule.✅
 * Mettre des Validations Layers / Sorties d'erreurs pour repérer les bugs (...? comme tu veux après c'est toi le boss)
 
 ## **VI.** Les Animations

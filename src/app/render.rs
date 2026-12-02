@@ -192,6 +192,7 @@ impl App {
             &self.device,
             &mut self.data,
             image_index,
+            self.frame,
         )?;
 
         self.device
