@@ -26,11 +26,12 @@ pub enum WindowType {
 
 impl UiSystem {
     pub unsafe fn draw_ui(app: &mut App) -> Result<()> {
+        let ui: &imgui::Ui = app.ui_system.imgui.frame();
+
         if !app.ui_system.show_ui {
             return Ok(());
         }
 
-        let ui: &imgui::Ui = app.ui_system.imgui.frame();
         let display_size = ui.io().display_size;
         let menu_layout = MenuBarLayout::from_display_size(display_size);
         let zones = set_tiling_zone(display_size, menu_layout);
