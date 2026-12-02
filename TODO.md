@@ -98,8 +98,8 @@
 
 ### Propositions d'ajout
 
-* Pouvoir modifier la vitesse d'une animation ?
-* Ajouter une donnée temporelle pour une précision accrue des animations (à voir plus tard)
+* Pouvoir modifier la vitesse d'une animation ?✅
+* Ajouter une donnée temporelle pour une précision accrue des animations (à voir plus tard)✅
 * Préparer des points précis d'étapes pour les animations (voir avec l'interface ?)
 * Ajouter une BoxDyn<> pour l'app afin de render n'importe quel model possedant une animation.
 
@@ -121,7 +121,7 @@
 * Animation :
   * AJouter la possibilité de changer la position dans l'espace du Bone 0 (Torso) afin de simuler un Jump notamment
 * Skeleton :
- 	* Ajouter la possibilité de load un skeleton depuis un fichier pour load des squelettes plus impressionnant
+  * Ajouter la possibilité de load un skeleton depuis un fichier pour load des squelettes plus impressionnant
 
 ## **INFO**
 
