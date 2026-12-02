@@ -95,12 +95,24 @@ impl Bone {
         self.dimension = dimension;
     }
 
+    pub fn change_pivot(&mut self, pivot: Vector3) {
+        self.pivot = pivot;
+    }
+
+    pub fn change_rotation(&mut self, rotation: Vector3) {
+        self.rotation = rotation;
+    }
+
     pub fn id(&self) -> usize {
         self.id
     }
 
     pub fn color(&self) -> Rgba {
         self.color
+    }
+
+    pub fn rotation(&self) -> Vector3 {
+        self.rotation
     }
 
     pub fn dimension(&self) -> Vector3 {

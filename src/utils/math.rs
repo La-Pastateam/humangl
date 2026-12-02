@@ -1,4 +1,5 @@
 use std::f32::consts::PI;
+use std::fmt;
 use std::ops::{Add, AddAssign, Div, Index, IndexMut, Mul, Neg, Sub};
 
 // ── Type ─────────────────────────────────────────────────────────────────
@@ -126,6 +127,18 @@ impl Vector3 {
 
     pub fn is_zero(&self) -> bool {
         *self == Vector3::zero()
+    }
+}
+
+impl From<[f32; 3]> for Vector3 {
+    fn from([x, y, z]: [f32; 3]) -> Self {
+        vec3(x, y, z)
+    }
+}
+
+impl fmt::Display for Vector3 {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "(x: {}, y: {}, z: {})", self.x, self.y, self.z)
     }
 }
 
@@ -596,4 +609,11 @@ pub fn camera_basis(dir: Vector3, up: Vector3) -> (Vector3, Vector3, Vector3) {
     let u = s.cross(f);
 
     (f, s, u)
+}
+
+pub fn lerp<T, U>(a: T, b: T, t: U) -> T
+where
+    T: Copy + Add<Output = T> + Mul<U, Output = T> + Sub<Output = T>,
+{
+    a + (b - a) * t
 }

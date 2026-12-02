@@ -1,0 +1,284 @@
+// Fortnite dance : floss, bras tendus qui balaient d'un côté à l'autre (16 keyframes, 0.8 s).
+// Convention : duration = temps pour aller de cette keyframe à la suivante.
+// La duration de la dernière keyframe sert au retour vers la première (ignorée sans boucle).
+// Rotations en degrés (x, y, z). Membres qui pendent : x négatif = vers l'avant.
+// Torse et tête : x positif = penché vers l'avant.
+// root = décalage du torse en cm (ignoré tant que KeyFrame n'a pas ce champ).
+AnimationClip(
+    name: "fortnite_dance",
+    looping: true,
+    keyframes: [
+        // Key0
+        KeyFrame(
+            duration: 0.05000,
+            root: (0.0, 0.0, 0.0),
+            bones: {
+                "Torso": (2.0, 0.0, 0.0),
+                "Head": (0.0, 0.0, 0.0),
+                "LeftUpperArm": (0.0, 0.0, 0.0),
+                "LeftForeArm": (-5.0, 0.0, 0.0),
+                "RightUpperArm": (0.0, 0.0, 0.0),
+                "RightForeArm": (-5.0, 0.0, 0.0),
+                "LeftThigh": (-6.0, 0.0, 0.0),
+                "LeftLowerLeg": (8.0, 0.0, 0.0),
+                "RightThigh": (-6.0, 0.0, 0.0),
+                "RightLowerLeg": (8.0, 0.0, 0.0),
+            },
+        ),
+        // Key1
+        KeyFrame(
+            duration: 0.05000,
+            root: (-1.9, -0.3, 0.0),
+            bones: {
+                "Torso": (2.0, 0.0, -2.3),
+                "Head": (0.0, 0.0, 1.1),
+                "LeftUpperArm": (-11.5, 0.0, 15.3),
+                "LeftForeArm": (-5.0, 0.0, 0.0),
+                "RightUpperArm": (11.5, 0.0, 15.3),
+                "RightForeArm": (-5.0, 0.0, 0.0),
+                "LeftThigh": (-6.6, 0.0, 2.3),
+                "LeftLowerLeg": (9.2, 0.0, 0.0),
+                "RightThigh": (-6.6, 0.0, 2.3),
+                "RightLowerLeg": (9.2, 0.0, 0.0),
+            },
+        ),
+        // Key2
+        KeyFrame(
+            duration: 0.05000,
+            root: (-3.5, -1.0, 0.0),
+            bones: {
+                "Torso": (2.0, 0.0, -4.2),
+                "Head": (0.0, 0.0, 2.1),
+                "LeftUpperArm": (-21.2, 0.0, 28.3),
+                "LeftForeArm": (-5.0, 0.0, 0.0),
+                "RightUpperArm": (21.2, 0.0, 28.3),
+                "RightForeArm": (-5.0, 0.0, 0.0),
+                "LeftThigh": (-8.0, 0.0, 4.2),
+                "LeftLowerLeg": (12.0, 0.0, 0.0),
+                "RightThigh": (-8.0, 0.0, 4.2),
+                "RightLowerLeg": (12.0, 0.0, 0.0),
+            },
+        ),
+        // Key3
+        KeyFrame(
+            duration: 0.05000,
+            root: (-4.6, -1.7, 0.0),
+            bones: {
+                "Torso": (2.0, 0.0, -5.5),
+                "Head": (0.0, 0.0, 2.8),
+                "LeftUpperArm": (-27.7, 0.0, 37.0),
+                "LeftForeArm": (-5.0, 0.0, 0.0),
+                "RightUpperArm": (27.7, 0.0, 37.0),
+                "RightForeArm": (-5.0, 0.0, 0.0),
+                "LeftThigh": (-9.4, 0.0, 5.5),
+                "LeftLowerLeg": (14.8, 0.0, 0.0),
+                "RightThigh": (-9.4, 0.0, 5.5),
+                "RightLowerLeg": (14.8, 0.0, 0.0),
+            },
+        ),
+        // Key4
+        KeyFrame(
+            duration: 0.05000,
+            root: (-5.0, -2.0, 0.0),
+            bones: {
+                "Torso": (2.0, 0.0, -6.0),
+                "Head": (0.0, 0.0, 3.0),
+                "LeftUpperArm": (-30.0, 0.0, 40.0),
+                "LeftForeArm": (-5.0, 0.0, 0.0),
+                "RightUpperArm": (30.0, 0.0, 40.0),
+                "RightForeArm": (-5.0, 0.0, 0.0),
+                "LeftThigh": (-10.0, 0.0, 6.0),
+                "LeftLowerLeg": (16.0, 0.0, 0.0),
+                "RightThigh": (-10.0, 0.0, 6.0),
+                "RightLowerLeg": (16.0, 0.0, 0.0),
+            },
+        ),
+        // Key5
+        KeyFrame(
+            duration: 0.05000,
+            root: (-4.6, -1.7, 0.0),
+            bones: {
+                "Torso": (2.0, 0.0, -5.5),
+                "Head": (0.0, 0.0, 2.8),
+                "LeftUpperArm": (-27.7, 0.0, 37.0),
+                "LeftForeArm": (-5.0, 0.0, 0.0),
+                "RightUpperArm": (27.7, 0.0, 37.0),
+                "RightForeArm": (-5.0, 0.0, 0.0),
+                "LeftThigh": (-9.4, 0.0, 5.5),
+                "LeftLowerLeg": (14.8, 0.0, 0.0),
+                "RightThigh": (-9.4, 0.0, 5.5),
+                "RightLowerLeg": (14.8, 0.0, 0.0),
+            },
+        ),
+        // Key6
+        KeyFrame(
+            duration: 0.05000,
+            root: (-3.5, -1.0, 0.0),
+            bones: {
+                "Torso": (2.0, 0.0, -4.2),
+                "Head": (0.0, 0.0, 2.1),
+                "LeftUpperArm": (-21.2, 0.0, 28.3),
+                "LeftForeArm": (-5.0, 0.0, 0.0),
+                "RightUpperArm": (21.2, 0.0, 28.3),
+                "RightForeArm": (-5.0, 0.0, 0.0),
+                "LeftThigh": (-8.0, 0.0, 4.2),
+                "LeftLowerLeg": (12.0, 0.0, 0.0),
+                "RightThigh": (-8.0, 0.0, 4.2),
+                "RightLowerLeg": (12.0, 0.0, 0.0),
+            },
+        ),
+        // Key7
+        KeyFrame(
+            duration: 0.05000,
+            root: (-1.9, -0.3, 0.0),
+            bones: {
+                "Torso": (2.0, 0.0, -2.3),
+                "Head": (0.0, 0.0, 1.1),
+                "LeftUpperArm": (-11.5, 0.0, 15.3),
+                "LeftForeArm": (-5.0, 0.0, 0.0),
+                "RightUpperArm": (11.5, 0.0, 15.3),
+                "RightForeArm": (-5.0, 0.0, 0.0),
+                "LeftThigh": (-6.6, 0.0, 2.3),
+                "LeftLowerLeg": (9.2, 0.0, 0.0),
+                "RightThigh": (-6.6, 0.0, 2.3),
+                "RightLowerLeg": (9.2, 0.0, 0.0),
+            },
+        ),
+        // Key8
+        KeyFrame(
+            duration: 0.05000,
+            root: (0.0, 0.0, 0.0),
+            bones: {
+                "Torso": (2.0, 0.0, 0.0),
+                "Head": (0.0, 0.0, 0.0),
+                "LeftUpperArm": (0.0, 0.0, 0.0),
+                "LeftForeArm": (-5.0, 0.0, 0.0),
+                "RightUpperArm": (0.0, 0.0, 0.0),
+                "RightForeArm": (-5.0, 0.0, 0.0),
+                "LeftThigh": (-6.0, 0.0, 0.0),
+                "LeftLowerLeg": (8.0, 0.0, 0.0),
+                "RightThigh": (-6.0, 0.0, 0.0),
+                "RightLowerLeg": (8.0, 0.0, 0.0),
+            },
+        ),
+        // Key9
+        KeyFrame(
+            duration: 0.05000,
+            root: (1.9, -0.3, 0.0),
+            bones: {
+                "Torso": (2.0, 0.0, 2.3),
+                "Head": (0.0, 0.0, -1.1),
+                "LeftUpperArm": (11.5, 0.0, -15.3),
+                "LeftForeArm": (-5.0, 0.0, 0.0),
+                "RightUpperArm": (-11.5, 0.0, -15.3),
+                "RightForeArm": (-5.0, 0.0, 0.0),
+                "LeftThigh": (-6.6, 0.0, -2.3),
+                "LeftLowerLeg": (9.2, 0.0, 0.0),
+                "RightThigh": (-6.6, 0.0, -2.3),
+                "RightLowerLeg": (9.2, 0.0, 0.0),
+            },
+        ),
+        // Key10
+        KeyFrame(
+            duration: 0.05000,
+            root: (3.5, -1.0, 0.0),
+            bones: {
+                "Torso": (2.0, 0.0, 4.2),
+                "Head": (0.0, 0.0, -2.1),
+                "LeftUpperArm": (21.2, 0.0, -28.3),
+                "LeftForeArm": (-5.0, 0.0, 0.0),
+                "RightUpperArm": (-21.2, 0.0, -28.3),
+                "RightForeArm": (-5.0, 0.0, 0.0),
+                "LeftThigh": (-8.0, 0.0, -4.2),
+                "LeftLowerLeg": (12.0, 0.0, 0.0),
+                "RightThigh": (-8.0, 0.0, -4.2),
+                "RightLowerLeg": (12.0, 0.0, 0.0),
+            },
+        ),
+        // Key11
+        KeyFrame(
+            duration: 0.05000,
+            root: (4.6, -1.7, 0.0),
+            bones: {
+                "Torso": (2.0, 0.0, 5.5),
+                "Head": (0.0, 0.0, -2.8),
+                "LeftUpperArm": (27.7, 0.0, -37.0),
+                "LeftForeArm": (-5.0, 0.0, 0.0),
+                "RightUpperArm": (-27.7, 0.0, -37.0),
+                "RightForeArm": (-5.0, 0.0, 0.0),
+                "LeftThigh": (-9.4, 0.0, -5.5),
+                "LeftLowerLeg": (14.8, 0.0, 0.0),
+                "RightThigh": (-9.4, 0.0, -5.5),
+                "RightLowerLeg": (14.8, 0.0, 0.0),
+            },
+        ),
+        // Key12
+        KeyFrame(
+            duration: 0.05000,
+            root: (5.0, -2.0, 0.0),
+            bones: {
+                "Torso": (2.0, 0.0, 6.0),
+                "Head": (0.0, 0.0, -3.0),
+                "LeftUpperArm": (30.0, 0.0, -40.0),
+                "LeftForeArm": (-5.0, 0.0, 0.0),
+                "RightUpperArm": (-30.0, 0.0, -40.0),
+                "RightForeArm": (-5.0, 0.0, 0.0),
+                "LeftThigh": (-10.0, 0.0, -6.0),
+                "LeftLowerLeg": (16.0, 0.0, 0.0),
+                "RightThigh": (-10.0, 0.0, -6.0),
+                "RightLowerLeg": (16.0, 0.0, 0.0),
+            },
+        ),
+        // Key13
+        KeyFrame(
+            duration: 0.05000,
+            root: (4.6, -1.7, 0.0),
+            bones: {
+                "Torso": (2.0, 0.0, 5.5),
+                "Head": (0.0, 0.0, -2.8),
+                "LeftUpperArm": (27.7, 0.0, -37.0),
+                "LeftForeArm": (-5.0, 0.0, 0.0),
+                "RightUpperArm": (-27.7, 0.0, -37.0),
+                "RightForeArm": (-5.0, 0.0, 0.0),
+                "LeftThigh": (-9.4, 0.0, -5.5),
+                "LeftLowerLeg": (14.8, 0.0, 0.0),
+                "RightThigh": (-9.4, 0.0, -5.5),
+                "RightLowerLeg": (14.8, 0.0, 0.0),
+            },
+        ),
+        // Key14
+        KeyFrame(
+            duration: 0.05000,
+            root: (3.5, -1.0, 0.0),
+            bones: {
+                "Torso": (2.0, 0.0, 4.2),
+                "Head": (0.0, 0.0, -2.1),
+                "LeftUpperArm": (21.2, 0.0, -28.3),
+                "LeftForeArm": (-5.0, 0.0, 0.0),
+                "RightUpperArm": (-21.2, 0.0, -28.3),
+                "RightForeArm": (-5.0, 0.0, 0.0),
+                "LeftThigh": (-8.0, 0.0, -4.2),
+                "LeftLowerLeg": (12.0, 0.0, 0.0),
+                "RightThigh": (-8.0, 0.0, -4.2),
+                "RightLowerLeg": (12.0, 0.0, 0.0),
+            },
+        ),
+        // Key15
+        KeyFrame(
+            duration: 0.05000,
+            root: (1.9, -0.3, 0.0),
+            bones: {
+                "Torso": (2.0, 0.0, 2.3),
+                "Head": (0.0, 0.0, -1.1),
+                "LeftUpperArm": (11.5, 0.0, -15.3),
+                "LeftForeArm": (-5.0, 0.0, 0.0),
+                "RightUpperArm": (-11.5, 0.0, -15.3),
+                "RightForeArm": (-5.0, 0.0, 0.0),
+                "LeftThigh": (-6.6, 0.0, -2.3),
+                "LeftLowerLeg": (9.2, 0.0, 0.0),
+                "RightThigh": (-6.6, 0.0, -2.3),
+                "RightLowerLeg": (9.2, 0.0, 0.0),
+            },
+        ),
+    ],
+)

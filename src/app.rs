@@ -52,6 +52,7 @@ pub struct App {
     pub data: AppData,
     device: Device,
     frame: usize,
+    last_frame: Instant,
     start: Instant,
     pub human: Human,
     pub ui_system: UiSystem,
@@ -90,7 +91,7 @@ impl App {
 
         let ui_system = unsafe { UiSystem::new(&instance, window, &device, &mut data) };
 
-        let human = Human::woman("Bob");
+        let human = Human::woman("Bob")?;
 
         //TODO: Faire une Box<Dyn> pour le human -> Permet de prendre n'importe quel model
         //posseddant le trait animate
@@ -102,6 +103,7 @@ impl App {
             device,
             frame: 0,
             start: Instant::now(),
+            last_frame: Instant::now(),
             human,
             ui_system: ui_system?,
         })

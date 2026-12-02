@@ -2,6 +2,7 @@ use std::mem::size_of;
 
 // NOTE: From the STD Lib to copy memory of the vertex list to the mapped memory
 use std::ptr::copy_nonoverlapping as memcpy;
+use std::time::Instant;
 
 use anyhow::{Result, anyhow};
 use vulkanalia::prelude::v1_0::*;
@@ -11,10 +12,11 @@ use winit::window::Window;
 use vulkanalia::vk::KhrSwapchainExtensionDeviceCommands;
 
 use super::App;
+use crate::animation::Animate;
+use crate::ui::UiSystem;
 use crate::utils::math::{self, Deg, Mat4, Point3, Vector3, point3, vec3};
 use crate::vulkan::buffer::UniformBufferObject;
 use crate::vulkan::sync::MAX_FRAMES_IN_FLIGHT;
-use crate::ui::UiSystem;
 
 // ── Constants ────────────────────────────────────────────────────────────────────
 
@@ -61,6 +63,12 @@ impl App {
 
         // Render UI
         let _ = UiSystem::draw_ui(self);
+
+        //Launch the animation
+        let now = Instant::now();
+        let dt = now.duration_since(self.last_frame).as_secs_f32();
+        self.last_frame = now;
+        self.human.update(dt.min(0.1));
 
         self.update_command_buffer(image_index)?;
         self.update_uniform_buffer(image_index)?;
@@ -259,8 +267,6 @@ impl App {
     }
 
     unsafe fn update_uniform_buffer(&self, image_index: usize) -> Result<()> {
-        let time = self.start.elapsed().as_secs_f32();
-
         let view = Mat4::look_at_rh(EYE, CENTER, UP);
 
         let correction = Mat4::new(
