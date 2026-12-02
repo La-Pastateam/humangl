@@ -234,7 +234,8 @@ pub unsafe fn draw_tileable_window(
         if !was_dragged {
             builder = builder
                 .position(pos, imgui::Condition::Always)
-                .size(size, imgui::Condition::Always);
+                .size(size, imgui::Condition::Always)
+                .flags(imgui::WindowFlags::NO_RESIZE);
         } else {
             // If the window is dragged, force resize
             builder = builder.size(spec.free_size, imgui::Condition::Always);
