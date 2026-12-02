@@ -13,6 +13,7 @@ use crate::app::AppData;
 use crate::vulkan::image::{create_image, create_image_view, transition_image_layout, copy_buffer_to_image};
 use crate::vulkan::pipeline::{create_shader_module};
 use crate::vulkan::device::QueueFamilyIndices;
+use crate::vulkan::sync::MAX_FRAMES_IN_FLIGHT;
 
 use super::tiling::{ TileWindowId };
 
@@ -27,13 +28,13 @@ pub struct UiSystem {
     pub pipeline: vk::Pipeline,
     pub pipeline_layout: vk::PipelineLayout,
 
-    vertex_buffer: vk::Buffer,
-    vertex_buffer_memory: vk::DeviceMemory,
-    vertex_buffer_size: vk::DeviceSize,
+    vertex_buffers: Vec<vk::Buffer>,
+    vertex_buffers_memory: Vec<vk::DeviceMemory>,
+    vertex_buffers_size: Vec<vk::DeviceSize>,
 
-    index_buffer: vk::Buffer,
-    index_buffer_memory: vk::DeviceMemory,
-    index_buffer_size: vk::DeviceSize,
+    index_buffers: Vec<vk::Buffer>,
+    index_buffers_memory: Vec<vk::DeviceMemory>,
+    index_buffers_size: Vec<vk::DeviceSize>,
 
     font_image: vk::Image,
     font_image_memory: vk::DeviceMemory,
@@ -514,23 +515,40 @@ impl UiSystem {
         let initial_vtx_size = (DEFAULT_VTX_COUNT * std::mem::size_of::<imgui::DrawVert>()) as vk::DeviceSize;
         let initial_idx_size = (DEFAULT_IDX_COUNT * std::mem::size_of::<u16>()) as vk::DeviceSize;
 
-        let (vertex_buffer, vertex_buffer_memory) = create_buffer(
-            instance,
-            device,
-            data,
-            initial_vtx_size,
-            vk::BufferUsageFlags::VERTEX_BUFFER,
-            vk::MemoryPropertyFlags::HOST_COHERENT | vk::MemoryPropertyFlags::HOST_VISIBLE, 
-        )?;
+        let mut vertex_buffers = Vec::with_capacity(MAX_FRAMES_IN_FLIGHT);
+        let mut vertex_buffers_memory = Vec::with_capacity(MAX_FRAMES_IN_FLIGHT);
+        let mut vertex_buffers_size = Vec::with_capacity(MAX_FRAMES_IN_FLIGHT);
 
-        let (index_buffer, index_buffer_memory) = create_buffer(
-            instance,
-            device,
-            data,
-            initial_idx_size,
-            vk::BufferUsageFlags::INDEX_BUFFER,
-            vk::MemoryPropertyFlags::HOST_COHERENT | vk::MemoryPropertyFlags::HOST_VISIBLE, 
-        )?;
+        let mut index_buffers = Vec::with_capacity(MAX_FRAMES_IN_FLIGHT);
+        let mut index_buffers_memory = Vec::with_capacity(MAX_FRAMES_IN_FLIGHT);
+        let mut index_buffers_size = Vec::with_capacity(MAX_FRAMES_IN_FLIGHT);
+
+        for _ in 0..MAX_FRAMES_IN_FLIGHT {
+            let (vertex_buffer, vertex_buffer_memory) = create_buffer(
+                instance,
+                device,
+                data,
+                initial_vtx_size,
+                vk::BufferUsageFlags::VERTEX_BUFFER,
+                vk::MemoryPropertyFlags::HOST_COHERENT | vk::MemoryPropertyFlags::HOST_VISIBLE,
+            )?;
+
+            vertex_buffers.push(vertex_buffer);
+            vertex_buffers_memory.push(vertex_buffer_memory);
+            vertex_buffers_size.push(initial_vtx_size);
+
+            let (index_buffer, index_buffer_memory) = create_buffer(
+                instance,
+                device,
+                data,
+                initial_idx_size,
+                vk::BufferUsageFlags::INDEX_BUFFER,
+                vk::MemoryPropertyFlags::HOST_COHERENT | vk::MemoryPropertyFlags::HOST_VISIBLE,
+            )?;
+            index_buffers.push(index_buffer);
+            index_buffers_memory.push(index_buffer_memory);
+            index_buffers_size.push(initial_idx_size);
+        }
 
         // -------------------Command Pool init-----------------------
 
@@ -560,12 +578,12 @@ impl UiSystem {
             platform,
             pipeline,
             pipeline_layout,
-            vertex_buffer,
-            vertex_buffer_memory,
-            vertex_buffer_size: initial_vtx_size,
-            index_buffer,
-            index_buffer_memory,
-            index_buffer_size: initial_idx_size,
+            vertex_buffers,
+            vertex_buffers_memory,
+            vertex_buffers_size,
+            index_buffers,
+            index_buffers_memory,
+            index_buffers_size,
             font_image,
             font_image_memory,
             font_view,
@@ -591,6 +609,7 @@ impl UiSystem {
         device: &Device,
         data: &mut AppData,
         image_index: usize,
+        frame_idx: usize,
     ) -> Result<vk::CommandBuffer> {
         // -------------------General Init----------------------
         // Get command buffer 
@@ -605,43 +624,43 @@ impl UiSystem {
         let required_vtx_size = (ui_data.total_vtx_count as usize * std::mem::size_of::<imgui::DrawVert>()) as vk::DeviceSize;
         let required_idx_size = (ui_data.total_idx_count as usize * std::mem::size_of::<u16>()) as vk::DeviceSize;
 
-        if required_vtx_size > self.vertex_buffer_size {
+        if required_vtx_size > self.vertex_buffers_size[frame_idx] {
             unsafe {
                 device.device_wait_idle()?;
-                device.destroy_buffer(self.vertex_buffer, None);
-                device.free_memory(self.vertex_buffer_memory, None);
+                device.destroy_buffer(self.vertex_buffers[frame_idx], None);
+                device.free_memory(self.vertex_buffers_memory[frame_idx], None);
 
-                self.vertex_buffer_size = required_vtx_size + (required_vtx_size / 2);
+                self.vertex_buffers_size[frame_idx] = required_vtx_size + (required_vtx_size / 2);
                 let (new_buf, new_mem) = create_buffer(
                     instance,
                     device,
                     data,
-                    self.vertex_buffer_size,
+                    self.vertex_buffers_size[frame_idx],
                     vk::BufferUsageFlags::VERTEX_BUFFER,
                     vk::MemoryPropertyFlags::HOST_COHERENT | vk::MemoryPropertyFlags::HOST_VISIBLE,
                 )?;
-                self.vertex_buffer = new_buf;
-                self.vertex_buffer_memory = new_mem;
+                self.vertex_buffers[frame_idx] = new_buf;
+                self.vertex_buffers_memory[frame_idx] = new_mem;
             }
         }
 
-        if required_idx_size > self.index_buffer_size {
+        if required_idx_size > self.index_buffers_size[frame_idx] {
             unsafe {
                 device.device_wait_idle()?;
-                device.destroy_buffer(self.index_buffer, None);
-                device.free_memory(self.index_buffer_memory, None);
+                device.destroy_buffer(self.index_buffers[frame_idx], None);
+                device.free_memory(self.index_buffers_memory[frame_idx], None);
 
-                self.index_buffer_size = required_idx_size + (required_idx_size / 2);
+                self.index_buffers_size[frame_idx] = required_idx_size + (required_idx_size / 2);
                 let (new_buf, new_mem) = create_buffer(
                     instance,
                     device,
                     data,
-                    self.index_buffer_size,
+                    self.index_buffers_size[frame_idx],
                     vk::BufferUsageFlags::INDEX_BUFFER,
                     vk::MemoryPropertyFlags::HOST_COHERENT | vk::MemoryPropertyFlags::HOST_VISIBLE,
                 )?;
-                self.index_buffer = new_buf;
-                self.index_buffer_memory = new_mem;
+                self.index_buffers[frame_idx] = new_buf;
+                self.index_buffers_memory[frame_idx] = new_mem;
             }
         }
 
@@ -663,10 +682,10 @@ impl UiSystem {
         if ui_data.display_size[0] > 0.0 && ui_data.display_size[1] > 0.0
             && required_vtx_size > 0 && required_idx_size > 0 {
                 // Init Copy Vertex/Index buffers
-                let vtx_memory = device.map_memory(self.vertex_buffer_memory, 0, required_vtx_size, vk::MemoryMapFlags::empty())?;
+                let vtx_memory = device.map_memory(self.vertex_buffers_memory[frame_idx], 0, required_vtx_size, vk::MemoryMapFlags::empty())?;
                 let mut vtx_dest = vtx_memory.cast::<imgui::DrawVert>();
 
-                let idx_memory = device.map_memory(self.index_buffer_memory, 0, required_idx_size, vk::MemoryMapFlags::empty())?;
+                let idx_memory = device.map_memory(self.index_buffers_memory[frame_idx], 0, required_idx_size, vk::MemoryMapFlags::empty())?;
                 let mut idx_dest = idx_memory.cast::<u16>();
 
                 // Copy Vertex/Index buffers
@@ -680,13 +699,13 @@ impl UiSystem {
                     idx_dest = idx_dest.add(idx_slice.len());
                 }
 
-                device.unmap_memory(self.vertex_buffer_memory);
-                device.unmap_memory(self.index_buffer_memory);
+                device.unmap_memory(self.vertex_buffers_memory[frame_idx]);
+                device.unmap_memory(self.index_buffers_memory[frame_idx]);
 
                 // Bind pipeline, vertex/index buffers and descriptor sets to command buffer
                 device.cmd_bind_pipeline(command_buffer, vk::PipelineBindPoint::GRAPHICS, self.pipeline);
-                device.cmd_bind_vertex_buffers(command_buffer, 0, &[self.vertex_buffer], &[0]);
-                device.cmd_bind_index_buffer(command_buffer, self.index_buffer, 0, vk::IndexType::UINT16);
+                device.cmd_bind_vertex_buffers(command_buffer, 0, &[self.vertex_buffers[frame_idx]], &[0]);
+                device.cmd_bind_index_buffer(command_buffer, self.index_buffers[frame_idx], 0, vk::IndexType::UINT16);
                 device.cmd_bind_descriptor_sets(
                     command_buffer,
                     vk::PipelineBindPoint::GRAPHICS,
@@ -798,10 +817,14 @@ impl UiSystem {
 
     pub unsafe fn destroy(&mut self, device: &Device) {
         // Pipeline in destroyed in function destroy_swapchain in App
-        device.destroy_buffer(self.vertex_buffer, None);
-        device.free_memory(self.vertex_buffer_memory, None);
-        device.destroy_buffer(self.index_buffer, None);
-        device.free_memory(self.index_buffer_memory, None);
+        for i in 0..self.vertex_buffers.len() {
+            device.destroy_buffer(self.vertex_buffers[i], None);
+            device.free_memory(self.vertex_buffers_memory[i], None);
+        }
+        for i in 0..self.index_buffers.len() {
+            device.destroy_buffer(self.index_buffers[i], None);
+            device.free_memory(self.index_buffers_memory[i], None);
+        }
         device.destroy_image(self.font_image, None);
         device.free_memory(self.font_image_memory, None);
         device.destroy_command_pool(self.ui_command_pool, None);
