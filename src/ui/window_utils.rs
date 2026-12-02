@@ -3,6 +3,7 @@ use crate::model::Skeleton;
 use crate::utils::color::Rgba;
 use crate::utils::math::Vector3;
 
+use super::animation_selector::SearchAnimAction;
 use super::menu_bar::MenuBarAction;
 use super::tiling::{
     PendingTilingChanges, TileWindowId, apply_tiling_changes, cleanup_tiled_windows,
@@ -12,9 +13,12 @@ use super::windows::{SearchBoneAction, WindowType};
 pub fn apply_frame_actions(
     app: &mut App,
     menu_action: MenuBarAction,
-    search_action: SearchBoneAction,
-    mut show_search: bool,
-    mut search_query: String,
+    search_bone_action: SearchBoneAction,
+    mut show_bone_search: bool,
+    mut bone_search_query: String,
+    search_animation_action: SearchAnimAction,
+    mut show_animation_search: bool,
+    mut animation_search_query: String,
     mut still_open: Vec<usize>,
     changes: PendingTilingChanges,
     color_updates: Vec<(usize, Rgba)>,
@@ -22,22 +26,34 @@ pub fn apply_frame_actions(
 ) {
     // Check if we need to open Search Bone window next frame
     if menu_action == MenuBarAction::OpenBoneSearch {
-        show_search = true;
+        show_bone_search = true;
     }
 
     // Check if we need to open a Bone window and which one
-    if let SearchBoneAction::OpenBone(bone_idx) = search_action {
+    if let SearchBoneAction::OpenBone(bone_idx) = search_bone_action {
         app.ui_system.selected_bone = bone_idx;
         if !still_open.contains(&bone_idx) {
             still_open.push(bone_idx);
         }
-        search_query.clear();
+        bone_search_query.clear();
     }
 
+    // Check if we need to open Search Animation window next frame
+    if menu_action == MenuBarAction::OpenAnimationPicker {
+        show_animation_search = true;
+    }
+
+    // Check if we need to open a  window and which one
+    if let SearchAnimAction::PlayAnim(anim_name) = search_animation_action {
+        app.human.mut_animation().change_to(Some(anim_name));
+        animation_search_query.clear();
+    }
     // Update all vectors and state var
-    app.ui_system.show_bone_search = show_search;
-    app.ui_system.bone_search_query = search_query;
+    app.ui_system.show_bone_search = show_bone_search;
+    app.ui_system.bone_search_query = bone_search_query;
     app.ui_system.open_bone_windows = still_open;
+    app.ui_system.show_animation_search = show_animation_search;
+    app.ui_system.animation_search_query = animation_search_query;
     cleanup_tiled_windows(app);
     apply_tiling_changes(app, changes);
     apply_color_updates(app, color_updates);
@@ -55,9 +71,9 @@ fn apply_color_updates(app: &mut App, updates: Vec<(usize, Rgba)>) {
 
 fn apply_dimension_updates(app: &mut App, updates: Vec<(usize, Vector3)>) {
     let skeleton = app.human.skeleton_mut();
-    for (bone_idx, new_color) in updates {
+    for (bone_idx, new_dim) in updates {
         if let Some(bone) = skeleton.bones_mut().get_mut(bone_idx) {
-            bone.change_dimension(new_color);
+            bone.change_dimension(new_dim);
         }
     }
 }
@@ -65,7 +81,8 @@ fn apply_dimension_updates(app: &mut App, updates: Vec<(usize, Vector3)>) {
 pub fn collect_windows(
     skeleton: &Skeleton,
     open_bones: &[usize],
-    show_search: bool,
+    show_bone_search: bool,
+    show_animation_search: bool,
     tiled_windows: &[(TileWindowId, usize)],
 ) -> Vec<WindowType> {
     let mut windows: Vec<(usize, WindowType)> = Vec::new();
@@ -83,12 +100,20 @@ pub fn collect_windows(
     }
 
     // Get bone search window and take tis order in tiled_windows
-    if show_search {
+    if show_bone_search {
         let order = tiled_windows
             .iter()
             .position(|(w_id, _)| *w_id == TileWindowId::SearchBone)
             .unwrap_or(usize::MAX);
         windows.push((order, WindowType::SearchBone));
+    }
+// Get animation search window and take its order in tiled_windows
+    if show_animation_search {
+        let order = tiled_windows
+            .iter()
+            .position(|(w_id, _)| *w_id == TileWindowId::SearchAnim)
+            .unwrap_or(usize::MAX);
+        windows.push((order, WindowType::SearchAnim));
     }
 
     // Sort the vector by window order in tiled_windows vector

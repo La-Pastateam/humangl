@@ -114,8 +114,16 @@ impl Human {
         &self.label
     }
 
+    pub fn animation(&self) -> &Animator {
+        &self.animation
+    }
+
     pub fn rename(&mut self, new_label: String) {
         self.label = new_label;
+    }
+
+    pub fn mut_animation(&mut self) -> &mut Animator {
+       &mut self.animation
     }
 }
 

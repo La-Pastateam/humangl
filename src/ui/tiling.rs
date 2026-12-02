@@ -15,6 +15,7 @@ pub struct TilingFrameCtx<'a> {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum TileWindowId {
+    SearchAnim,
     SearchBone,
     Bone(usize),
 }
@@ -157,11 +158,13 @@ fn evaluate_tile_transition(
 
 // Make sure everything is clean in tiled_windows vector
 pub fn cleanup_tiled_windows(app: &mut App) {
-    let show_search = app.ui_system.show_bone_search;
+    let show_anim_search = app.ui_system.show_animation_search;
+    let show_bone_search = app.ui_system.show_bone_search;
     let open_bones = &app.ui_system.open_bone_windows;
 
     app.ui_system.tiled_windows.retain(|(w_id, _)| match w_id {
-        TileWindowId::SearchBone => show_search,
+        TileWindowId::SearchAnim => show_anim_search,
+        TileWindowId::SearchBone => show_bone_search,
         TileWindowId::Bone(idx) => open_bones.contains(idx),
     });
 
