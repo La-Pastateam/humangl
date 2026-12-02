@@ -38,7 +38,7 @@ pub const fn point2(x: f32, y: f32) -> Point2 {
 // ── Point 3 ─────────────────────────────────────────────────────────────────
 
 #[repr(C)]
-#[derive(Copy, Clone, Debug)]
+#[derive(Copy, Clone, Default, Debug)]
 pub struct Point3 {
     pub x: f32,
     pub y: f32,
@@ -263,7 +263,7 @@ pub const fn vec4(x: f32, y: f32, z: f32, w: f32) -> Vector4 {
 // ── Matrix 4 ─────────────────────────────────────────────────────────────────
 
 #[repr(C)]
-#[derive(Copy, Clone, PartialEq, PartialOrd, Debug)]
+#[derive(Copy, Clone, PartialEq, Debug)]
 pub struct Matrix4 {
     pub x: Vector4,
     pub y: Vector4,
@@ -528,9 +528,29 @@ pub trait Angle: Copy {
 #[derive(Copy, Clone, PartialEq, PartialOrd, Debug)]
 pub struct Deg(pub f32);
 
+impl Deg {
+    #[must_use]
+    pub fn normalize(self) -> Self {
+        Self(self.0.rem_euclid(360.0))
+    }
+}
+
 impl Angle for Deg {
     fn to_radians(self) -> f32 {
         self.0.to_radians()
+    }
+}
+
+impl Add<Deg> for Deg {
+    type Output = Deg;
+    fn add(self, rhs: Deg) -> Self {
+        Self(self.0 + rhs.0)
+    }
+}
+
+impl AddAssign<Deg> for Deg {
+    fn add_assign(&mut self, rhs: Deg) {
+        self.0 += rhs.0;
     }
 }
 
