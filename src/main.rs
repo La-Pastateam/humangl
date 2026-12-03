@@ -7,11 +7,12 @@
 )]
 
 use anyhow::Result;
+use imgui::MouseButton;
 use log::*;
 use std::time::Instant;
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
-use winit::event::ElementState;
+use winit::event::{DeviceEvent, ElementState};
 use winit::event::{Event, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, EventLoop};
 use winit::window::{Window, WindowId};
@@ -20,6 +21,7 @@ use std::process;
 
 use app::App;
 use interactions::key::*;
+use utils::math::vec2;
 
 mod animation;
 mod app;
@@ -80,6 +82,27 @@ impl ApplicationHandler for GeneralApp {
         }
     }
 
+    fn device_event(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+        device_id: winit::event::DeviceId,
+        event: DeviceEvent,
+    ) {
+        let (Some(window), Some(app)) = (&self.window, &mut self.app) else {
+            return;
+        };
+
+        match event {
+            DeviceEvent::MouseMotion { delta: (x, y) } if app.camera.active => {
+                // -x pour avoir une rotation de la cam du coté du drag n drop de la souris
+                let del = vec2(-x as f32, y as f32);
+                app.camera.add_angvel(del);
+            }
+
+            _ => {}
+        }
+    }
+
     fn window_event(
         &mut self,
         event_loop: &ActiveEventLoop,
@@ -122,6 +145,19 @@ impl ApplicationHandler for GeneralApp {
             WindowEvent::CloseRequested => {
                 exit_app(app, event_loop);
             }
+
+            WindowEvent::MouseInput { button, state, .. } => match state {
+                ElementState::Pressed => {
+                    if button == winit::event::MouseButton::Right {
+                        app.camera.active = true
+                    }
+                }
+                ElementState::Released => {
+                    if button == winit::event::MouseButton::Right {
+                        app.camera.active = false
+                    }
+                }
+            },
 
             WindowEvent::KeyboardInput { event, .. }
                 if event.state == ElementState::Pressed
