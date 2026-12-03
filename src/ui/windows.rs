@@ -5,6 +5,7 @@ use crate::model::Skeleton;
 use crate::utils::color::Rgba;
 use crate::utils::math::Vector3;
 
+use super::animation_selector::{ draw_search_anim_window, SearchAnimAction};
 use super::menu_bar::MenuBarLayout;
 use super::setup::UiSystem;
 use super::tiling::{
@@ -22,6 +23,7 @@ pub enum SearchBoneAction {
 pub enum WindowType {
     Bone { list_idx: usize, bone_idx: usize },
     SearchBone,
+    SearchAnim,
 }
 
 impl UiSystem {
@@ -39,8 +41,10 @@ impl UiSystem {
         let menu_action = UiSystem::draw_menu_bar(ui, menu_layout);
 
         // Save some data in app to use them without borrow issues
-        let mut show_search = app.ui_system.show_bone_search;
-        let mut search_query = app.ui_system.bone_search_query.clone();
+        let mut show_bone_search = app.ui_system.show_bone_search;
+        let mut bone_search_query = app.ui_system.bone_search_query.clone();
+        let mut show_animation_search = app.ui_system.show_animation_search;
+        let mut animation_search_query = app.ui_system.animation_search_query.clone();
         let selected_bone = app.ui_system.selected_bone;
         let open_bones = app.ui_system.open_bone_windows.clone();
         let tiled_windows = app.ui_system.tiled_windows.clone();
@@ -49,7 +53,8 @@ impl UiSystem {
         let windows = collect_windows(
             app.human.skeleton(),
             &open_bones,
-            show_search,
+            show_bone_search,
+            show_animation_search,
             &tiled_windows,
         );
 
@@ -69,7 +74,8 @@ impl UiSystem {
         let mut color_updates: Vec<(usize, Rgba)> = Vec::new();
         let mut dimension_updates: Vec<(usize, Vector3)> = Vec::new();
         let mut still_open: Vec<usize> = Vec::new();
-        let mut search_action = SearchBoneAction::None;
+        let mut search_bone_action = SearchBoneAction::None;
+        let mut search_animation_action = SearchAnimAction::None;
 
         for window in windows {
             match window {
@@ -91,12 +97,25 @@ impl UiSystem {
                 }
 
                 WindowType::SearchBone => {
-                    search_action = draw_search_bone_window(
+                    search_bone_action = draw_search_bone_window(
                         ui,
                         app.human.skeleton(),
-                        &mut show_search,
-                        &mut search_query,
+                        &mut show_bone_search,
+                        &mut bone_search_query,
                         selected_bone,
+                        &tiled_windows,
+                        dragged_window,
+                        &mut ctx,
+                        &mut changes,
+                    );
+                }
+
+                WindowType::SearchAnim => {
+                    search_animation_action = draw_search_anim_window(
+                        ui,
+                        app.human.animation().clips(),
+                        &mut show_animation_search,
+                        &mut animation_search_query,
                         &tiled_windows,
                         dragged_window,
                         &mut ctx,
@@ -109,9 +128,12 @@ impl UiSystem {
         apply_frame_actions(
             app,
             menu_action,
-            search_action,
-            show_search,
-            search_query,
+            search_bone_action,
+            show_bone_search,
+            bone_search_query,
+            search_animation_action,
+            show_animation_search,
+            animation_search_query,
             still_open,
             changes,
             color_updates,
@@ -281,12 +303,14 @@ unsafe fn draw_search_bone_window(
 
             ui.separator();
 
-            ui.child_window("##search_results")
+            ui.child_window("##search_bone_results")
                 .size([0.0, 0.0])
                 .build(|| {
                     let query = search_query.to_lowercase();
                     for (idx, label) in &bones_list {
                         if query.is_empty() || label.to_lowercase().contains(&query) {
+                            let id_str = format!("##bone_{idx}");
+                            let _id = ui.push_id(id_str.as_str());
                             let is_selected = selected_bone == *idx;
                             if ui.selectable_config(label).selected(is_selected).build() {
                                 action = SearchBoneAction::OpenBone(*idx);

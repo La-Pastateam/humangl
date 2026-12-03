@@ -94,6 +94,13 @@ impl AnimationClip {
             if let (Some(a), Some(b)) =
                 (from.bones().get(bone.label()), to.bones().get(bone.label()))
             {
+                if bone.parent_id.is_none() {
+                    bone.change_anchor(lerp(
+                        Vector3::from(from.root()),
+                        Vector3::from(to.root()),
+                        progress,
+                    ));
+                }
                 bone.change_rotation(lerp(Vector3::from(*a), Vector3::from(*b), progress));
             }
         }

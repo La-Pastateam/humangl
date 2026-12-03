@@ -99,6 +99,10 @@ impl Bone {
         self.pivot = pivot;
     }
 
+    pub fn change_anchor(&mut self, anchor: Vector3) {
+        self.anchor = anchor;
+    }
+
     pub fn change_rotation(&mut self, rotation: Vector3) {
         self.rotation = rotation;
     }

@@ -2,8 +2,8 @@ use anyhow::Result;
 use std::path::Path;
 
 use crate::animation::{Animate, Animator, load_clip_repo};
-use crate::model::bone::Bone;
 use crate::model::Skeleton;
+use crate::model::bone::Bone;
 use crate::utils::color::Rgba;
 use crate::utils::math::{Vector3, vec3};
 
@@ -114,8 +114,16 @@ impl Human {
         &self.label
     }
 
+    pub fn animation(&self) -> &Animator {
+        &self.animation
+    }
+
     pub fn rename(&mut self, new_label: String) {
         self.label = new_label;
+    }
+
+    pub fn mut_animation(&mut self) -> &mut Animator {
+       &mut self.animation
     }
 }
 
