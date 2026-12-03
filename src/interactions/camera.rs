@@ -1,14 +1,16 @@
-use crate::utils::math::{Angle, Deg, Point3, point3};
+use crate::utils::math::{Angle, Deg, Point3, Vector2, point3, vec2};
 
 // ── Constants ────────────────────────────────────────────────────────────────────
 
-const CENTER: Point3 = point3(0.0, 80.0, 0.0);
+const CENTER: Point3 = point3(0.0, 00.0, 0.0);
 
 // ── Camera ────────────────────────────────────────────────────────────────────
 
 #[derive(Debug)]
 pub struct Camera {
-    active: bool,
+    pub active: bool,
+    angvel: Vector2,
+    sensitivity: f32,
     yaw: Deg,
     pitch: Deg,
     target: Point3,
@@ -21,6 +23,8 @@ impl Camera {
     pub fn new(yaw: Deg, pitch: Deg) -> Self {
         Self {
             active: false,
+            angvel: vec2(0.0, 0.0),
+            sensitivity: 1.5,
             yaw,
             pitch,
             target: CENTER,
@@ -32,10 +36,6 @@ impl Camera {
 // ── Methods ─────────────────────────────────────────────────────────────────
 
 impl Camera {
-    pub fn active(&self) -> bool {
-        self.active
-    }
-
     pub fn yaw(&self) -> Deg {
         self.yaw
     }
@@ -46,6 +46,18 @@ impl Camera {
 
     pub fn radius(&self) -> f32 {
         self.radius
+    }
+
+    pub fn angvel(&self) -> Vector2 {
+        self.angvel
+    }
+
+    pub fn add_angvel(&mut self, delta: Vector2) {
+        self.angvel += delta * self.sensitivity;
+    }
+
+    pub fn decelerate_angvel(&mut self, k: f32, dt: f32) {
+        self.angvel *= (-k * dt).exp();
     }
 
     pub fn add_yaw(&mut self, delta: Deg) {

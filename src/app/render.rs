@@ -66,7 +66,10 @@ impl App {
         //Launch the animation
         let now = Instant::now();
         let dt = now.duration_since(self.last_frame).as_secs_f32();
-        self.camera.add_yaw(Deg(25.0 * dt.min(0.1)));
+        self.camera
+            .add_yaw(Deg((self.camera.angvel().x) * dt.min(0.1)));
+        self.camera.decelerate_angvel(1.5, dt);
+
         self.human.update(dt.min(0.1));
         self.last_frame = now;
 
