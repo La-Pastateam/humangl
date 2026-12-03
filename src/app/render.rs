@@ -21,7 +21,7 @@ use crate::vulkan::sync::MAX_FRAMES_IN_FLIGHT;
 // ── Constants ────────────────────────────────────────────────────────────────────
 
 const EYE: Point3 = point3(0.0, 80.0, 250.0);
-const CENTER: Point3 = point3(0.0, 80.0, 0.0);
+const CENTER: Point3 = point3(0.0, 0.0, 0.0);
 const UP: Vector3 = vec3(0.0, 1.0, 0.0);
 
 // ── Render ────────────────────────────────────────────────────────────────────
