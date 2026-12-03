@@ -106,10 +106,12 @@
 ## **VII.** Finitions
 
 * Remettre le code bien dans des dossiers (vulkan par exemple)
-* Ajotuer un scroll de caméra par la souris (tcros)
- 	* J'ai ajouté une structure camera qui permet de mettre un target (Point3), de calculer le pitch et le yaw (Deg)
-* Ajouter le déplacement total (wasd + ctrl + space) pour se mouvoir sur tous les axes
-* Modifier la structure Human afin d'avoir une plus grande latitude dans la création d'humain.
+* Camera :
+  * Ajotuer un scroll de caméra par la souris (tcros)✅
+    * J'ai ajouté une structure camera qui permet de mettre un target (Point3), de calculer le pitch et le yaw (Deg)
+  * Ajouter le zoom/dezoom avec la molette si on veut (pas compliquer)
+* Ajouter le déplacement total (wasd + ctrl + space) pour se mouvoir sur tous les axes (a voi vu qu'on va pas forcément proposer la création d'animation? )
+* Modifier la structure Human afin d'avoir une plus grande latitude dans la création d'humain (?.. pas sur).
 * Adapter le main a winit 0.30 ✅
 * Interface :
   * Bones barre de tache : 1. s'enlève dès que la souris n'est plus dessus. 2. Faire comprendre qu'il s'agit d'un bouton. 3. mettre le paramètre a gauche
