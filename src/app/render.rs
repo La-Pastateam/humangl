@@ -13,9 +13,8 @@ use vulkanalia::vk::KhrSwapchainExtensionDeviceCommands;
 
 use super::App;
 use crate::animation::Animate;
-use crate::interactions::camera;
 use crate::ui::UiSystem;
-use crate::utils::math::{self, Deg, Mat4, Point3, Rad, Vector3, point3, vec3};
+use crate::utils::math::{self, Deg, Mat4, Vector3, vec3};
 use crate::vulkan::buffer::UniformBufferObject;
 use crate::vulkan::sync::MAX_FRAMES_IN_FLIGHT;
 

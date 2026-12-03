@@ -7,7 +7,6 @@
 )]
 
 use anyhow::Result;
-use imgui::MouseButton;
 use log::*;
 use std::time::Instant;
 use winit::application::ApplicationHandler;
