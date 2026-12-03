@@ -1,0 +1,27 @@
+// T-Pose : pose de référence, utilisée quand aucune animation n'est jouée.
+// Une seule keyframe et looping à false : apply() la maintient sans transition.
+// Rotations en degrés (x, y, z). Bras : rotation de 90° autour de Z pour les mettre à l'horizontale
+// (même convention de signe que idle.ron : z négatif écarte le bras gauche, z positif le bras droit).
+AnimationClip(
+    name: "t_pose",
+    looping: false,
+    keyframes: [
+        // Key0
+        KeyFrame(
+            duration: 1.0,
+            root: (0.0, 0.0, 0.0),
+            bones: {
+                "Torso": (0.0, 0.0, 0.0),
+                "Head": (0.0, 0.0, 0.0),
+                "LeftUpperArm": (0.0, 0.0, -90.0),
+                "LeftForeArm": (0.0, 0.0, 0.0),
+                "RightUpperArm": (0.0, 0.0, 90.0),
+                "RightForeArm": (0.0, 0.0, 0.0),
+                "LeftThigh": (0.0, 0.0, 0.0),
+                "LeftLowerLeg": (0.0, 0.0, 0.0),
+                "RightThigh": (0.0, 0.0, 0.0),
+                "RightLowerLeg": (0.0, 0.0, 0.0),
+            },
+        ),
+    ],
+)
