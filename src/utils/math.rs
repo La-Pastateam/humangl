@@ -1,6 +1,6 @@
 use std::f32::consts::PI;
 use std::fmt;
-use std::ops::{Add, AddAssign, Div, Index, IndexMut, Mul, Neg, Sub};
+use std::ops::{Add, AddAssign, Div, Index, IndexMut, Mul, MulAssign, Neg, Sub};
 
 // ── Type ─────────────────────────────────────────────────────────────────
 
@@ -38,7 +38,7 @@ pub const fn point2(x: f32, y: f32) -> Point2 {
 // ── Point 3 ─────────────────────────────────────────────────────────────────
 
 #[repr(C)]
-#[derive(Copy, Clone, Debug)]
+#[derive(Copy, Clone, Default, Debug)]
 pub struct Point3 {
     pub x: f32,
     pub y: f32,
@@ -70,6 +70,67 @@ pub const fn point3(x: f32, y: f32, z: f32) -> Point3 {
 pub struct Vector2 {
     pub x: f32,
     pub y: f32,
+}
+
+impl Vector2 {
+    pub fn magnitude(&self) -> f32 {
+        (self.x * self.x + self.y * self.y).sqrt()
+    }
+
+    pub fn normalize(&self) -> Self {
+        let magn = self.magnitude();
+        if magn == 0.0 {
+            Self { x: 0.0, y: 0.0 }
+        } else {
+            let inv = 1.0 / magn; // + opti
+            Self {
+                x: self.x * inv,
+                y: self.y * inv,
+            }
+        }
+    }
+}
+
+impl Add<Vector2> for Vector2 {
+    type Output = Vector2;
+    fn add(self, rhs: Vector2) -> Vector2 {
+        vec2(self.x + rhs.x, self.y + rhs.y)
+    }
+}
+
+impl AddAssign<Vector2> for Vector2 {
+    fn add_assign(&mut self, rhs: Vector2) {
+        self.x += rhs.x;
+        self.y += rhs.y;
+    }
+}
+
+impl Add<f32> for Vector2 {
+    type Output = Vector2;
+    fn add(self, rhs: f32) -> Vector2 {
+        vec2(self.x + rhs, self.y + rhs)
+    }
+}
+
+impl Mul<f32> for Vector2 {
+    type Output = Vector2;
+    fn mul(self, rhs: f32) -> Vector2 {
+        vec2(self.x * rhs, self.y * rhs)
+    }
+}
+
+impl MulAssign<f32> for Vector2 {
+    fn mul_assign(&mut self, rhs: f32) {
+        self.x *= rhs;
+        self.y *= rhs;
+    }
+}
+
+impl MulAssign<Vector2> for Vector2 {
+    fn mul_assign(&mut self, rhs: Vector2) {
+        self.x *= rhs.x;
+        self.y *= rhs.y;
+    }
 }
 
 pub const fn vec2(x: f32, y: f32) -> Vector2 {
@@ -263,7 +324,7 @@ pub const fn vec4(x: f32, y: f32, z: f32, w: f32) -> Vector4 {
 // ── Matrix 4 ─────────────────────────────────────────────────────────────────
 
 #[repr(C)]
-#[derive(Copy, Clone, PartialEq, PartialOrd, Debug)]
+#[derive(Copy, Clone, PartialEq, Debug)]
 pub struct Matrix4 {
     pub x: Vector4,
     pub y: Vector4,
@@ -490,7 +551,7 @@ impl From<PerspectiveFov> for Matrix4 {
         );
 
         let two: f32 = 2.0;
-        let f = Rad::cot(p.fovy.0 / two);
+        let f = (p.fovy / two).cot();
 
         mat4(
             vec4(f / p.aspect, 0.0, 0.0, 0.0),
@@ -507,9 +568,52 @@ pub const fn mat4(x: Vector4, y: Vector4, z: Vector4, w: Vector4) -> Matrix4 {
 
 // ── Deg & Rad ─────────────────────────────────────────────────────────────────
 
+pub trait Angle: Copy {
+    fn to_radians(self) -> f32;
+
+    fn sin(self) -> f32 {
+        self.to_radians().sin()
+    }
+    fn cos(self) -> f32 {
+        self.to_radians().cos()
+    }
+    fn tan(self) -> f32 {
+        self.to_radians().tan()
+    }
+    fn cot(self) -> f32 {
+        1.0 / self.tan()
+    }
+}
+
 #[repr(C)]
 #[derive(Copy, Clone, PartialEq, PartialOrd, Debug)]
 pub struct Deg(pub f32);
+
+impl Deg {
+    #[must_use]
+    pub fn normalize(self) -> Self {
+        Self(self.0.rem_euclid(360.0))
+    }
+}
+
+impl Angle for Deg {
+    fn to_radians(self) -> f32 {
+        self.0.to_radians()
+    }
+}
+
+impl Add<Deg> for Deg {
+    type Output = Deg;
+    fn add(self, rhs: Deg) -> Self {
+        Self(self.0 + rhs.0)
+    }
+}
+
+impl AddAssign<Deg> for Deg {
+    fn add_assign(&mut self, rhs: Deg) {
+        self.0 += rhs.0;
+    }
+}
 
 impl Mul<f32> for Deg {
     type Output = Deg;
@@ -521,7 +625,7 @@ impl Mul<f32> for Deg {
 impl From<Rad> for Deg {
     #[inline]
     fn from(rad: Rad) -> Deg {
-        Deg(rad.0 * (180.0 / PI))
+        Deg(rad.0.to_degrees())
     }
 }
 
@@ -533,9 +637,11 @@ impl Rad {
     pub fn turn_div_2() -> Rad {
         Rad(PI)
     }
+}
 
-    pub fn cot(x: f32) -> f32 {
-        1.0 / x.tan()
+impl Angle for Rad {
+    fn to_radians(self) -> f32 {
+        self.0
     }
 }
 
@@ -565,7 +671,7 @@ impl Mul<f32> for Rad {
 impl From<Deg> for Rad {
     #[inline]
     fn from(deg: Deg) -> Rad {
-        Rad(deg.0 * (PI / 180.0))
+        Rad(deg.0.to_radians())
     }
 }
 

@@ -4,7 +4,7 @@
 // (même convention de signe que idle.ron : z négatif écarte le bras gauche, z positif le bras droit).
 AnimationClip(
     name: "t_pose",
-    looping: false,
+    looping: true,
     keyframes: [
         // Key0
         KeyFrame(

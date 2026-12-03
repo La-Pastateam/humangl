@@ -1,0 +1,85 @@
+use std::collections::HashMap;
+
+use crate::animation::AnimationClip;
+
+use super::tiling::{
+    PendingTilingChanges, TileWindowId, TileableWindowSpec,
+    TilingFrameCtx, draw_tileable_window
+};
+use super::window_utils::{ no_drag_on_item };
+
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SearchAnimAction {
+    None,
+    PlayAnim(String),
+}
+
+pub unsafe fn draw_search_anim_window(
+    ui: &imgui::Ui,
+    animations: &HashMap<String, AnimationClip>,
+    open: &mut bool,
+    search_query: &mut String,
+    tiled_windows: &[(TileWindowId, usize)],
+    dragged_window: Option<TileWindowId>,
+    ctx: &mut TilingFrameCtx<'_>,
+    changes: &mut PendingTilingChanges,
+) -> SearchAnimAction {
+    if !*open {
+        return SearchAnimAction::None;
+    }
+
+    let mut action = SearchAnimAction::None;
+
+    // Set window spec
+    let spec = TileableWindowSpec {
+        id: TileWindowId::SearchAnim,
+        title: "Search Animation",
+        free_pos: [ctx.display_size[0] * 0.25, ctx.display_size[1] * 0.20],
+        free_size: [280.0, 340.0],
+    };
+
+    // Call the tilable window we want
+    draw_tileable_window(
+        ui,
+        spec,
+        open,
+        tiled_windows,
+        dragged_window,
+        ctx,
+        changes,
+        |ui, dragging_item| {
+            let _search_width = ui.push_item_width(-1.0);
+
+            ui.input_text("##search_animation", search_query)
+                .hint("Type an animation name...")
+                .build();
+            no_drag_on_item(ui, dragging_item);
+
+            drop(_search_width);
+
+            ui.separator();
+
+            ui.child_window("##search_animation_results")
+                .size([0.0, 0.0])
+                .build(|| {
+                    let query = search_query.to_lowercase();
+                    for (name, clip) in animations {
+                        let label = clip.name();
+                        if query.is_empty() || label.to_lowercase().contains(&query) {
+                            let _id = ui.push_id(name);
+                            if ui.selectable_config(label).build() {
+                                action = SearchAnimAction::PlayAnim(name.clone());
+                            }
+                        }
+                    }
+                });
+        },
+    );
+
+    if !*open {
+        search_query.clear();
+    }
+
+    action
+}

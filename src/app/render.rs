@@ -14,14 +14,12 @@ use vulkanalia::vk::KhrSwapchainExtensionDeviceCommands;
 use super::App;
 use crate::animation::Animate;
 use crate::ui::UiSystem;
-use crate::utils::math::{self, Deg, Mat4, Point3, Vector3, point3, vec3};
+use crate::utils::math::{self, Deg, Mat4, Vector3, vec3};
 use crate::vulkan::buffer::UniformBufferObject;
 use crate::vulkan::sync::MAX_FRAMES_IN_FLIGHT;
 
 // ── Constants ────────────────────────────────────────────────────────────────────
 
-const EYE: Point3 = point3(0.0, 80.0, 250.0);
-const CENTER: Point3 = point3(0.0, 0.0, 0.0);
 const UP: Vector3 = vec3(0.0, 1.0, 0.0);
 
 // ── Render ────────────────────────────────────────────────────────────────────
@@ -67,8 +65,12 @@ impl App {
         //Launch the animation
         let now = Instant::now();
         let dt = now.duration_since(self.last_frame).as_secs_f32();
-        self.last_frame = now;
+        self.camera
+            .add_yaw(Deg((self.camera.angvel().x) * dt.min(0.1)));
+        self.camera.decelerate_angvel(1.5, dt);
+
         self.human.update(dt.min(0.1));
+        self.last_frame = now;
 
         self.update_command_buffer(image_index)?;
         self.update_uniform_buffer(image_index)?;
@@ -268,7 +270,16 @@ impl App {
     }
 
     unsafe fn update_uniform_buffer(&self, image_index: usize) -> Result<()> {
-        let view = Mat4::look_at_rh(EYE, CENTER, UP);
+        //TMP!!
+        // println!("durée: {}", self.start.elapsed().as_secs_f32());
+        // let angle = Deg(20.0 + self.start.elapsed().as_secs_f32() * 45.0);
+        // println!("angle: {}", angle.0);
+        // let new_x = CENTER.x + 250.0 * Rad::from(angle).0.cos();
+        // let new_z = CENTER.z + 250.0 * Rad::from(angle).0.sin();
+        // println!("newx = {new_x}")
+        //TMP!!
+        let camera = &self.camera;
+        let view = Mat4::look_at_rh(camera.eye(), camera.target(), UP);
 
         let correction = Mat4::new(
             1.0,
