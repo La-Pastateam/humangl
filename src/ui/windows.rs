@@ -36,9 +36,10 @@ impl UiSystem {
 
         let display_size = ui.io().display_size;
         let menu_layout = MenuBarLayout::from_display_size(display_size);
-        let zones = set_tiling_zone(display_size, menu_layout);
+        *app.ui_system.menu_bar.layout_mut() = menu_layout;
+        let zones = set_tiling_zone(display_size, app.ui_system.menu_bar.layout());
         // -- Menu Bar --------------------------------------------------------------------
-        let menu_action = UiSystem::draw_menu_bar(ui, menu_layout);
+        let menu_action = UiSystem::draw_menu_bar(ui, &mut app.ui_system.menu_bar);
 
         // Save some data in app to use them without borrow issues
         let mut show_bone_search = app.ui_system.show_bone_search;
@@ -309,8 +310,8 @@ unsafe fn draw_search_bone_window(
                     let query = search_query.to_lowercase();
                     for (idx, label) in &bones_list {
                         if query.is_empty() || label.to_lowercase().contains(&query) {
-                            let id_str = format!("##bone_{idx}");
-                            let _id = ui.push_id(id_str.as_str());
+                            let id_str = format!("##bone_{}", idx);
+                            let _id = ui.push_id(id_str);
                             let is_selected = selected_bone == *idx;
                             if ui.selectable_config(label).selected(is_selected).build() {
                                 action = SearchBoneAction::OpenBone(*idx);

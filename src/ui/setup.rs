@@ -16,6 +16,7 @@ use crate::vulkan::device::QueueFamilyIndices;
 use crate::vulkan::sync::MAX_FRAMES_IN_FLIGHT;
 
 use super::tiling::{ TileWindowId };
+use super::menu_bar::MenuBar;
 
 const DEFAULT_VTX_COUNT: usize = 5000;
 const DEFAULT_IDX_COUNT: usize = 10000;
@@ -56,6 +57,7 @@ pub struct UiSystem {
     pub open_bone_windows: Vec<usize>,
     pub tiled_windows: Vec<(TileWindowId, usize)>,
     pub dragged_window: Option<TileWindowId>,
+    pub menu_bar: MenuBar,
 }
 
 impl UiSystem {
@@ -575,6 +577,7 @@ impl UiSystem {
         }
         let ui_secondary_command_buffers = ui_secondary_command_buffers;
 
+        let menu_bar = MenuBar::new();
         Ok(Self {
             imgui,
             platform,
@@ -604,6 +607,7 @@ impl UiSystem {
             open_bone_windows: Vec::new(),
             tiled_windows: Vec::new(),
             dragged_window: None,
+            menu_bar,
         })
     }
 

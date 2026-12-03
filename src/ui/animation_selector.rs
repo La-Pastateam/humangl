@@ -13,6 +13,7 @@ use super::window_utils::{ no_drag_on_item };
 pub enum SearchAnimAction {
     None,
     PlayAnim(String),
+    StopAnim,
 }
 
 pub unsafe fn draw_search_anim_window(
@@ -35,7 +36,7 @@ pub unsafe fn draw_search_anim_window(
     let spec = TileableWindowSpec {
         id: TileWindowId::SearchAnim,
         title: "Search Animation",
-        free_pos: [ctx.display_size[0] * 0.25, ctx.display_size[1] * 0.20],
+        free_pos: [ctx.display_size[0] * 0.3, ctx.display_size[1] * 0.25],
         free_size: [280.0, 340.0],
     };
 
@@ -64,10 +65,19 @@ pub unsafe fn draw_search_anim_window(
                 .size([0.0, 0.0])
                 .build(|| {
                     let query = search_query.to_lowercase();
+
+                    if query.is_empty() || "no animation".contains(&query) {
+                        let _id = ui.push_id("##stop_animation");
+                        if ui.selectable_config("Stop animation").build() {
+                            action = SearchAnimAction::StopAnim;
+                        }
+                    }
+
                     for (name, clip) in animations {
                         let label = clip.name();
                         if query.is_empty() || label.to_lowercase().contains(&query) {
-                            let _id = ui.push_id(name);
+                            let id_str = format!("##animation_{}", name);
+                            let _id = ui.push_id(id_str);
                             if ui.selectable_config(label).build() {
                                 action = SearchAnimAction::PlayAnim(name.clone());
                             }

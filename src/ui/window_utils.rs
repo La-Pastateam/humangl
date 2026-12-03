@@ -43,11 +43,19 @@ pub fn apply_frame_actions(
         show_animation_search = true;
     }
 
-    // Check if we need to open a  window and which one
-    if let SearchAnimAction::PlayAnim(anim_name) = search_animation_action {
-        app.human.mut_animation().change_to(Some(anim_name));
-        animation_search_query.clear();
+    // Check if we need to play/stop an animation
+    match search_animation_action {
+        SearchAnimAction::None => {},
+        SearchAnimAction::PlayAnim(anim_name) => {
+            app.human.mut_animation().change_to(Some(anim_name));
+            animation_search_query.clear();
+        },
+        SearchAnimAction::StopAnim => {
+            app.human.mut_animation().change_to(None);
+            animation_search_query.clear();
+        }
     }
+
     // Update all vectors and state var
     app.ui_system.show_bone_search = show_bone_search;
     app.ui_system.bone_search_query = bone_search_query;

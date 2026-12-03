@@ -89,7 +89,7 @@ impl Human {
         //INFO: Ici pour optimiser il faudrait sortir le loading des clips (cas ou il y a plusieurs
         //humain => Pas besoin de reload les animations des humain)
         let clips = load_clip_repo(Path::new(CLIP_REPO_PATH))?;
-        let animation = Animator::new(Some(String::from("six_seven")), clips);
+        let animation = Animator::new(None, clips);
 
         Ok(Human {
             label: label.into(),
