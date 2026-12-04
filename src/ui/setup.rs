@@ -419,7 +419,7 @@ impl UiSystem {
         style.window_border_size = 1.0;
         style.frame_border_size = 0.0;
         style.popup_border_size = 1.0;
-        style.frame_rounding = 2.0;
+        style.frame_rounding = 6.0;
 
         // Helper to get values in rgba format
         let rgba = |r: u8, g: u8, b: u8, a: u8| -> [f32; 4] {
@@ -457,7 +457,7 @@ impl UiSystem {
         style[StyleColor::ButtonHovered] = rgba(186, 66, 12, 255);
         style[StyleColor::ButtonActive] = rgba(186, 66, 12, 255);
         style[StyleColor::Header] = rgba(186, 66, 12, 255);
-        style[StyleColor::HeaderHovered] = rgba(186, 66, 12, 255);
+        style[StyleColor::HeaderHovered] = rgba(255, 255, 255, 20);
         style[StyleColor::HeaderActive] = rgba(186, 66, 12, 255);
         style[StyleColor::Separator] = rgba(36, 41, 48, 255);
         style[StyleColor::SeparatorHovered] = rgba(186, 66, 12, 255);
@@ -466,7 +466,7 @@ impl UiSystem {
         style[StyleColor::ResizeGripHovered] = rgba(186, 66, 12, 255);
         style[StyleColor::ResizeGripActive] = rgba(186, 66, 12, 255);
         style[StyleColor::Tab] = rgba(94, 40, 25, 220);
-        style[StyleColor::TabHovered] = rgba(98, 24, 4, 220);
+        style[StyleColor::TabHovered] = rgba(0, 24, 4, 220);
         style[StyleColor::TabActive] = rgba(46, 19, 12, 220);
         style[StyleColor::TabUnfocused] = rgba(17, 26, 38, 248);
         style[StyleColor::TabUnfocusedActive] = rgba(35, 67, 108, 255);
