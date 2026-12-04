@@ -21,8 +21,10 @@ use vulkanalia::vk::KhrSurfaceExtensionInstanceCommands;
 // NOTE: This trait was called `KhrSwapchainExtension` in versions of `vulkanalia` prior to `v0.31.0`.
 use vulkanalia::vk::KhrSwapchainExtensionDeviceCommands;
 
+use crate::interactions::camera::Camera;
 use crate::model::{BoxMesh, Human, load_model};
 use crate::ui::UiSystem;
+use crate::utils::math::Deg;
 
 use crate::vulkan::attachment::{create_color_objects, create_depth_objects};
 use crate::vulkan::buffer::{create_index_buffer, create_uniform_buffers, create_vertex_buffer};
@@ -55,6 +57,7 @@ pub struct App {
     last_frame: Instant,
     start: Instant,
     pub human: Human,
+    pub camera: Camera,
     pub ui_system: UiSystem,
 }
 
@@ -93,6 +96,8 @@ impl App {
 
         let human = Human::woman("Bob")?;
 
+        let camera = Camera::new(Deg(130.0), Deg(-20.0));
+
         //TODO: Faire une Box<Dyn> pour le human -> Permet de prendre n'importe quel model
         //posseddant le trait animate
 
@@ -105,6 +110,7 @@ impl App {
             start: Instant::now(),
             last_frame: Instant::now(),
             human,
+            camera,
             ui_system: ui_system?,
         })
     }

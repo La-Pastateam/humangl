@@ -59,7 +59,7 @@
 
 * Créer une matrice stack afin de déterminer les positions de points d'accroche entre les membres✅ (nbacconn)
 * fonction permettant de déplacer un membre "enfant". Devra modifier aussi les membres "parents"
-* fonction qui fait une translation entre 2 points
+* fonction qui fait une translation entre 2 points✅
   * Formula : T⁻¹RT, On fait une translation du bone a partir de l'origin, on applique la rotation puis on réapplique la translation.
 
 ## **V.** Ajouter une interface de modification des modèles -> nbacconn
@@ -79,9 +79,9 @@
   * lors d'un appuie long avec la souris du pad, la fenetre d'un bone se resize tte seule.✅
 * Mettre des Validations Layers / Sorties d'erreurs pour repérer les bugs (...? comme tu veux après c'est toi le boss)
 
-## **VI.** Les Animations
+## **VI.** Les Animations (tcros)
 
-* Je pense perso (tcros) a un fichier externe qu'on lit pour effectuer l'animation.
+* Je pense perso (tcros) a un fichier externe qu'on lit pour effectuer l'animation.✅
 * Ajouter des états généraux `AnimationState` en enum(Idle, Walking, Jumping, SixSevening, FortniteDancing)✅
   * Préparer une interpolation d'état (transition smooth entre deux états) afin d'empêcher de la "téléortation" des membres✅
   * Les mouvement de base risque d'être rigide, peut être ajouter une fonction de "easing" pour une acceleration et décélération entre les étapes du mouvement.
@@ -98,16 +98,20 @@
 
 ### Propositions d'ajout
 
-* Pouvoir modifier la vitesse d'une animation ?
-* Ajouter une donnée temporelle pour une précision accrue des animations (à voir plus tard)
+* Pouvoir modifier la vitesse d'une animation ?✅
+* Ajouter une donnée temporelle pour une précision accrue des animations (à voir plus tard)✅
 * Préparer des points précis d'étapes pour les animations (voir avec l'interface ?)
 * Ajouter une BoxDyn<> pour l'app afin de render n'importe quel model possedant une animation.
 
 ## **VII.** Finitions
 
 * Remettre le code bien dans des dossiers (vulkan par exemple)
-* Ajotuer un scroll de caméra par la souris
-* Modifier la structure Human afin d'avoir une plus grande latitude dans la création d'humain.
+* Camera :
+  * Ajotuer un scroll de caméra par la souris (tcros)✅
+    * J'ai ajouté une structure camera qui permet de mettre un target (Point3), de calculer le pitch et le yaw (Deg)
+  * Ajouter le zoom/dezoom avec la molette si on veut (pas compliquer)
+* Ajouter le déplacement total (wasd + ctrl + space) pour se mouvoir sur tous les axes (a voi vu qu'on va pas forcément proposer la création d'animation? )
+* Modifier la structure Human afin d'avoir une plus grande latitude dans la création d'humain (?.. pas sur).
 * Adapter le main a winit 0.30 ✅
 * Interface :
   * Bones barre de tache : 1. s'enlève dès que la souris n'est plus dessus. 2. Faire comprendre qu'il s'agit d'un bouton. 3. mettre le paramètre a gauche
@@ -119,7 +123,9 @@
 * Tester les edges cases (suppression de fichier anim, resources...)
 * Nettoyer ce qui est inutilisé (resoures par exemple)
 * Animation :
- 	* AJouter la possibilité de changer la position dans l'espace du Bone 0 (Torso) afin de simuler un Jump notamment
+  * AJouter la possibilité de changer la position dans l'espace du Bone 0 (Torso) afin de simuler un Jump notamment
+* Skeleton :
+  * Ajouter la possibilité de load un skeleton depuis un fichier pour load des squelettes plus impressionnant
 
 ## **INFO**
 
