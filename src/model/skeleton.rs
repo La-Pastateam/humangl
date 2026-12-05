@@ -65,6 +65,13 @@ impl Skeleton {
             .filter(move |&bone| bone.parent_id == Some(parent_id))
     }
 
+    pub fn reset_bones(&mut self) {
+        for bone in self.bones_mut() {
+            bone.color = bone.base_color;
+            bone.dimension = bone.base_dimension;
+        }
+    }
+
     fn visit(
         &self,
         bone: &Bone,

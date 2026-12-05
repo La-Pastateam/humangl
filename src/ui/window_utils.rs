@@ -24,9 +24,19 @@ pub fn apply_frame_actions(
     color_updates: Vec<(usize, Rgba)>,
     dimension_updates: Vec<(usize, Vector3)>,
 ) {
-    // Check if we need to open Search Bone window next frame
-    if menu_action == MenuBarAction::OpenBoneSearch {
-        show_bone_search = true;
+    match menu_action {
+        MenuBarAction::OpenBoneSearch => {
+            // Check if we need to open Search Bone window next frame
+            show_bone_search = true;
+        },
+        MenuBarAction::OpenAnimationPicker => {
+            // Check if we need to open Search Animation window next frame
+            show_animation_search = true;
+        },
+        MenuBarAction::ResetBones => {
+            app.human.skeleton_mut().reset_bones();
+        },
+        MenuBarAction::None => {},
     }
 
     // Check if we need to open a Bone window and which one
@@ -38,10 +48,6 @@ pub fn apply_frame_actions(
         bone_search_query.clear();
     }
 
-    // Check if we need to open Search Animation window next frame
-    if menu_action == MenuBarAction::OpenAnimationPicker {
-        show_animation_search = true;
-    }
 
     // Check if we need to play/stop an animation
     match search_animation_action {
@@ -55,6 +61,7 @@ pub fn apply_frame_actions(
             animation_search_query.clear();
         }
     }
+
 
     // Update all vectors and state var
     app.ui_system.show_bone_search = show_bone_search;
