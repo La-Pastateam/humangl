@@ -65,12 +65,12 @@
 ## **V.** Ajouter une interface de modification des modèles -> nbacconn
 
 * Set up le back de l'interface utilisateur ✅
-  * creation de nouvelle pipeline, command buffer, etc...
-  * creation de nouveaux shaders
-  * Compilation auto des shaders dans le ```compile.sh```
+  * creation de nouvelle pipeline, command buffer, etc...✅
+  * creation de nouveaux shaders✅
+  * Compilation auto des shaders dans le ```compile.sh```✅
 * Set up l'ui à notre goût ✅
-* Rendre les variables codé en dur en tant que mut, utilisé par l'interface.
-* afficher un menu
+* Rendre les variables codé en dur en tant que mut, utilisé par l'interface.✅
+* afficher un menu✅
 * rendre selectionnable les objets afin de les modifier
 * Pouvoir sauvegarder des points du personnage afin de lui attribuer un mouvement.
   * Il faudrait pouvoir enregistrer une série de mouvements afin de permettre de les rejouer

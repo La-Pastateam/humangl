@@ -1,14 +1,19 @@
 use imgui::Ui;
 
+
 use super::setup::UiSystem;
 
 const MENU_BAR_SIZE_PX: f32 = 30.0;
+const BASE_DISPLAY_SIZE_X: f32 = 0.0;
+const BASE_DISPLAY_SIZE_Y: f32 = 0.0;
+// -- Menu Bar Layout --------------------------------------------------------------------
 
 #[derive(Clone, Copy, Debug)]
 pub struct MenuBarLayout {
     pos: [f32; 2],
     size: [f32; 2],
 }
+
 
 impl MenuBarLayout {
     pub fn from_display_size(display_size: [f32; 2]) -> Self {
@@ -28,6 +33,254 @@ impl MenuBarLayout {
     }
 }
 
+
+
+// -- Popup --------------------------------------------------------------------
+#[derive(Clone, Debug)]
+pub struct PopupEntry {
+    pub label: String,
+    pub action: MenuBarAction,
+}
+
+#[derive(Clone, Debug)]
+pub struct Popup {
+    id: String,
+    entries: Vec<PopupEntry>,
+    is_open: bool,
+    grace_frames: u8,
+}
+
+impl Popup {
+    pub fn new(id: impl Into<String>, entries: Vec<PopupEntry>) -> Self {
+        Self {
+            id: id.into(),
+            entries,
+            is_open: false,
+            grace_frames: 0,
+        }
+    }
+
+    pub unsafe fn draw(
+        &mut self,
+        ui: &Ui,
+        anchor: [f32; 2],
+        btn_hovered: bool,
+        btn_clicked: bool,
+        action: &mut MenuBarAction,
+    ) {
+        if btn_hovered || btn_clicked {
+            self.is_open = true;
+            self.grace_frames = 0;
+        }
+
+        if !self.is_open {
+            return;
+        }
+
+        let mut win_hovered = false;
+        let pad_x = 12.0_f32;
+        let max_text_w = self
+            .entries
+            .iter()
+            .map(|e| ui.calc_text_size(&e.label)[0])
+            .fold(0.0_f32, f32::max);
+        let row_w = (max_text_w + pad_x * 2.0).max(20.0);
+        let row_h = 22.0_f32;
+
+        let _popup_bg = ui.push_style_color(imgui::StyleColor::WindowBg, [0.02, 0.022, 0.028, 0.99]);
+        let _popup_pad = ui.push_style_var(imgui::StyleVar::WindowPadding([pad_x, 8.0]));
+        let _popup_border = ui.push_style_var(imgui::StyleVar::WindowBorderSize(0.0));
+        let _popup_rounding = ui.push_style_var(imgui::StyleVar::WindowRounding(0.0));
+        let _popup_spacing = ui.push_style_var(imgui::StyleVar::ItemSpacing([0.0, 0.0]));
+
+        ui.window(self.id.as_str())
+            .position([anchor[0], anchor[1] - 1.0], imgui::Condition::Always)
+            .flags(
+                imgui::WindowFlags::NO_TITLE_BAR
+                    | imgui::WindowFlags::NO_RESIZE
+                    | imgui::WindowFlags::NO_MOVE
+                    | imgui::WindowFlags::NO_COLLAPSE
+                    | imgui::WindowFlags::ALWAYS_AUTO_RESIZE,
+            )
+            .build(|| {
+                win_hovered = ui.is_window_hovered();
+
+                for entry in &self.entries {
+                    let row_y = ui.cursor_pos()[1];
+
+                    let clicked_row = ui.selectable_config(&format!("##{}", entry.label))
+                        .size([row_w, row_h])
+                        .build();
+
+                    ui.set_cursor_pos([pad_x, row_y]);
+                    ui.text(&entry.label);
+
+                    if clicked_row {
+                        *action = entry.action;
+                        self.is_open = false;
+                    }
+                }
+            });
+
+
+        drop(_popup_spacing);
+        drop(_popup_rounding);
+        drop(_popup_border);
+        drop(_popup_pad);
+        drop(_popup_bg);
+
+        if btn_hovered || win_hovered || ui.is_mouse_down(imgui::MouseButton::Left) {
+            self.grace_frames = 0;
+        } else {
+            self.grace_frames = self.grace_frames.saturating_add(1);
+            if self.grace_frames > 15 {
+                self.is_open = false;
+                self.grace_frames = 0;
+            }
+        }
+    }
+}
+
+// -- Button --------------------------------------------------------------------
+#[derive(Clone, Debug)]
+pub struct Button {
+    label: String,
+    height: usize,
+    width: usize,
+    hovered_state: bool,
+    popup_list: Vec<Popup>,
+}
+
+impl Button {
+    pub fn new(label: impl Into<String>, width: usize, height: usize, popup_list: Vec<Popup>) -> Self {
+        Self {
+            label: label.into(),
+            height,
+            width,
+            hovered_state: false,
+            popup_list,
+        }
+    }
+    pub unsafe fn draw(&mut self, ui: &Ui, menu_bar_layout: &MenuBarLayout, is_first: bool) -> (bool, bool, [f32; 2]) {
+        let btn_h = menu_bar_layout.size[1];
+        let btn_w = if self.width > 0 {
+            self.width as f32
+        } else {
+            (ui.calc_text_size(&self.label)[0] + 24.0).max(70.0)
+        };
+
+        if is_first {
+            ui.set_cursor_pos([0.0, 0.0]);
+        } else {
+            ui.same_line();
+            ui.set_cursor_pos([ui.cursor_pos()[0], 0.0]);
+        }
+
+        let dark_bg = [0.02, 0.022, 0.028, 0.99];
+
+        let _rounding = ui.push_style_var(imgui::StyleVar::FrameRounding(0.0));
+        let _btn_hovered_bg = ui.push_style_color(imgui::StyleColor::ButtonHovered, dark_bg);
+        let _btn_idle = ui.push_style_color(imgui::StyleColor::Button, [0.0, 0.0, 0.0, 0.0]);
+        let _btn_active = ui.push_style_color(imgui::StyleColor::ButtonActive, [1.0, 1.0, 1.0, 0.08]);
+
+        let _btn_popup_hovered_bg = if self.popup_list.iter().any(|p| p.is_open) {
+            Some(ui.push_style_color(imgui::StyleColor::Button, dark_bg))
+        } else {
+            None
+        };
+
+        let clicked = ui.button_with_size(&self.label, [btn_w, btn_h]);
+
+        drop(_btn_popup_hovered_bg);
+        drop(_btn_active);
+        drop(_btn_idle);
+        drop(_btn_hovered_bg);
+        drop(_rounding);
+
+        let hovered = ui.is_item_hovered();
+        self.hovered_state = hovered;
+
+        let anchor = [ui.item_rect_min()[0], ui.item_rect_max()[1]];
+        (clicked, hovered, anchor)
+    }
+
+}
+
+
+
+
+
+
+// -- Menu Bar --------------------------------------------------------------------
+#[derive(Clone, Debug)]
+pub struct MenuBar {
+    buttons: Vec<Button>,
+    layout: MenuBarLayout,
+    active_popup: Option<String>,
+}
+
+impl MenuBar {
+    pub fn new() -> Self{
+        let buttons = vec![
+            Button::new(
+                "Bones",
+                0,
+                0,
+                vec![Popup::new(
+                    "##bones_dropdown",
+                    vec![PopupEntry {
+                        label: "Search bone".to_string(),
+                        action: MenuBarAction::OpenBoneSearch,
+                    }],
+                )],
+            ),
+            Button::new(
+                "Animations",
+                0,
+                0,
+                vec![Popup::new(
+                    "##animation_dropdown",
+                    vec![PopupEntry {
+                        label: "Load animation".to_string(),
+                        action: MenuBarAction::OpenAnimationPicker,
+                    }],
+                )],
+            ),
+        ];
+        let base_display_size: [f32; 2] = [BASE_DISPLAY_SIZE_X, BASE_DISPLAY_SIZE_Y];
+        let layout = MenuBarLayout::from_display_size(base_display_size);
+        let active_popup = None;
+
+        Self {
+            buttons,
+            layout,
+            active_popup,
+        }
+    }
+
+    // ── Methods ─────────────────────────────────────────────────────────────────
+
+    pub fn layout(&self) -> MenuBarLayout {
+        self.layout
+    }
+
+    pub fn layout_mut(&mut self) -> &mut MenuBarLayout {
+        &mut self.layout
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+// -- UiSystem --------------------------------------------------------------------
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MenuBarAction {
     None,
@@ -35,85 +288,20 @@ pub enum MenuBarAction {
     OpenAnimationPicker,
 }
 
-pub struct MenuBarItem<'a> {
-    pub label: &'a str,
-    pub popup_id: &'a str,
-    pub draw_items: fn(&imgui::Ui, &mut MenuBarAction),
-}
-
-
-
 impl UiSystem {
-    pub unsafe fn menu_bar_button(
-        ui: &imgui::Ui,
-        label: &str,
-        is_first: bool,
-    ) -> (bool, f32) {
-        let btn_h: f32 = 24.0;
-        let btn_w: f32 = (ui.calc_text_size(label)[0] + 24.0).max(70.0);
-        let top_y = ((MENU_BAR_SIZE_PX - btn_h) * 0.5).max(2.0);
-
-        if is_first {
-            ui.set_cursor_pos([12.0, top_y]);
-        } else {
-            ui.same_line();
-            ui.set_cursor_pos([ui.cursor_pos()[0], top_y]);
-        }
-
-        let clicked = ui.button_with_size(label, [btn_w, btn_h]);
-        let hovered = ui.is_item_hovered();
-        let anchor_x = ui.item_rect_min()[0];
-
-        (clicked || hovered, anchor_x)
-    }
-
-
-    pub unsafe fn menu_bar_popup(
-        ui: &imgui::Ui,
-        layout: MenuBarLayout,
-        popup_id: &str,
-        anchor_x: f32,
-        should_open: bool,
-        action: &mut MenuBarAction,
-        draw_items: impl FnOnce(&imgui::Ui, &mut MenuBarAction),
-    ) {
-        if should_open {
-            ui.open_popup(popup_id);
-        }
-
-        imgui::sys::igSetNextWindowPos(
-            imgui::sys::ImVec2 {
-                x: anchor_x,
-                y: layout.bottom_y() + 2.0,
-            },
-            imgui::sys::ImGuiCond_Always as i32,
-            imgui::sys::ImVec2 { x: 0.0, y: 0.0 },
-        );
-
-        let _menu_pad = ui.push_style_var(imgui::StyleVar::WindowPadding([10.0, 8.0]));
-        ui.popup(popup_id, || {
-            draw_items(ui, action);
-        });
-        drop(_menu_pad);
-    }
-
-
-    pub unsafe fn draw_menu_bar(ui: &Ui, layout: MenuBarLayout) -> MenuBarAction {
+    pub unsafe fn draw_menu_bar(ui: &Ui, menu_bar: &mut MenuBar) -> MenuBarAction {
         let mut action = MenuBarAction::None;
 
-        let _padding = ui.push_style_var(imgui::StyleVar::WindowPadding([8.0, 0.0]));
+        let _win_border = ui.push_style_var(imgui::StyleVar::WindowBorderSize(0.0));
+        let _frame_border = ui.push_style_var(imgui::StyleVar::FrameBorderSize(0.0));
+        let _padding = ui.push_style_var(imgui::StyleVar::WindowPadding([0.0, 0.0]));
         let _background = ui.push_style_color(imgui::StyleColor::WindowBg, [0.05, 0.055, 0.065, 0.98]);
-        let _popup_rounding = ui.push_style_var(imgui::StyleVar::PopupRounding(3.0));
-        let _popup_border = ui.push_style_var(imgui::StyleVar::PopupBorderSize(1.0));
         let _frame_rounding = ui.push_style_var(imgui::StyleVar::FrameRounding(3.0));
-        let _item_spacing = ui.push_style_var(imgui::StyleVar::ItemSpacing([8.0, 6.0]));
-        let _btn_idle = ui.push_style_color(imgui::StyleColor::Button, [0.0, 0.0, 0.0, 0.0]);
-        let _btn_hover = ui.push_style_color(imgui::StyleColor::ButtonHovered, [0.0, 0.0, 0.0, 0.0]);
-        let _btn_active = ui.push_style_color(imgui::StyleColor::ButtonActive, [1.0, 1.0, 1.0, 0.08]);
+        let _item_spacing = ui.push_style_var(imgui::StyleVar::ItemSpacing([0.0, 0.0]));
 
         ui.window("Editor")
-            .size(layout.size, imgui::Condition::Always)
-            .position(layout.pos, imgui::Condition::Always)
+            .size(menu_bar.layout.size, imgui::Condition::Always)
+            .position(menu_bar.layout.pos, imgui::Condition::Always)
             .flags(
                 imgui::WindowFlags::NO_MOVE
                     | imgui::WindowFlags::NO_COLLAPSE
@@ -123,46 +311,26 @@ impl UiSystem {
                     | imgui::WindowFlags::NO_SCROLL_WITH_MOUSE,
             )
             .build(|| {
-                let (open_bones, bones_x) = Self::menu_bar_button(ui, "Bones", true);
-                Self::menu_bar_popup(
-                    ui,
-                    layout,
-                    "##bones_dropdown",
-                    bones_x,
-                    open_bones,
-                    &mut action,
-                    |ui, act| {
-                        if ui.menu_item("Search bone") {
-                            *act = MenuBarAction::OpenBoneSearch;
+                for (idx, button) in menu_bar.buttons.iter_mut().enumerate() {
+                    let (btn_clicked, btn_hovered, anchor) = button.draw(ui, &menu_bar.layout, idx == 0);
+                    for popup in &mut button.popup_list {
+                        if btn_clicked || btn_hovered {
+                            menu_bar.active_popup = Some(popup.id.clone());
                         }
-                    },
-                );
-
-                let (open_anim, anim_x) = Self::menu_bar_button(ui, "Animations", false);
-                Self::menu_bar_popup(
-                    ui,
-                    layout,
-                    "##animation_dropdown",
-                    anim_x,
-                    open_anim,
-                    &mut action,
-                    |ui, act| {
-                        if ui.menu_item("Load animation") {
-                            *act = MenuBarAction::OpenAnimationPicker;
+                        popup.draw(ui, anchor, btn_hovered, btn_clicked, &mut action);
+                        if !popup.is_open && menu_bar.active_popup.as_deref() == Some(popup.id.as_str()) {
+                            menu_bar.active_popup = None;
                         }
-                    },
-                );
+                    }
+                }
             });
 
-        drop(_btn_active);
-        drop(_btn_hover);
-        drop(_btn_idle);
         drop(_item_spacing);
         drop(_frame_rounding);
-        drop(_popup_border);
-        drop(_popup_rounding);
         drop(_padding);
         drop(_background);
+        drop(_frame_border);
+        drop(_win_border);
 
         action
     }

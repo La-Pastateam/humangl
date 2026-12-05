@@ -15,6 +15,15 @@ impl Rgba {
     pub fn new(r: u8, g: u8, b: u8, a: u8) -> Self {
         Self { r, g, b, a }
     }
+
+    pub fn rgba_from_f32(c: [f32; 4]) -> Rgba {
+        Rgba {
+            r: (c[0].clamp(0.0, 1.0) * 255.0).round() as u8,
+            g: (c[1].clamp(0.0, 1.0) * 255.0).round() as u8,
+            b: (c[2].clamp(0.0, 1.0) * 255.0).round() as u8,
+            a: (c[3].clamp(0.0, 1.0) * 255.0).round() as u8,
+        }
+    }
 }
 
 // ── Methods ─────────────────────────────────────────────────────────────────
