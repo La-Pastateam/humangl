@@ -105,27 +105,31 @@
 
 ## **VII.** Finitions
 
-* Remettre le code bien dans des dossiers (vulkan par exemple)
+* Remettre le code bien dans des dossiers (vulkan par exemple) (-on fera pas)
 * Camera :
   * Ajotuer un scroll de caméra par la souris (tcros)✅
-    * J'ai ajouté une structure camera qui permet de mettre un target (Point3), de calculer le pitch et le yaw (Deg)
+  * J'ai ajouté une structure camera qui permet de mettre un target (Point3), de calculer le pitch et le yaw (Deg)✅
   * Ajouter le zoom/dezoom avec la molette si on veut (pas compliquer)
-* Ajouter le déplacement total (wasd + ctrl + space) pour se mouvoir sur tous les axes (a voi vu qu'on va pas forcément proposer la création d'animation? )
-* Modifier la structure Human afin d'avoir une plus grande latitude dans la création d'humain (?.. pas sur).
+  * Ajouter le déplacement total (wasd + ctrl + space) pour se mouvoir sur tous les axes (a voi vu qu'on va pas forcément proposer la création d'animation? )(on ne fera pas)
+* ~~Modifier la structure Human afin d'avoir une plus grande latitude dans la création d'humain (?.. pas sur).~~
 * Adapter le main a winit 0.30 ✅
 * Interface :
-  * Bones barre de tache : 1. s'enlève dès que la souris n'est plus dessus. 2. Faire comprendre qu'il s'agit d'un bouton. 3. mettre le paramètre a gauche
-  * Bone : redimensionnement min et max pour le champ couleur. (trop grand quand la fenêtre est grande)
-  * Bone fenetre : mettre un bouton Reset par champ (dimension/couleur/global)
-  * Dimension Bone : préciser le nom des champs.
-  * Mettre des raccourcis pour lancer les options etc...
-* Changer l'image de l'app (favicon)
-* Tester les edges cases (suppression de fichier anim, resources...)
+  * Bones barre de tache :
+   1. s'enlève dès que la souris n'est plus dessus.✅
+   2. Faire comprendre qu'il s'agit d'un bouton.✅
+   3. mettre le paramètre a gauche✅
+  * Bone : redimensionnement min et max pour le champ couleur. (trop grand quand la fenêtre est grande)✅
+  * Bone fenetre : mettre un bouton Reset par champ (dimension/couleur/global)✅
+  * Dimension Bone : préciser le nom des champs.✅
+  * Mettre des raccourcis pour lancer les options (i.e : option bones/anim) etc...
+* Changer l'image de l'app (favicon) (on fera pas)
+* Tester les edges cases (suppression de fichier anim, resources, tester en profondeur lk'interfac...)
 * Nettoyer ce qui est inutilisé (resoures par exemple)
 * Animation :
-  * AJouter la possibilité de changer la position dans l'espace du Bone 0 (Torso) afin de simuler un Jump notamment
+  * AJouter la possibilité de changer la position dans l'espace du Bone 0 (Torso) afin de simuler un Jump notamment (fait avec la variable root du fichier d'animation)✅
 * Skeleton :
   * Ajouter la possibilité de load un skeleton depuis un fichier pour load des squelettes plus impressionnant
+* Remplir le README
 
 ## **INFO**
 
