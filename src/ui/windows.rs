@@ -234,6 +234,8 @@ unsafe fn draw_bone_window(
             let id = format!("Reset##dim_{}", bone_idx);
             let reset_dimensions = ui.button(id);
 
+            no_drag_on_item(ui, dragging_item);
+
             let base_dimension = bone.base_dimension();
 
             if reset_dimensions {
@@ -331,6 +333,8 @@ unsafe fn draw_bone_window(
 
             let id = format!("Reset##color_{}", bone_idx);
             let reset_colors = ui.button(id);
+
+            no_drag_on_item(ui, dragging_item);
 
             let base_color = bone.base_color();
 

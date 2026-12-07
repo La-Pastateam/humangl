@@ -114,10 +114,10 @@
 * Modifier la structure Human afin d'avoir une plus grande latitude dans la création d'humain (?.. pas sur).
 * Adapter le main a winit 0.30 ✅
 * Interface :
-  * Bones barre de tache : 1. s'enlève dès que la souris n'est plus dessus. 2. Faire comprendre qu'il s'agit d'un bouton. 3. mettre le paramètre a gauche
-  * Bone : redimensionnement min et max pour le champ couleur. (trop grand quand la fenêtre est grande)
-  * Bone fenetre : mettre un bouton Reset par champ (dimension/couleur/global)
-  * Dimension Bone : préciser le nom des champs.
+  * Bones barre de tache : 1. s'enlève dès que la souris n'est plus dessus. 2. Faire comprendre qu'il s'agit d'un bouton. 3. mettre le paramètre a gauche✅
+  * Bone : redimensionnement min et max pour le champ couleur. (trop grand quand la fenêtre est grande)✅
+  * Bone fenetre : mettre un bouton Reset par champ (dimension/couleur/global)✅
+  * Dimension Bone : préciser le nom des champs.✅
   * Mettre des raccourcis pour lancer les options etc...
 * Changer l'image de l'app (favicon)
 * Tester les edges cases (suppression de fichier anim, resources...)
