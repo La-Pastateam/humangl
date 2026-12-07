@@ -10,7 +10,9 @@ pub struct BoneBuilder {
     id: usize,
     parent_id: Option<usize>,
     color: Rgba,
+    base_color: Rgba,
     dimension: Vector3,
+    base_dimension: Vector3,
     anchor: Vector3,
     pivot: Vector3,
 }
@@ -49,7 +51,9 @@ impl BoneBuilder {
             id: self.id,
             parent_id: self.parent_id,
             color: self.color,
+            base_color: self.color,
             dimension: self.dimension,
+            base_dimension: self.dimension,
             anchor: self.anchor,
             pivot: self.pivot,
             ..Default::default()
@@ -65,7 +69,9 @@ pub struct Bone {
     id: usize,
     pub parent_id: Option<usize>,
     pub color: Rgba,
+    pub base_color: Rgba,
     pub dimension: Vector3,
+    pub base_dimension: Vector3,
     pub rotation: Vector3,
     pub anchor: Vector3,
     pub pivot: Vector3,
@@ -115,12 +121,20 @@ impl Bone {
         self.color
     }
 
+    pub fn base_color(&self) -> Rgba {
+        self.base_color
+    }
+
     pub fn rotation(&self) -> Vector3 {
         self.rotation
     }
 
     pub fn dimension(&self) -> Vector3 {
         self.dimension
+    }
+
+    pub fn base_dimension(&self) -> Vector3 {
+        self.base_dimension
     }
 
     pub fn label(&self) -> &String {

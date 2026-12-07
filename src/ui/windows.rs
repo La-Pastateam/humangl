@@ -231,6 +231,23 @@ unsafe fn draw_bone_window(
                 no_drag_on_item(ui, dragging_item);
             }
 
+            let id = format!("Reset##dim_{}", bone_idx);
+            let reset_dimensions = ui.button(id);
+
+            no_drag_on_item(ui, dragging_item);
+
+            let base_dimension = bone.base_dimension();
+
+            if reset_dimensions {
+                temp_dim = [
+                    base_dimension.x,
+                    base_dimension.y,
+                    base_dimension.z,
+                ];
+
+                dimension_changed = true;
+            }
+
             ui.spacing();
             ui.separator();
             ui.spacing();
@@ -312,6 +329,25 @@ unsafe fn draw_bone_window(
                 drop(_w);
             });
             drop(_popup_pad);
+
+
+            let id = format!("Reset##color_{}", bone_idx);
+            let reset_colors = ui.button(id);
+
+            no_drag_on_item(ui, dragging_item);
+
+            let base_color = bone.base_color();
+
+            if reset_colors {
+                rgba = [
+                    base_color.r as f32 / 255.0,
+                    base_color.g as f32 / 255.0,
+                    base_color.b as f32 / 255.0,
+                    base_color.a as f32 / 255.0,
+                ];
+
+                color_changed = true;
+            }
         },
      );
 

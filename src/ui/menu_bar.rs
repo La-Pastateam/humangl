@@ -6,6 +6,8 @@ use super::setup::UiSystem;
 const MENU_BAR_SIZE_PX: f32 = 30.0;
 const BASE_DISPLAY_SIZE_X: f32 = 0.0;
 const BASE_DISPLAY_SIZE_Y: f32 = 0.0;
+const GAP_BETWEEN_POPUP_ENTRIES: f32 = 4.0;
+
 // -- Menu Bar Layout --------------------------------------------------------------------
 
 #[derive(Clone, Copy, Debug)]
@@ -105,7 +107,10 @@ impl Popup {
             .build(|| {
                 win_hovered = ui.is_window_hovered();
 
-                for entry in &self.entries {
+                for (idx, entry) in self.entries.iter().enumerate() {
+                    if idx > 0 {
+                        ui.dummy([0.0, GAP_BETWEEN_POPUP_ENTRIES]);
+                    }
                     let row_y = ui.cursor_pos()[1];
 
                     let clicked_row = ui.selectable_config(&format!("##{}", entry.label))
@@ -228,11 +233,17 @@ impl MenuBar {
                 0,
                 vec![Popup::new(
                     "##bones_dropdown",
-                    vec![PopupEntry {
+                    vec![
+                    PopupEntry {
                         label: "Search bone".to_string(),
                         action: MenuBarAction::OpenBoneSearch,
-                    }],
-                )],
+                    },
+                    PopupEntry {
+                        label: "Reset bones".to_string(),
+                        action: MenuBarAction::ResetBones,
+                    }
+                    ]),
+                ],
             ),
             Button::new(
                 "Animations",
@@ -286,6 +297,7 @@ pub enum MenuBarAction {
     None,
     OpenBoneSearch,
     OpenAnimationPicker,
+    ResetBones,
 }
 
 impl UiSystem {
