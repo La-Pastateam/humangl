@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="320" viewBox="0 0 860 320" role="img" aria-labelledby="title">
+<title id="title">The 1×1×1 cube shared by every bone</title>
+<style>
+.card{fill:#f6f8fa;stroke:#d0d7de}
+.box{fill:#ffffff;stroke:#8c959f;stroke-width:1.2}
+.boxacc{fill:#ddf4ff;stroke:#0969da;stroke-width:1.2}
+.boxred{fill:#ffebe9;stroke:#cf222e;stroke-width:1.2}
+.boxgreen{fill:#dafbe1;stroke:#1a7f37;stroke-width:1.2}
+.lane{fill:#eaeef2;stroke:none}
+.faint{fill:#eaeef2;stroke:none}
+.g1{fill:#d0d7de} .g2{fill:#afb8c1} .g3{fill:#8c959f} .g4{fill:#6e7781}
+.fillacc{fill:#ddf4ff} .fillred{fill:#ffebe9} .fillgreen{fill:#dafbe1}
+text{font-family:-apple-system, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif;fill:#1f2328}
+.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}
+.b{font-weight:600}
+.t-text{fill:#1f2328}
+.s-text{stroke:#1f2328}
+.m-text{fill:#1f2328;stroke:none}
+.t-muted{fill:#59636e}
+.s-muted{stroke:#59636e}
+.m-muted{fill:#59636e;stroke:none}
+.t-acc{fill:#0969da}
+.s-acc{stroke:#0969da}
+.m-acc{fill:#0969da;stroke:none}
+.t-red{fill:#cf222e}
+.s-red{stroke:#cf222e}
+.m-red{fill:#cf222e;stroke:none}
+.t-green{fill:#1a7f37}
+.s-green{stroke:#1a7f37}
+.m-green{fill:#1a7f37;stroke:none}
+.t-x{fill:#cf222e}
+.s-x{stroke:#cf222e}
+.m-x{fill:#cf222e;stroke:none}
+.t-y{fill:#1a7f37}
+.s-y{stroke:#1a7f37}
+.m-y{fill:#1a7f37;stroke:none}
+.t-z{fill:#0969da}
+.s-z{stroke:#0969da}
+.m-z{fill:#0969da;stroke:none}
+.t-boxline{fill:#8c959f}
+.s-boxline{stroke:#8c959f}
+.m-boxline{fill:#8c959f;stroke:none}
+.t-inv{fill:#ffffff}
+.s-inv{stroke:#ffffff}
+.m-inv{fill:#ffffff;stroke:none}
+
+.boxorange{fill:#fff1e5;stroke:#bc4c00;stroke-width:1.2}
+.boxblue{fill:#ddf4ff;stroke:#0969da;stroke-width:1.2}
+.t-orange{fill:#bc4c00}
+@media (prefers-color-scheme: dark) {
+.boxorange{fill:#3d1d00;stroke:#f0883e;stroke-width:1.2}
+.boxblue{fill:#0c2d6b;stroke:#4493f8;stroke-width:1.2}
+.t-orange{fill:#f0883e}
+
+.card{fill:#161b22;stroke:#30363d}
+.box{fill:#0d1117;stroke:#6e7681;stroke-width:1.2}
+.boxacc{fill:#0c2d6b;stroke:#4493f8;stroke-width:1.2}
+.boxred{fill:#4b1113;stroke:#f85149;stroke-width:1.2}
+.boxgreen{fill:#0f3d1c;stroke:#3fb950;stroke-width:1.2}
+.lane{fill:#21262d;stroke:none}
+.faint{fill:#21262d;stroke:none}
+.g1{fill:#30363d} .g2{fill:#484f58} .g3{fill:#6e7681} .g4{fill:#8b949e}
+.fillacc{fill:#0c2d6b} .fillred{fill:#4b1113} .fillgreen{fill:#0f3d1c}
+text{font-family:-apple-system, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif;fill:#e6edf3}
+.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}
+.b{font-weight:600}
+.t-text{fill:#e6edf3}
+.s-text{stroke:#e6edf3}
+.m-text{fill:#e6edf3;stroke:none}
+.t-muted{fill:#9198a1}
+.s-muted{stroke:#9198a1}
+.m-muted{fill:#9198a1;stroke:none}
+.t-acc{fill:#4493f8}
+.s-acc{stroke:#4493f8}
+.m-acc{fill:#4493f8;stroke:none}
+.t-red{fill:#f85149}
+.s-red{stroke:#f85149}
+.m-red{fill:#f85149;stroke:none}
+.t-green{fill:#3fb950}
+.s-green{stroke:#3fb950}
+.m-green{fill:#3fb950;stroke:none}
+.t-x{fill:#f85149}
+.s-x{stroke:#f85149}
+.m-x{fill:#f85149;stroke:none}
+.t-y{fill:#3fb950}
+.s-y{stroke:#3fb950}
+.m-y{fill:#3fb950;stroke:none}
+.t-z{fill:#4493f8}
+.s-z{stroke:#4493f8}
+.m-z{fill:#4493f8;stroke:none}
+.t-boxline{fill:#6e7681}
+.s-boxline{stroke:#6e7681}
+.m-boxline{fill:#6e7681;stroke:none}
+.t-inv{fill:#0d1117}
+.s-inv{stroke:#0d1117}
+.m-inv{fill:#0d1117;stroke:none}
+}
+</style>
+<defs><marker id="ar-text" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="m-text"/></marker><marker id="ar-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="m-muted"/></marker><marker id="ar-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="m-acc"/></marker><marker id="ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="m-red"/></marker><marker id="ar-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="m-green"/></marker><marker id="ar-x" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="m-x"/></marker><marker id="ar-y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="m-y"/></marker><marker id="ar-z" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="m-z"/></marker><marker id="ar-boxline" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="m-boxline"/></marker><marker id="ar-inv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="m-inv"/></marker></defs>
+<rect x="0.5" y="0.5" width="859" height="319" rx="12" class="card"/>
+<line x1="162.5" y1="228.5" x2="87.5" y2="285.5" class="s-muted" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="162.5" y1="228.5" x2="162.5" y2="78.5" class="s-muted" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="162.5" y1="228.5" x2="312.5" y2="228.5" class="s-muted" stroke-width="1.1" stroke-dasharray="5 4"/>
+<polygon points="162.5,78.5 312.5,78.5 237.5,135.5 87.5,135.5" class="faint" stroke="none" fill-opacity="0.9"/>
+<polygon points="312.5,228.5 312.5,78.5 237.5,135.5 237.5,285.5" class="faint" stroke="none" fill-opacity="0.6"/>
+<polygon points="87.5,285.5 237.5,285.5 237.5,135.5" class="fillacc" />
+<polygon points="87.5,285.5 237.5,135.5 87.5,135.5" class="fillgreen" />
+<line x1="162.5" y1="78.5" x2="312.5" y2="78.5" class="s-text" stroke-width="1.4"/>
+<line x1="312.5" y1="78.5" x2="237.5" y2="135.5" class="s-text" stroke-width="1.4"/>
+<line x1="237.5" y1="135.5" x2="87.5" y2="135.5" class="s-text" stroke-width="1.4"/>
+<line x1="87.5" y1="135.5" x2="162.5" y2="78.5" class="s-text" stroke-width="1.4"/>
+<line x1="312.5" y1="228.5" x2="312.5" y2="78.5" class="s-text" stroke-width="1.4"/>
+<line x1="312.5" y1="78.5" x2="237.5" y2="135.5" class="s-text" stroke-width="1.4"/>
+<line x1="237.5" y1="135.5" x2="237.5" y2="285.5" class="s-text" stroke-width="1.4"/>
+<line x1="237.5" y1="285.5" x2="312.5" y2="228.5" class="s-text" stroke-width="1.4"/>
+<line x1="87.5" y1="285.5" x2="237.5" y2="285.5" class="s-text" stroke-width="1.4"/>
+<line x1="237.5" y1="285.5" x2="237.5" y2="135.5" class="s-text" stroke-width="1.4"/>
+<line x1="237.5" y1="135.5" x2="87.5" y2="135.5" class="s-text" stroke-width="1.4"/>
+<line x1="87.5" y1="135.5" x2="87.5" y2="285.5" class="s-text" stroke-width="1.4"/>
+<line x1="87.5" y1="285.5" x2="237.5" y2="135.5" class="s-text" stroke-width="1.2" stroke-dasharray="5 4"/>
+<line x1="200.0" y1="182.0" x2="248.0" y2="182.0" fill="none" class="s-x" stroke-width="1.4" marker-end="url(#ar-x)"/>
+<line x1="200.0" y1="182.0" x2="200.0" y2="134.0" fill="none" class="s-y" stroke-width="1.4" marker-end="url(#ar-y)"/>
+<line x1="200.0" y1="182.0" x2="176.0" y2="200.24" fill="none" class="s-z" stroke-width="1.4" marker-end="url(#ar-z)"/>
+<circle cx="200.0" cy="182.0" r="3.5" class="m-text"/>
+<text x="208.0" y="174.0" font-size="11" text-anchor="start" class="t-text mono" xml:space="preserve">(0, 0, 0)</text>
+<circle cx="237.5" cy="135.5" r="3" class="m-text"/>
+<text x="247.5" y="149.5" font-size="10.5" text-anchor="start" class="t-muted mono" xml:space="preserve">(0.5, 0.5, 0.5)</text>
+<circle cx="87.5" cy="285.5" r="3" class="m-text"/>
+<text x="87.5" y="303.5" font-size="10.5" text-anchor="middle" class="t-muted mono" xml:space="preserve">(−0.5, −0.5, 0.5)</text>
+<circle cx="312.5" cy="228.5" r="3" class="m-text"/>
+<text x="322.5" y="232.5" font-size="10.5" text-anchor="start" class="t-muted mono" xml:space="preserve">(0.5, −0.5, −0.5)</text>
+<circle cx="162.5" cy="78.5" r="3" class="m-text"/>
+<text x="162.5" y="68.5" font-size="10.5" text-anchor="middle" class="t-muted mono" xml:space="preserve">(−0.5, 0.5, −0.5)</text>
+<text x="132.5" y="243.5" font-size="11" text-anchor="middle" class="t-text b" xml:space="preserve">2 triangles</text>
+<text x="132.5" y="257.5" font-size="11" text-anchor="middle" class="t-muted" xml:space="preserve">per face</text>
+<text x="470" y="52" font-size="12" text-anchor="start" class="t-muted b" xml:space="preserve">BoxMesh (src/model/box_mesh.rs)</text>
+<text x="470" y="96" font-size="22" text-anchor="start" class="t-acc b" xml:space="preserve">8</text>
+<text x="514" y="94" font-size="13" text-anchor="start" class="t-text" xml:space="preserve">corners, from −0.5 to 0.5 on each axis</text>
+<text x="470" y="142" font-size="22" text-anchor="start" class="t-acc b" xml:space="preserve">6</text>
+<text x="514" y="140" font-size="13" text-anchor="start" class="t-text" xml:space="preserve">square faces, cut into 2 triangles each</text>
+<text x="470" y="188" font-size="22" text-anchor="start" class="t-acc b" xml:space="preserve">12</text>
+<text x="514" y="186" font-size="13" text-anchor="start" class="t-text" xml:space="preserve">triangles, 36 indices, sent once to the GPU</text>
+<text x="470" y="234" font-size="22" text-anchor="start" class="t-acc b" xml:space="preserve">10</text>
+<text x="514" y="232" font-size="13" text-anchor="start" class="t-text" xml:space="preserve">draws per frame: one per bone, each with its matrix</text>
+<text x="470" y="290" font-size="12" text-anchor="start" class="t-muted" xml:space="preserve">The centre is the origin: scaling the cube keeps it centred.</text>
+</svg>

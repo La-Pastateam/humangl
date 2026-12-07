@@ -1,0 +1,246 @@
+# How it works
+
+[← Back to the README](../README.md#how-it-works)
+
+> [!NOTE]
+> This page is part of the [Technical overview](../README.md#technical-overview) of HumanGL. It follows the code, file by file, and uses the words of [Words to know](../README.md#words-to-know) and the names from the code (`written like this`).
+
+<!-- Partie approfondie (priorité 2). Un paragraphe par section, 3 à 4 lignes, écrit directement en anglais sous le TODO.
+     Les faits (tableaux, extraits, valeurs) sont déjà là : il reste l'explication.
+     Sous chaque schéma : une phrase qui dit quoi regarder (optionnel, Claude peut l'écrire à la relecture). -->
+
+| # | Section | Who writes |
+| --- | --- | --- |
+| 1 | [One cube for the whole body](#1-one-cube-for-the-whole-body) | tcros |
+| 2 | [Bones and the skeleton](#2-bones-and-the-skeleton) | tcros |
+| 3 | [The matrix stack](#3-the-matrix-stack) | nbacconn |
+| 4 | [Rendering one frame](#4-rendering-one-frame) | tcros |
+| 5 | [Animations](#5-animations) | tcros |
+| 6 | [The camera](#6-the-camera) | tcros |
+| 7 | [The interface on Vulkan](#7-the-interface-on-vulkan) | nbacconn |
+| 8 | [Menu bar, windows and docking](#8-menu-bar-windows-and-docking) | nbacconn |
+| 9 | [The build environment: Podman](#9-the-build-environment-podman) | nbacconn |
+
+## 1. One cube for the whole body
+
+<p align="center">
+  <img src="diagrams/cube.svg" alt="The 1×1×1 cube centred on the origin: 8 corners from −0.5 to 0.5, each face cut into 2 triangles" width="860">
+</p>
+
+- `BoxMesh::new` (`src/model/box_mesh.rs`) builds a cube from −0.5 to 0.5 on each axis: 8 positions, 6 normals, 6 square faces cut into 2 triangles each.
+- `load_model` (`src/model/load_model.rs`) turns it into vertices and 36 indices, sent once to the GPU (vertex and index buffers).
+- Every bone reuses this cube: only the matrix and the colour change between two draws.
+
+<!-- TODO(tcros) · 3-5 lines
+     - Pourquoi un cube centré sur l'origine (de −0.5 à 0.5) et pas de 0 à 1 ?
+     - Pourquoi réutiliser le parser OBJ de Scop (`ObjModel`) pour un cube écrit à la main ?
+     - Qu'est-ce qu'on économise en n'envoyant qu'un cube au GPU ? -->
+✍️
+
+## 2. Bones and the skeleton
+
+<p align="center">
+  <img src="diagrams/anchor-pivot.svg" alt="LeftUpperArm and LeftForeArm, before and after the upper arm grows from 28 to 50: the translation a′ goes from the pivot of the upper arm to the anchor of the forearm, and grows with it" width="860">
+</p>
+
+A `Bone` (`src/model/bone.rs`):
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `label` | `String` | name, also used in the `.ron` files (`"LeftForeArm"`) |
+| `id` | `usize` | index in the skeleton |
+| `parent_id` | `Option<usize>` | `None` for the root (Torso) |
+| `dimension` / `base_dimension` | `Vector3` | current size / size at start (for Reset) |
+| `color` / `base_color` | `Rgba` | current colour / colour at start (for Reset) |
+| `anchor` | `Vector3` | where the bone hangs on its parent, as a fraction of the parent's size |
+| `pivot` | `Vector3` | the joint of the bone, as a fraction of its own size |
+| `rotation` | `Vector3` | rotation in degrees around X, Y, Z, set by the animations |
+
+The human (`Human::woman`, `src/model/human.rs`):
+
+| Bone | Size (X × Y × Z) | Parent | Anchor | Pivot |
+| --- | --- | --- | --- | --- |
+| Torso | 34 × 52 × 21 | | (0, 84, 0), in world units | (0, −0.5, 0) |
+| Head | 16 × 20 × 18.5 | Torso | (0, 0.5, 0) | (0, −0.5, 0) |
+| Left / Right UpperArm | 9 × 28 × 9 | Torso | (∓0.5, 0.5, 0) | (±0.5, 0.5, 0) |
+| Left / Right ForeArm | 7.5 × 25 × 7.5 | UpperArm | (0, −0.5, 0) | (0, 0.5, 0) |
+| Left / Right Thigh | 14.5 × 42 × 15.5 | Torso | (∓0.25, −0.5, 0) | (0, 0.5, 0) |
+| Left / Right LowerLeg | 10.5 × 42 × 11 | Thigh | (0, −0.5, 0) | (0, 0.5, 0) |
+
+`84` is `LEG_LENGTH` = thigh + lower leg. Bones are created with a builder: `Bone::builder("Head", 1).parent(0).dimension(HEAD_DIM)…build()`.
+
+<!-- TODO(tcros) · 3-4 lines
+     - Pourquoi l'anchor et le pivot sont-ils en fraction de la taille (−0.5 à 0.5) plutôt qu'en unités ?
+     - Pourquoi le pivot de l'avant-bras est-il (0, 0.5, 0) : le haut de l'os ?
+     - Pourquoi un builder plutôt qu'un constructeur avec 8 arguments ?
+     - Pourquoi l'os ne stocke-t-il plus de Matrix4 (cf. TODO.md, partie II.C) ? -->
+✍️
+
+## 3. The matrix stack
+
+```rust
+// src/matrix_stack.rs
+pub fn push(&mut self, matrix: Mat4) {
+    let top = *self.top();
+    self.stack.push(top * matrix);
+}
+```
+
+```rust
+// src/model/skeleton.rs: depth-first visit, from each root
+fn visit(&self, bone: &Bone, parent: Option<&Bone>, stack: &mut MatrixStack, result: &mut [Matrix4]) {
+    stack.push(bone.transform(parent));
+    result[bone.id()] = *stack.top();
+    self.children(bone.id())
+        .for_each(|child| self.visit(child, Some(bone), stack, result));
+    stack.pop();
+}
+```
+
+- The stack starts with the identity matrix, and `pop` never removes it.
+- `world_matrices` returns one matrix per bone, indexed by `id`, computed again at every frame.
+
+<!-- TODO(nbacconn) · 3-4 lines (tu peux t'appuyer sur le schéma matrix-stack.svg du README)
+     - Pourquoi une pile plutôt que de multiplier les matrices des parents à chaque os ?
+     - Pourquoi la visite est-elle récursive (en profondeur) ? Dans quel ordre les os sont-ils visités ?
+     - Que se passerait-il si on oubliait le `pop` ?
+     - Qui a écrit quoi entre toi et tcros (push/pop d'un côté, visit de l'autre) ? -->
+✍️
+
+## 4. Rendering one frame
+
+<p align="center">
+  <img src="diagrams/frame.svg" alt="One frame: wait, acquire, build the interface, animate; record the primary command buffer with 10 bone secondaries and 1 interface secondary; update the uniform buffer, submit, present" width="860">
+</p>
+
+`App::render` (`src/app/render.rs`), in order:
+
+1. Wait for the frame's fence, then acquire a swapchain image (`OUT_OF_DATE_KHR` → recreate the swapchain).
+2. Build the interface of this frame (`UiSystem::draw_ui`).
+3. Compute `dt` (capped at 0.1 s), turn the camera, then `human.update(dt)`: the animation poses the bones.
+4. Record the primary command buffer: begin the render pass, `world_matrices()`, one secondary command buffer per bone (`App::draw`), then one secondary command buffer for the interface.
+5. Update the uniform buffer: view and projection matrices.
+6. Submit, then present. `SUBOPTIMAL_KHR` or `OUT_OF_DATE_KHR` → recreate the swapchain.
+
+Settings: `MAX_FRAMES_IN_FLIGHT = 2`, MSAA with the highest sample count of the GPU, depth test on, back faces culled.
+
+<!-- TODO(tcros) · 3-5 lines
+     - Pourquoi les os passent-ils par des secondary command buffers (un par os) ?
+     - Pourquoi borner dt à 0.1 s ?
+     - Pourquoi la matrice de l'os passe-t-elle en push constant, et la vue / projection en uniform buffer ? -->
+✍️
+
+## 5. Animations
+
+<p align="center">
+  <img src="diagrams/timeline.svg" alt="A looping clip of 4 keyframes of 0.25 s: at t = 0.35, segment 1, p = 0.4, the angle goes from 20° to −10° and is 8°" width="860">
+</p>
+
+An animation is a `.ron` file in `resources/animation/human/` (extract of `jump.ron`):
+
+```ron
+AnimationClip(
+    name: "jump",
+    looping: false,
+    keyframes: [
+        KeyFrame(
+            duration: 0.15000,              // time to go from this keyframe to the next one
+            root: (0.0, -16.0, 0.0),        // position of the root bone (Torso)
+            bones: {
+                "Torso": (15.0, 0.0, 0.0),  // rotation in degrees around X, Y, Z
+                "LeftThigh": (-55.0, 0.0, 0.0),
+                // …
+            },
+        ),
+        // …
+    ],
+)
+```
+
+| Type | File | Role |
+| --- | --- | --- |
+| `KeyFrame` | `keyframe.rs` | rotations of the bones, `root`, `duration` |
+| `AnimationClip` | `animclip.rs` | the keyframes; `compute_ends` (end time of each segment), `sample(t)`, `apply_pose(t, skeleton)` |
+| `Animator` | `animator.rs` | the clips by name, the current clip, the time, the speed (−5 to 5) |
+| `Animate` | `animate.rs` | trait: `update(dt)` and `skeleton()`, implemented by `Human` |
+| `load_clip_repo` | `load_clip.rs` | reads every `.ron` of a folder; two clips with the same name is an error |
+
+- `Animator::advance`: `time += dt × speed`, then modulo the duration if the clip loops, otherwise clamped to [0, duration].
+- When a one-shot clip ends, `Human::update` switches to `idle`.
+- `apply_pose` only changes the bones whose `label` is in the keyframe, and moves the root bone to `root`.
+
+<!-- TODO(tcros) · 3-4 lines
+     - Pourquoi RON plutôt que JSON ou du code Rust ?
+     - Comment `sample` trouve-t-il les deux keyframes autour de t (`ends`, `partition_point`) ?
+     - Pourquoi, dans un clip qui boucle, la `duration` de la dernière keyframe sert-elle au retour vers la première ?
+     - Comment avez-vous créé les 8 animations (à la main, avec un outil, un script) ? -->
+✍️
+
+## 6. The camera
+
+`Camera` (`src/interactions/camera.rs`) turns around a target point, at a fixed distance:
+
+| Value | At start |
+| --- | --- |
+| target | (0, 0, 0) |
+| radius | 250 |
+| yaw / pitch | 130° / −20° |
+| sensitivity | 1.5 |
+| friction `k` | 1.5 per second |
+
+While the right mouse button is held, each mouse move adds to the angular speed (`add_angvel`). At every frame, the yaw moves by this speed × `dt`, and the speed decreases (`decelerate_angvel`).
+
+<!-- TODO(tcros) · 3-4 lines
+     - Pourquoi une vitesse angulaire avec friction plutôt que tourner directement de la distance de la souris ?
+     - Pourquoi lire `DeviceEvent::MouseMotion` plutôt que la position du curseur (`WindowEvent::CursorMoved`) ? -->
+✍️
+
+## 7. The interface on Vulkan
+
+<p align="center">
+  <img src="diagrams/ui-pipeline.svg" alt="The interface at every frame: ImGui builds the draw lists, they are copied to the buffers of the frame in flight, recorded in a secondary command buffer, executed after the bones" width="860">
+</p>
+
+`UiSystem` (`src/ui/setup.rs`) draws Dear ImGui with its own Vulkan pipeline:
+
+- **Font:** `JetBrainsMono-Medium.ttf`, 20 px × the DPI factor of the window, turned into a texture (the font atlas) with its own sampler and descriptor set.
+- **Pipeline:** `shaders/imgui.vert` and `imgui.frag`; a push constant (scale, translate) turns ImGui's pixels into Vulkan coordinates: `scale = 2 / display_size`, `translate = −1 − display_pos × scale`.
+- **Buffers:** one vertex buffer and one index buffer per frame in flight (5 000 vertices and 10 000 indices at start). When a frame needs more, the buffer is recreated 1.5 × bigger.
+- **Drawing:** one secondary command buffer, executed after those of the bones, in the same render pass.
+- **Input:** `imgui-winit-support` passes the window events to ImGui; the keys are ignored by HumanGL while ImGui uses the keyboard.
+
+<!-- TODO(nbacconn) · 3-4 lines
+     - Pourquoi écrire ton propre renderer plutôt qu'une crate toute faite (imgui-vulkan) ?
+     - Pourquoi un buffer par frame en vol (le bug de tearing, commit 492b0d9) ?
+     - Pourquoi l'interface est-elle dessinée en dernier ? -->
+✍️
+
+## 8. Menu bar, windows and docking
+
+<!-- SCHÉMA (Claude, avec les captures de l'interface après les derniers réglages) : l'écran avec la barre de menus, les deux zones d'ancrage (20 % de la largeur), une fenêtre libre et une fenêtre ancrée -->
+
+| Part | File | What it does |
+| --- | --- | --- |
+| Menu bar | `menu_bar.rs` | buttons **Bones** and **Animations**; each opens a popup with its entries |
+| Bone window | `windows.rs` | Dimension X/Y/Z, Color R/G/B/A and colour picker, Reset per part |
+| Bone search | `windows.rs` | filter by name, click to open the bone window |
+| Animation list | `animation_selector.rs` | filter by name, click to play, **Stop animation** |
+| Docking | `tiling.rs` | 2 zones (left and right), 20 % of the width (at least 140 px), a window docks when it comes within 25 px of the edge |
+| Actions | `window_utils.rs` | applies the changes of the frame (colours, sizes, animations, docking) after the windows are drawn |
+
+<!-- TODO(nbacconn) · 3-4 lines
+     - Pourquoi collecter les changements pendant la frame et les appliquer après (`PendingTilingChanges`, `apply_frame_actions`) ? (indice : le borrow checker)
+     - Comment as-tu fait le docking : quelles étapes pour une fenêtre qu'on lâche près d'un bord ?
+     - Pourquoi `no_drag_on_item` (commit 648a3b7) ? -->
+✍️
+
+## 9. The build environment: Podman
+
+- `podman/Containerfile`: from `rust:latest`, installs `libvulkan-dev`, `vulkan-tools`, `vulkan-validationlayers`, `glslc`, the X11 libraries, `libxkbcommon` and `libwayland-dev`, and `clippy`.
+- `podman/run.sh`: builds the image if it is missing, detects Wayland or X11, and runs the command with `--device /dev/dri`, the display socket, and the project mounted on `/app`.
+
+<!-- TODO(nbacconn) · 3-4 lines
+     - Quel problème Podman règle-t-il sur une machine sans droits root, comme celles de l'école ?
+     - Comment l'affichage sort-il du conteneur (socket Wayland, /tmp/.X11-unix) ?
+     - Pourquoi Podman plutôt que Docker ? -->
+✍️
