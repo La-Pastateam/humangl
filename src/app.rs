@@ -23,7 +23,7 @@ use vulkanalia::vk::KhrSwapchainExtensionDeviceCommands;
 
 use crate::interactions::camera::Camera;
 use crate::model::{BoxMesh, load_model};
-use crate::skeleton::Human;
+use crate::skeleton::Body3D;
 use crate::ui::UiSystem;
 use crate::utils::math::Deg;
 
@@ -57,7 +57,7 @@ pub struct App {
     frame: usize,
     last_frame: Instant,
     start: Instant,
-    pub human: Human,
+    pub human: Body3D,
     pub camera: Camera,
     pub ui_system: UiSystem,
 }
@@ -95,7 +95,7 @@ impl App {
 
         let ui_system = unsafe { UiSystem::new(&instance, window, &device, &mut data) };
 
-        let human = Human::woman_test("Bob")?;
+        let human = Body3D::woman_test("Bob")?;
 
         let camera = Camera::new(Deg(130.0), Deg(-20.0));
 

@@ -49,7 +49,7 @@ impl Side {
 // ── Human ─────────────────────────────────────────────────────────────────
 
 #[derive(Clone, Debug)]
-pub struct Human {
+pub struct Body3D {
     label: String,
     skeleton: Skeleton,
     animation: Animator,
@@ -57,13 +57,13 @@ pub struct Human {
 
 // ── Associated Functions ─────────────────────────────────────────────────────────────────
 
-impl Human {
+impl Body3D {
     pub fn woman_test(label: impl Into<String>) -> Result<Self> {
         let skeleton = load_skeleton(Path::new("resources/skeleton/woman.ron"))?;
         let clips = load_clip_repo(Path::new(CLIP_REPO_PATH))?;
         let animation = Animator::new(None, clips);
 
-        Ok(Human {
+        Ok(Body3D {
             label: label.into(),
             skeleton,
             animation,
@@ -103,7 +103,7 @@ impl Human {
         let clips = load_clip_repo(Path::new(CLIP_REPO_PATH))?;
         let animation = Animator::new(None, clips);
 
-        Ok(Human {
+        Ok(Body3D {
             label: label.into(),
             skeleton,
             animation,
@@ -113,7 +113,7 @@ impl Human {
 
 // ── Methods ─────────────────────────────────────────────────────────────────
 
-impl Human {
+impl Body3D {
     pub fn skeleton(&self) -> &Skeleton {
         &self.skeleton
     }
@@ -141,7 +141,7 @@ impl Human {
 
 // ── Trait Implementations ─────────────────────────────────────────────────────────────────
 
-impl Animate for Human {
+impl Animate for Body3D {
     fn update(&mut self, dt: f32) {
         let time = self.animation.advance(dt);
 

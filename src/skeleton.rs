@@ -2,8 +2,8 @@ mod bone;
 mod skeleton;
 pub use skeleton::Skeleton;
 
-mod human;
-pub use human::Human;
+mod body3d;
+pub use body3d::Body3D;
 
 mod load_skeleton;
 pub use load_skeleton::load_skeleton;
