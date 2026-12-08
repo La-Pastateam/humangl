@@ -22,7 +22,8 @@ use vulkanalia::vk::KhrSurfaceExtensionInstanceCommands;
 use vulkanalia::vk::KhrSwapchainExtensionDeviceCommands;
 
 use crate::interactions::camera::Camera;
-use crate::model::{BoxMesh, Human, load_model};
+use crate::model::{BoxMesh, load_model};
+use crate::skeleton::Human;
 use crate::ui::UiSystem;
 use crate::utils::math::Deg;
 

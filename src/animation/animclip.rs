@@ -1,7 +1,7 @@
 use serde::Deserialize;
 
 use crate::utils::math::{Vector3, lerp};
-use crate::{animation::KeyFrame, model::Skeleton};
+use crate::{animation::KeyFrame, skeleton::Skeleton};
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct AnimationClip {

@@ -1,5 +1,5 @@
 use crate::app::App;
-use crate::model::Skeleton;
+use crate::skeleton::Skeleton;
 use crate::utils::color::Rgba;
 use crate::utils::math::Vector3;
 
@@ -28,15 +28,15 @@ pub fn apply_frame_actions(
         MenuBarAction::OpenBoneSearch => {
             // Check if we need to open Search Bone window next frame
             show_bone_search = true;
-        },
+        }
         MenuBarAction::OpenAnimationPicker => {
             // Check if we need to open Search Animation window next frame
             show_animation_search = true;
-        },
+        }
         MenuBarAction::ResetBones => {
             app.human.skeleton_mut().reset_bones();
-        },
-        MenuBarAction::None => {},
+        }
+        MenuBarAction::None => {}
     }
 
     // Check if we need to open a Bone window and which one
@@ -48,20 +48,18 @@ pub fn apply_frame_actions(
         bone_search_query.clear();
     }
 
-
     // Check if we need to play/stop an animation
     match search_animation_action {
-        SearchAnimAction::None => {},
+        SearchAnimAction::None => {}
         SearchAnimAction::PlayAnim(anim_name) => {
             app.human.mut_animation().change_to(Some(anim_name));
             animation_search_query.clear();
-        },
+        }
         SearchAnimAction::StopAnim => {
             app.human.mut_animation().change_to(None);
             animation_search_query.clear();
         }
     }
-
 
     // Update all vectors and state var
     app.ui_system.show_bone_search = show_bone_search;
@@ -122,7 +120,7 @@ pub fn collect_windows(
             .unwrap_or(usize::MAX);
         windows.push((order, WindowType::SearchBone));
     }
-// Get animation search window and take its order in tiled_windows
+    // Get animation search window and take its order in tiled_windows
     if show_animation_search {
         let order = tiled_windows
             .iter()

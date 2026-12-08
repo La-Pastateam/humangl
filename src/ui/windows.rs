@@ -1,11 +1,11 @@
 use anyhow::Result;
 
 use crate::app::App;
-use crate::model::Skeleton;
+use crate::skeleton::Skeleton;
 use crate::utils::color::Rgba;
 use crate::utils::math::Vector3;
 
-use super::animation_selector::{ draw_search_anim_window, SearchAnimAction};
+use super::animation_selector::{SearchAnimAction, draw_search_anim_window};
 use super::menu_bar::MenuBarLayout;
 use super::setup::UiSystem;
 use super::tiling::{
@@ -183,7 +183,6 @@ unsafe fn draw_bone_window(
     let window_title = format!("Bone: {}##bone_{}", bone.label(), bone_idx);
     let mut is_open = true;
 
-
     // Set window spec
     let spec = TileableWindowSpec {
         id: TileWindowId::Bone(bone_idx),
@@ -239,11 +238,7 @@ unsafe fn draw_bone_window(
             let base_dimension = bone.base_dimension();
 
             if reset_dimensions {
-                temp_dim = [
-                    base_dimension.x,
-                    base_dimension.y,
-                    base_dimension.z,
-                ];
+                temp_dim = [base_dimension.x, base_dimension.y, base_dimension.z];
 
                 dimension_changed = true;
             }
@@ -262,17 +257,17 @@ unsafe fn draw_bone_window(
 
             let ch_w = ((avail_w - col_gap - label_w * 2.0 - label_gap * 2.0) * 0.5).max(36.0);
 
-            let rgba_pairs: [([&str; 2], [usize; 2]); 2] = [
-                (["R", "G"], [0, 1]),
-                (["B", "A"], [2, 3]),
-            ];
+            let rgba_pairs: [([&str; 2], [usize; 2]); 2] =
+                [(["R", "G"], [0, 1]), (["B", "A"], [2, 3])];
 
             for (row_idx, (pair_labels, pair_indices)) in rgba_pairs.iter().enumerate() {
                 if row_idx > 0 {
                     ui.spacing();
                 }
 
-                for (col_idx, (ch_label, &ch_idx)) in pair_labels.iter().zip(pair_indices.iter()).enumerate() {
+                for (col_idx, (ch_label, &ch_idx)) in
+                    pair_labels.iter().zip(pair_indices.iter()).enumerate()
+                {
                     if col_idx > 0 {
                         ui.same_line_with_spacing(0.0, col_gap);
                     }
@@ -330,7 +325,6 @@ unsafe fn draw_bone_window(
             });
             drop(_popup_pad);
 
-
             let id = format!("Reset##color_{}", bone_idx);
             let reset_colors = ui.button(id);
 
@@ -349,7 +343,7 @@ unsafe fn draw_bone_window(
                 color_changed = true;
             }
         },
-     );
+    );
 
     // Update pending Vectors
     if is_open {
@@ -371,7 +365,6 @@ unsafe fn draw_bone_window(
         ));
     }
 }
-
 
 unsafe fn draw_search_bone_window(
     ui: &imgui::Ui,
