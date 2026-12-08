@@ -95,7 +95,7 @@ impl App {
 
         let ui_system = unsafe { UiSystem::new(&instance, window, &device, &mut data) };
 
-        let human = Human::woman("Bob")?;
+        let human = Human::woman_test("Bob")?;
 
         let camera = Camera::new(Deg(130.0), Deg(-20.0));
 
