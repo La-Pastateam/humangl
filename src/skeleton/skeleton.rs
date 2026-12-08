@@ -1,11 +1,11 @@
-use crate::utils::math::Matrix4;
 use anyhow::{Context, Result};
-
-use crate::skeleton::bone::Bone;
+use serde::Deserialize;
 
 use crate::matrix_stack::MatrixStack;
+use crate::skeleton::bone::Bone;
+use crate::utils::math::Matrix4;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Deserialize, Clone)]
 pub struct Skeleton {
     bones: Vec<Bone>,
 }
@@ -67,8 +67,7 @@ impl Skeleton {
 
     pub fn reset_bones(&mut self) {
         for bone in self.bones_mut() {
-            bone.color = bone.base_color;
-            bone.dimension = bone.base_dimension;
+            bone.reset();
         }
     }
 
