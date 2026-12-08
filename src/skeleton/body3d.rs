@@ -1,15 +1,18 @@
-use anyhow::Result;
-use std::path::Path;
+use anyhow::{Context, Result};
+use std::collections::HashMap;
+use std::fs;
+use std::path::{Path, PathBuf};
 
-use crate::animation::{Animate, Animator, load_clip_repo};
-use crate::skeleton::load_skeleton;
+use crate::animation::{self, Animate, Animator, load_clip_repo};
+use crate::skeleton::load_skeleton::load_skeleton_repo;
+use crate::skeleton::{self, load_skeleton};
 use crate::skeleton::{Skeleton, bone::Bone};
 use crate::utils::color::Rgba;
 use crate::utils::math::{Vector3, vec3};
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const CLIP_REPO_PATH: &str = "resources/human/animations";
+const CLIP_REPO_PATH: &str = "resources/bodies/human/animations";
 
 const HEAD_DIM: Vector3 = vec3(16.0, 20.0, 18.5);
 
@@ -58,16 +61,12 @@ pub struct Body3D {
 // ── Associated Functions ─────────────────────────────────────────────────────────────────
 
 impl Body3D {
-    pub fn woman_test(label: impl Into<String>) -> Result<Self> {
-        let skeleton = load_skeleton(Path::new("resources/human/skeletons/woman.ron"))?;
-        let clips = load_clip_repo(Path::new(CLIP_REPO_PATH))?;
-        let animation = Animator::new(None, clips);
-
-        Ok(Body3D {
+    pub fn new(label: impl Into<String>, skeleton: Skeleton, animation: Animator) -> Self {
+        Body3D {
             label: label.into(),
             skeleton,
             animation,
-        })
+        }
     }
 
     pub fn woman(label: impl Into<String>) -> Result<Self> {
@@ -108,6 +107,33 @@ impl Body3D {
             skeleton,
             animation,
         })
+    }
+
+    pub fn load_bodies_repo(path: &Path) -> Result<HashMap<String, Self>> {
+        let mut bodies = HashMap::new();
+
+        let families: Vec<PathBuf> = fs::read_dir(path)
+            .with_context(|| format!("Impossible d'ouvrir le dossier {:?}", path.display()))?
+            .filter_map(|entry| entry.ok())
+            .map(|entry| entry.path())
+            .filter(|path| path.is_dir())
+            .collect();
+
+        for family in families {
+            let anim_path = family.join("animations");
+            let skeleton_path = family.join("skeletons");
+            let clips = load_clip_repo(&anim_path)?;
+            let skeletons = load_skeleton_repo(&skeleton_path)?;
+
+            for (name, skeleton) in skeletons {
+                let animation = Animator::new(None, clips.clone());
+                let body = Body3D::new(name.clone(), skeleton, animation);
+
+                bodies.insert(name, body);
+            }
+        }
+
+        Ok(bodies)
     }
 }
 
