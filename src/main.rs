@@ -163,6 +163,9 @@ impl ApplicationHandler for GeneralApp {
                     && !app.ui_system.imgui.io().want_capture_keyboard =>
             {
                 match handle_input(event.physical_key, &mut app.data) {
+                    Ok(Signal::ToggleSearchAnim) => app.ui_system.show_animation_search = !app.ui_system.show_animation_search,
+                    Ok(Signal::ToggleSearchBone) => app.ui_system.show_bone_search = !app.ui_system.show_bone_search,
+                    Ok(Signal::ToggleInfo) => app.ui_system.show_help_window = !app.ui_system.show_help_window,
                     Ok(Signal::ToggleUi) => app.ui_system.show_ui = !app.ui_system.show_ui,
                     Ok(Signal::Nothing) => {}
                     Ok(Signal::Exit) => {

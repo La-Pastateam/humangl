@@ -1,3 +1,4 @@
+// ── Imports ─────────────────────────────────────────────────────────────────
 use imgui::{Context, FontConfig, FontGlyphRanges, FontSource, StyleColor, Ui};
 use imgui_winit_support::{HiDpiMode, WinitPlatform};
 use winit::window::Window;
@@ -16,11 +17,13 @@ use crate::vulkan::device::QueueFamilyIndices;
 use crate::vulkan::sync::MAX_FRAMES_IN_FLIGHT;
 
 use super::tiling::{ TileWindowId };
-use super::menu_bar::MenuBar;
+use super::menu_bar::bar::MenuBar;
 
+// ── Constants ─────────────────────────────────────────────────────────────────
 const DEFAULT_VTX_COUNT: usize = 5000;
 const DEFAULT_IDX_COUNT: usize = 10000;
 
+// ── Structs ─────────────────────────────────────────────────────────────────
 #[derive(Debug)]
 pub struct UiSystem {
     pub imgui: Context,
@@ -51,6 +54,7 @@ pub struct UiSystem {
     pub show_ui: bool,
     pub show_bone_search: bool,
     pub show_animation_search: bool,
+    pub show_help_window: bool,
     pub bone_search_query: String,
     pub animation_search_query: String,
     pub selected_bone: usize,
@@ -60,6 +64,7 @@ pub struct UiSystem {
     pub menu_bar: MenuBar,
 }
 
+// ── Functions ─────────────────────────────────────────────────────────────────
 impl UiSystem {
     pub unsafe fn setup_font(
         imgui: &mut Context,
@@ -601,6 +606,7 @@ impl UiSystem {
             show_ui: true,
             show_bone_search: false,
             show_animation_search: false,
+            show_help_window: false,
             bone_search_query: "".to_string(),
             animation_search_query: "".to_string(),
             selected_bone: 0,
