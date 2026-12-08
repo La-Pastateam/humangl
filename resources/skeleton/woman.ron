@@ -2,7 +2,7 @@
 // Conventions :
 // - Pas de champ id : l'id d'un os est sa position dans la liste (0, 1, 2…),
 //   indiquée en commentaire devant chaque os.
-// - parent_id : position du parent, toujours inférieure à celle de l'os ; None pour la racine.
+// - parent_idx : position du parent, toujours inférieure à celle de l'os ; None pour la racine.
 // - label : unique dans le squelette (les clips d'animation désignent les os par leur label).
 // - color : (r, g, b, a) en u8.
 // - dimension : taille de l'os (x, y, z) en cm.
