@@ -43,36 +43,64 @@
   <img src="diagrams/anchor-pivot.svg" alt="LeftUpperArm and LeftForeArm, before and after the upper arm grows from 28 to 50: the translation a′ goes from the pivot of the upper arm to the anchor of the forearm, and grows with it" width="860">
 </p>
 
-A `Bone` (`src/model/bone.rs`):
+A `Bone` (`src/skeleton/bone.rs`). The index of a bone is its position in the skeleton's list.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `label` | `String` | name, also used in the `.ron` files (`"LeftForeArm"`) |
-| `id` | `usize` | index in the skeleton |
-| `parent_id` | `Option<usize>` | `None` for the root (Torso) |
-| `dimension` / `base_dimension` | `Vector3` | current size / size at start (for Reset) |
-| `color` / `base_color` | `Rgba` | current colour / colour at start (for Reset) |
+| `label` | `String` | name, unique in the skeleton, also used in the animation files (`"LeftForeArm"`) |
+| `parent_idx` | `Option<usize>` | position of the parent in the list, always smaller than the bone's own; `None` for the root (Torso) |
+| `dimension` / `dimension_override` | `Vector3` / `Option<Vector3>` | size read from the file / size changed in the interface (`None` after Reset) |
+| `color` / `color_override` | `Rgba` / `Option<Rgba>` | colour read from the file / colour changed in the interface (`None` after Reset) |
 | `anchor` | `Vector3` | where the bone hangs on its parent, as a fraction of the parent's size |
 | `pivot` | `Vector3` | the joint of the bone, as a fraction of its own size |
-| `rotation` | `Vector3` | rotation in degrees around X, Y, Z, set by the animations |
+| `rotation` | `Vector3` | rotation in degrees around X, Y, Z, set by the animations (not in the file) |
 
-The human (`Human::woman`, `src/model/human.rs`):
+The human `woman` (`resources/bodies/human/skeletons/woman.ron`):
 
 | Bone | Size (X × Y × Z) | Parent | Anchor | Pivot |
 | --- | --- | --- | --- | --- |
-| Torso | 34 × 52 × 21 | | (0, 84, 0), in world units | (0, −0.5, 0) |
+| Torso | 34 × 52 × 21 | | (0, 0, 0), in world units | (0, −0.5, 0) |
 | Head | 16 × 20 × 18.5 | Torso | (0, 0.5, 0) | (0, −0.5, 0) |
 | Left / Right UpperArm | 9 × 28 × 9 | Torso | (∓0.5, 0.5, 0) | (±0.5, 0.5, 0) |
 | Left / Right ForeArm | 7.5 × 25 × 7.5 | UpperArm | (0, −0.5, 0) | (0, 0.5, 0) |
 | Left / Right Thigh | 14.5 × 42 × 15.5 | Torso | (∓0.25, −0.5, 0) | (0, 0.5, 0) |
 | Left / Right LowerLeg | 10.5 × 42 × 11 | Thigh | (0, −0.5, 0) | (0, 0.5, 0) |
 
-`84` is `LEG_LENGTH` = thigh + lower leg. Bones are created with a builder: `Bone::builder("Head", 1).parent(0).dimension(HEAD_DIM)…build()`.
+An extract of the file:
 
-<!-- TODO(tcros) · 3-4 lines
+```ron
+Skeleton(
+    bones: [
+        Bone( // position 0
+            label: "Torso",
+            parent_idx: None,
+            color: (50, 250, 50, 255),      // r, g, b, a from 0 to 255
+            dimension: (34.0, 52.0, 21.0),
+            anchor: (0.0, 0.0, 0.0),
+            pivot: (0.0, -0.5, 0.0),
+        ),
+        // …
+    ],
+)
+```
+
+The skeletons are loaded at start, by family (`resources/bodies/<family>/`):
+
+| Function | File | Role |
+| --- | --- | --- |
+| `load_skeleton` | `load_skeleton.rs` | reads one file with `serde` and `ron`, then calls `Skeleton::validate` |
+| `Skeleton::validate` | `skeleton.rs` | refuses a bone whose parent comes after it, and two bones with the same label |
+| `load_skeleton_repo` | `load_skeleton.rs` | reads every `.ron` of a `skeletons/` folder; the name of a body is its file name (`woman`) |
+| `Body3D::load_bodies_repo` | `body3d.rs` | for each family: its animations, then one `Body3D` per skeleton, each with a copy of the animations |
+| `Bodies::new` | `bodies.rs` | keeps every body by name and the current one (`DEFAULT_BODY` in `src/app.rs`); refuses an unknown name |
+
+Errors carry the name of the file (`anyhow::Context`). Bones can still be created in the code with a builder: `Bone::builder("Head").parent(0).dimension(HEAD_DIM)…build()` (`Body3D::woman`, the former `Human::woman`).
+
+<!-- TODO(tcros) · 3-5 lines
      - Pourquoi l'anchor et le pivot sont-ils en fraction de la taille (−0.5 à 0.5) plutôt qu'en unités ?
      - Pourquoi le pivot de l'avant-bras est-il (0, 0.5, 0) : le haut de l'os ?
-     - Pourquoi un builder plutôt qu'un constructeur avec 8 arguments ?
+     - Pourquoi le parent est-il désigné par sa position, et pourquoi doit-il venir avant l'enfant ?
+     - Pourquoi des overrides (`Option`) plutôt qu'un champ `base_*` pour le Reset ?
      - Pourquoi l'os ne stocke-t-il plus de Matrix4 (cf. TODO.md, partie II.C) ? -->
 ✍️
 
@@ -87,18 +115,19 @@ pub fn push(&mut self, matrix: Mat4) {
 ```
 
 ```rust
-// src/model/skeleton.rs: depth-first visit, from each root
-fn visit(&self, bone: &Bone, parent: Option<&Bone>, stack: &mut MatrixStack, result: &mut [Matrix4]) {
+// src/skeleton/skeleton.rs: depth-first visit, from each root
+fn visit(&self, idx: usize, bone: &Bone, parent: Option<&Bone>, stack: &mut MatrixStack, result: &mut [Matrix4]) {
     stack.push(bone.transform(parent));
-    result[bone.id()] = *stack.top();
-    self.children(bone.id())
-        .for_each(|child| self.visit(child, Some(bone), stack, result));
+    result[idx] = *stack.top();
+    self.children(idx)
+        .for_each(|(child_idx, child)| self.visit(child_idx, child, Some(bone), stack, result));
     stack.pop();
 }
 ```
 
 - The stack starts with the identity matrix, and `pop` never removes it.
-- `world_matrices` returns one matrix per bone, indexed by `id`, computed again at every frame.
+- `children(idx)` returns the children of a bone with their index: `(usize, &Bone)`.
+- `world_matrices` returns one matrix per bone, in the order of the list, computed again at every frame.
 
 <!-- TODO(nbacconn) · 3-4 lines (tu peux t'appuyer sur le schéma matrix-stack.svg du README)
      - Pourquoi une pile plutôt que de multiplier les matrices des parents à chaque os ?
@@ -117,7 +146,7 @@ fn visit(&self, bone: &Bone, parent: Option<&Bone>, stack: &mut MatrixStack, res
 
 1. Wait for the frame's fence, then acquire a swapchain image (`OUT_OF_DATE_KHR` → recreate the swapchain).
 2. Build the interface of this frame (`UiSystem::draw_ui`).
-3. Compute `dt` (capped at 0.1 s), turn the camera, then `human.update(dt)`: the animation poses the bones.
+3. Compute `dt` (capped at 0.1 s), turn the camera, then `bodies.current_mut().update(dt)`: the animation poses the bones of the current body.
 4. Record the primary command buffer: begin the render pass, `world_matrices()`, one secondary command buffer per bone (`App::draw`), then one secondary command buffer for the interface.
 5. Update the uniform buffer: view and projection matrices.
 6. Submit, then present. `SUBOPTIMAL_KHR` or `OUT_OF_DATE_KHR` → recreate the swapchain.
@@ -136,7 +165,7 @@ Settings: `MAX_FRAMES_IN_FLIGHT = 2`, MSAA with the highest sample count of the 
   <img src="diagrams/timeline.svg" alt="A looping clip of 4 keyframes of 0.25 s: at t = 0.35, segment 1, p = 0.4, the angle goes from 20° to −10° and is 8°" width="860">
 </p>
 
-An animation is a `.ron` file in `resources/animation/human/` (extract of `jump.ron`):
+An animation is a `.ron` file in `resources/bodies/<family>/animations/` (extract of `human/animations/jump.ron`):
 
 ```ron
 AnimationClip(
@@ -162,12 +191,12 @@ AnimationClip(
 | `KeyFrame` | `keyframe.rs` | rotations of the bones, `root`, `duration` |
 | `AnimationClip` | `animclip.rs` | the keyframes; `compute_ends` (end time of each segment), `sample(t)`, `apply_pose(t, skeleton)` |
 | `Animator` | `animator.rs` | the clips by name, the current clip, the time, the speed (−5 to 5) |
-| `Animate` | `animate.rs` | trait: `update(dt)` and `skeleton()`, implemented by `Human` |
+| `Animate` | `animate.rs` | trait: `update(dt)` and `skeleton()`, implemented by `Body3D` |
 | `load_clip_repo` | `load_clip.rs` | reads every `.ron` of a folder; two clips with the same name is an error |
 
 - `Animator::advance`: `time += dt × speed`, then modulo the duration if the clip loops, otherwise clamped to [0, duration].
-- When a one-shot clip ends, `Human::update` switches to `idle`.
-- `apply_pose` only changes the bones whose `label` is in the keyframe, and moves the root bone to `root`.
+- When a one-shot clip ends, `Body3D::update` switches to `idle`.
+- `apply_pose` interpolates the bones whose `label` is in the keyframe, puts the other bones back to their rest rotation (0, 0, 0), and moves the root bone to `root`. A label that is not in the skeleton is ignored: `woman` can play a clip written for `man`.
 
 <!-- TODO(tcros) · 3-4 lines
      - Pourquoi RON plutôt que JSON ou du code Rust ?

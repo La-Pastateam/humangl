@@ -1,7 +1,7 @@
 use serde::Deserialize;
 
 use crate::utils::math::{Vector3, lerp};
-use crate::{animation::KeyFrame, model::Skeleton};
+use crate::{animation::KeyFrame, skeleton::Skeleton};
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct AnimationClip {
@@ -94,7 +94,7 @@ impl AnimationClip {
             if let (Some(a), Some(b)) =
                 (from.bones().get(bone.label()), to.bones().get(bone.label()))
             {
-                if bone.parent_id.is_none() {
+                if bone.parent_idx.is_none() {
                     bone.change_anchor(lerp(
                         Vector3::from(from.root()),
                         Vector3::from(to.root()),
@@ -102,6 +102,8 @@ impl AnimationClip {
                     ));
                 }
                 bone.change_rotation(lerp(Vector3::from(*a), Vector3::from(*b), progress));
+            } else {
+                bone.change_rotation(Vector3::default());
             }
         }
     }

@@ -29,10 +29,11 @@
 | 2 | **Anchor and pivot as fractions of the size** (−0.5 to 0.5): the anchor is multiplied by the parent's dimension in `Bone::transform` | tcros | … | … |
 | 3 | **Model matrix and colour in push constants**: 64 bytes for the vertex stage, 4 bytes at offset 64 for the fragment stage | tcros | … | … |
 | 4 | **One secondary command buffer per bone**, recorded at every frame, plus one for the interface | tcros | … | … |
-| 5 | **Animations in `.ron` files**, all loaded from `resources/animation/human/` at start (`load_clip_repo`) | tcros | … | … |
+| 5 | **Animations in `.ron` files**, all loaded from `resources/bodies/<family>/animations/` at start (`load_clip_repo`) and shared by the bodies of the family | tcros | … | … |
 | 6 | **Euler angles (X, then Y, then Z), interpolated linearly** (`lerp`), no easing | tcros | … | … |
 | 7 | **World matrices computed again at every frame**, by a depth-first visit with the matrix stack (`world_matrices`) | nbacconn | … | … |
 | 8 | **Our own Dear ImGui renderer on Vulkan**: pipeline, font texture, buffers and shaders in `src/ui/setup.rs` | nbacconn | … | … |
 | 9 | **Interface actions applied after the windows are drawn** (`PendingTilingChanges`, `apply_frame_actions`) | nbacconn | … | … |
 | 10 | **Our own docking**: 2 zones, left and right, 20 % of the width (`tiling.rs`) | nbacconn | … | … |
 | 11 | **Build and run in a Podman container** (`podman/`) | nbacconn | … | … |
+| 12 | **Skeletons in `.ron` files, read with `serde`**: the parent is given by its position (`parent_idx`), the interface changes go in overrides (`Option`), and `validate` checks the file at load | tcros | … | … |

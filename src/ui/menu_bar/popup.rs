@@ -25,7 +25,7 @@ pub struct Popup {
 impl Popup {
     pub fn new(id: &'static str, entries: Vec<PopupEntry>) -> Self {
         Self {
-            id: id,
+            id,
             entries,
             is_open: false,
             grace_frames: 0,
@@ -54,7 +54,7 @@ impl Popup {
         let max_text_w = self
             .entries
             .iter()
-            .map(|e| ui.calc_text_size(&e.label)[0])
+            .map(|e| ui.calc_text_size(e.label)[0])
             .fold(0.0_f32, f32::max);
         let row_w = (max_text_w + pad_x * 2.0).max(20.0);
         let row_h = 22.0_f32;
@@ -88,7 +88,7 @@ impl Popup {
                         .build();
 
                     ui.set_cursor_pos([pad_x, row_y]);
-                    ui.text(&entry.label);
+                    ui.text(entry.label);
 
                     if clicked_row {
                         *action = entry.action;

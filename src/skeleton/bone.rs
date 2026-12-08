@@ -1,5 +1,6 @@
 use crate::utils::color::Rgba;
 use crate::utils::math::{Deg, Matrix4, Vector3, vec3};
+use serde::Deserialize;
 
 // ── BONEBUILDER ─────────────────────────────────────────────────────────────────
 
@@ -7,12 +8,9 @@ use crate::utils::math::{Deg, Matrix4, Vector3, vec3};
 #[derive(Default, Debug)]
 pub struct BoneBuilder {
     label: String,
-    id: usize,
-    parent_id: Option<usize>,
+    parent_idx: Option<usize>,
     color: Rgba,
-    base_color: Rgba,
     dimension: Vector3,
-    base_dimension: Vector3,
     anchor: Vector3,
     pivot: Vector3,
 }
@@ -21,7 +19,7 @@ pub struct BoneBuilder {
 
 impl BoneBuilder {
     pub fn parent(mut self, id: usize) -> Self {
-        self.parent_id = Some(id);
+        self.parent_idx = Some(id);
         self
     }
 
@@ -48,12 +46,9 @@ impl BoneBuilder {
     pub fn build(self) -> Bone {
         Bone {
             label: self.label,
-            id: self.id,
-            parent_id: self.parent_id,
+            parent_idx: self.parent_idx,
             color: self.color,
-            base_color: self.color,
             dimension: self.dimension,
-            base_dimension: self.dimension,
             anchor: self.anchor,
             pivot: self.pivot,
             ..Default::default()
@@ -63,27 +58,28 @@ impl BoneBuilder {
 
 // ── BONE ─────────────────────────────────────────────────────────────────
 
-#[derive(PartialEq, Default, Debug, Clone)]
+#[derive(PartialEq, Default, Debug, Deserialize, Clone)]
 pub struct Bone {
     pub label: String,
-    id: usize,
-    pub parent_id: Option<usize>,
-    pub color: Rgba,
-    pub base_color: Rgba,
-    pub dimension: Vector3,
-    pub base_dimension: Vector3,
-    pub rotation: Vector3,
+    pub parent_idx: Option<usize>,
+    color: Rgba,
+    dimension: Vector3,
     pub anchor: Vector3,
     pub pivot: Vector3,
+    #[serde(skip)]
+    pub rotation: Vector3,
+    #[serde(skip)]
+    dimension_override: Option<Vector3>,
+    #[serde(skip)]
+    color_override: Option<Rgba>,
 }
 
 // ── Associated Functions ─────────────────────────────────────────────────────────────────
 
 impl Bone {
-    pub fn builder(label: impl Into<String>, id: usize) -> BoneBuilder {
+    pub fn builder(label: impl Into<String>) -> BoneBuilder {
         BoneBuilder {
             label: label.into(),
-            id,
             dimension: vec3(1.0, 1.0, 1.0),
             ..Default::default()
         }
@@ -94,11 +90,11 @@ impl Bone {
 
 impl Bone {
     pub fn change_color(&mut self, color: Rgba) {
-        self.color = color;
+        self.color_override = Some(color);
     }
 
     pub fn change_dimension(&mut self, dimension: Vector3) {
-        self.dimension = dimension;
+        self.dimension_override = Some(dimension);
     }
 
     pub fn change_pivot(&mut self, pivot: Vector3) {
@@ -113,16 +109,8 @@ impl Bone {
         self.rotation = rotation;
     }
 
-    pub fn id(&self) -> usize {
-        self.id
-    }
-
     pub fn color(&self) -> Rgba {
-        self.color
-    }
-
-    pub fn base_color(&self) -> Rgba {
-        self.base_color
+        self.color_override.unwrap_or(self.color)
     }
 
     pub fn rotation(&self) -> Vector3 {
@@ -130,24 +118,36 @@ impl Bone {
     }
 
     pub fn dimension(&self) -> Vector3 {
-        self.dimension
+        self.dimension_override.unwrap_or(self.dimension)
+    }
+
+    pub fn base_color(&self) -> Rgba {
+        self.color
     }
 
     pub fn base_dimension(&self) -> Vector3 {
-        self.base_dimension
+        self.dimension
     }
 
     pub fn label(&self) -> &String {
         &self.label
     }
 
+    pub fn reset(&mut self) {
+        self.dimension_override = None;
+        self.color_override = None;
+    }
+
     pub fn transform(&self, parent: Option<&Bone>) -> Matrix4 {
         let anchor = match parent {
-            Some(p) => vec3(
-                (self.anchor.x - p.pivot.x) * p.dimension.x,
-                (self.anchor.y - p.pivot.y) * p.dimension.y,
-                (self.anchor.z - p.pivot.z) * p.dimension.z,
-            ),
+            Some(p) => {
+                let dim = p.dimension();
+                vec3(
+                    (self.anchor.x - p.pivot.x) * dim.x,
+                    (self.anchor.y - p.pivot.y) * dim.y,
+                    (self.anchor.z - p.pivot.z) * dim.z,
+                )
+            }
             None => self.anchor,
         };
 

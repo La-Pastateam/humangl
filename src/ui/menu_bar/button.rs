@@ -20,7 +20,7 @@ pub struct Button {
 impl Button {
     pub fn new(label: &'static str, width: usize, height: usize, popup_list: Vec<Popup>) -> Self {
         Self {
-            label: label,
+            label,
             height,
             width,
             hovered_state: false,
@@ -32,7 +32,7 @@ impl Button {
         let btn_w = if self.width > 0 {
             self.width as f32
         } else {
-            (ui.calc_text_size(&self.label)[0] + 24.0).max(70.0)
+            (ui.calc_text_size(self.label)[0] + 24.0).max(70.0)
         };
 
         if is_first {
@@ -55,7 +55,7 @@ impl Button {
             None
         };
 
-        let clicked = ui.button_with_size(&self.label, [btn_w, btn_h]);
+        let clicked = ui.button_with_size(self.label, [btn_w, btn_h]);
 
         drop(_btn_popup_hovered_bg);
         drop(_btn_active);

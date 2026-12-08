@@ -1,3 +1,4 @@
+use serde::Deserialize;
 use std::f32::consts::PI;
 use std::fmt;
 use std::ops::{Add, AddAssign, Div, Index, IndexMut, Mul, MulAssign, Neg, Sub};
@@ -140,7 +141,8 @@ pub const fn vec2(x: f32, y: f32) -> Vector2 {
 // ── Vector 3 ─────────────────────────────────────────────────────────────────
 
 #[repr(C)]
-#[derive(PartialEq, Default, Copy, Clone, Debug)]
+#[derive(PartialEq, Default, Copy, Clone, Debug, Deserialize)]
+#[serde(from = "[f32; 3]")]
 pub struct Vector3 {
     pub x: f32,
     pub y: f32,

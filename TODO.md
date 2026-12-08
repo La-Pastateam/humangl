@@ -43,6 +43,7 @@
 
 * Changement du Bone => Plus de matrice4 générale mais juste les dimension, la rotation et le point pivot sous forme de vec3.✅
 * Determiner où placer le point Pivot✅
+* Ajout important de dernière minute : ON UTILISE PLUS LES ID DES BONES MAIS LEUR POSITION DANS LE VECTEUR SKELETON
 
 ## **III.** Rendre Graphique le skeleton -> tcros
 
@@ -53,7 +54,6 @@
 
 * possibilité d'afficher plusieurs ~models~ Bone.✅
 * Ajouter le ~model skeleton à la swapchain~ skeleton et ses os à l'App afin de draw chacun d'entres eux en passant par le `update_secondary_buffer`.✅
-*
 
 ## **IV.** Préparer la Mutant Stack (Matrice Stack) -> nbacconn et tcros
 
@@ -129,7 +129,10 @@
   * AJouter la possibilité de changer la position dans l'espace du Bone 0 (Torso) afin de simuler un Jump notamment (fait avec la variable root du fichier d'animation)✅
 * Skeleton :
   * Ajouter la possibilité de load un skeleton depuis un fichier pour load des squelettes plus impressionnant
+  * afin de rendre le projet plus versatile, modifier la struct Human -> Body3D.
+* La lecture des animations et de skeleton se fait maitnenant grâce à une architecture approprié (tout est rassemblé dans undossier de la créature)
 * Remplir le README
+* Empoehcer les cas de panic du programme (avec des fichiers malformés par exemple).
 
 ## **INFO**
 

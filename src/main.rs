@@ -27,6 +27,7 @@ mod app;
 mod interactions;
 mod model;
 mod parser;
+mod skeleton;
 mod utils;
 mod vulkan;
 

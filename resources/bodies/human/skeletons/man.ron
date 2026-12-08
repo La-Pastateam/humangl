@@ -1,0 +1,133 @@
+// Man : squelette humanoïde de 14 os (les 10 de woman + mains et pieds).
+// Les 10 premiers os portent les mêmes labels que woman : il joue toutes les animations de la famille human.
+// Les animations « améliorées » (walk_plus, wave) animent aussi ses mains et ses pieds.
+// Conventions :
+// - Pas de champ id : l'id d'un os est sa position dans la liste, indiquée en commentaire.
+// - parent_idx : position du parent, toujours inférieure à celle de l'os ; None pour la racine.
+// - label : unique dans le squelette (les clips désignent les os par leur label).
+// - color : (r, g, b, a) en u8. dimension : (x, y, z) en cm.
+// - anchor : point d'attache sur le parent, normalisé (-0.5..0.5 par axe).
+//   Racine : position absolue, ici (0, 0, 0), la valeur de root au repos dans les clips.
+// - pivot : point de rotation de l'os, normalisé dans son propre volume.
+//   Pieds : pivot à l'arrière (z = -0.3), le pied s'étend vers l'avant (+z).
+Skeleton(
+    bones: [
+        Bone( // position 0
+            label: "Torso",
+            parent_idx: None,
+            color: (40, 90, 200, 255),
+            dimension: (38.0, 56.0, 23.0),
+            anchor: (0.0, 0.0, 0.0),
+            pivot: (0.0, -0.5, 0.0),
+        ),
+        Bone( // position 1
+            label: "Head",
+            parent_idx: Some(0),
+            color: (230, 190, 150, 255),
+            dimension: (17.0, 21.0, 19.0),
+            anchor: (0.0, 0.5, 0.0),
+            pivot: (0.0, -0.5, 0.0),
+        ),
+        // ── Bras gauche ──
+        Bone( // position 2
+            label: "LeftUpperArm",
+            parent_idx: Some(0),
+            color: (40, 90, 200, 255),
+            dimension: (10.0, 30.0, 10.0),
+            anchor: (-0.5, 0.5, 0.0),
+            pivot: (0.5, 0.5, 0.0),
+        ),
+        Bone( // position 3
+            label: "LeftForeArm",
+            parent_idx: Some(2),
+            color: (230, 190, 150, 255),
+            dimension: (8.5, 27.0, 8.5),
+            anchor: (0.0, -0.5, 0.0),
+            pivot: (0.0, 0.5, 0.0),
+        ),
+        // ── Bras droit ──
+        Bone( // position 4
+            label: "RightUpperArm",
+            parent_idx: Some(0),
+            color: (40, 90, 200, 255),
+            dimension: (10.0, 30.0, 10.0),
+            anchor: (0.5, 0.5, 0.0),
+            pivot: (-0.5, 0.5, 0.0),
+        ),
+        Bone( // position 5
+            label: "RightForeArm",
+            parent_idx: Some(4),
+            color: (230, 190, 150, 255),
+            dimension: (8.5, 27.0, 8.5),
+            anchor: (0.0, -0.5, 0.0),
+            pivot: (0.0, 0.5, 0.0),
+        ),
+        // ── Jambe gauche ──
+        Bone( // position 6
+            label: "LeftThigh",
+            parent_idx: Some(0),
+            color: (40, 55, 100, 255),
+            dimension: (15.5, 44.0, 16.5),
+            anchor: (-0.2, -0.5, 0.0),
+            pivot: (0.0, 0.5, 0.0),
+        ),
+        Bone( // position 7
+            label: "LeftLowerLeg",
+            parent_idx: Some(6),
+            color: (40, 55, 100, 255),
+            dimension: (11.0, 43.0, 11.5),
+            anchor: (0.0, -0.5, 0.0),
+            pivot: (0.0, 0.5, 0.0),
+        ),
+        // ── Jambe droite ──
+        Bone( // position 8
+            label: "RightThigh",
+            parent_idx: Some(0),
+            color: (40, 55, 100, 255),
+            dimension: (15.5, 44.0, 16.5),
+            anchor: (0.2, -0.5, 0.0),
+            pivot: (0.0, 0.5, 0.0),
+        ),
+        Bone( // position 9
+            label: "RightLowerLeg",
+            parent_idx: Some(8),
+            color: (40, 55, 100, 255),
+            dimension: (11.0, 43.0, 11.5),
+            anchor: (0.0, -0.5, 0.0),
+            pivot: (0.0, 0.5, 0.0),
+        ),
+        // ── Membres supplémentaires (absents de woman) ──
+        Bone( // position 10
+            label: "LeftHand",
+            parent_idx: Some(3),
+            color: (230, 190, 150, 255),
+            dimension: (3.0, 10.0, 7.0),
+            anchor: (0.0, -0.5, 0.0),
+            pivot: (0.0, 0.5, 0.0),
+        ),
+        Bone( // position 11
+            label: "RightHand",
+            parent_idx: Some(5),
+            color: (230, 190, 150, 255),
+            dimension: (3.0, 10.0, 7.0),
+            anchor: (0.0, -0.5, 0.0),
+            pivot: (0.0, 0.5, 0.0),
+        ),
+        Bone( // position 12
+            label: "LeftFoot",
+            parent_idx: Some(7),
+            color: (60, 40, 30, 255),
+            dimension: (10.0, 6.0, 25.0),
+            anchor: (0.0, -0.5, 0.0),
+            pivot: (0.0, 0.5, -0.3),
+        ),
+        Bone( // position 13
+            label: "RightFoot",
+            parent_idx: Some(9),
+            color: (60, 40, 30, 255),
+            dimension: (10.0, 6.0, 25.0),
+            anchor: (0.0, -0.5, 0.0),
+            pivot: (0.0, 0.5, -0.3),
+        ),
+    ],
+)

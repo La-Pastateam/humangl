@@ -1,15 +1,17 @@
-use anyhow::Result;
-use std::path::Path;
+use anyhow::{Context, Result};
+use std::collections::HashMap;
+use std::fs;
+use std::path::{Path, PathBuf};
 
 use crate::animation::{Animate, Animator, load_clip_repo};
-use crate::model::Skeleton;
-use crate::model::bone::Bone;
+use crate::skeleton::load_skeleton::load_skeleton_repo;
+use crate::skeleton::{Skeleton, bone::Bone};
 use crate::utils::color::Rgba;
 use crate::utils::math::{Vector3, vec3};
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const CLIP_REPO_PATH: &str = "resources/animation/human/";
+const CLIP_REPO_PATH: &str = "resources/bodies/human/animations";
 
 const HEAD_DIM: Vector3 = vec3(16.0, 20.0, 18.5);
 
@@ -49,7 +51,7 @@ impl Side {
 // ── Human ─────────────────────────────────────────────────────────────────
 
 #[derive(Clone, Debug)]
-pub struct Human {
+pub struct Body3D {
     label: String,
     skeleton: Skeleton,
     animation: Animator,
@@ -57,7 +59,15 @@ pub struct Human {
 
 // ── Associated Functions ─────────────────────────────────────────────────────────────────
 
-impl Human {
+impl Body3D {
+    pub fn new(label: impl Into<String>, skeleton: Skeleton, animation: Animator) -> Self {
+        Body3D {
+            label: label.into(),
+            skeleton,
+            animation,
+        }
+    }
+
     pub fn woman(label: impl Into<String>) -> Result<Self> {
         let head_color = Rgba::new(50, 150, 50, 255);
         let torso_color = Rgba::new(50, 250, 50, 255);
@@ -65,13 +75,13 @@ impl Human {
         let legs_color = Rgba::new(250, 150, 000, 255);
 
         let mut bones: Vec<Bone> = vec![
-            Bone::builder("Torso", 0)
+            Bone::builder("Torso")
                 .color(torso_color)
                 .dimension(TORSO_DIM)
                 .anchor(vec3(0.0, LEG_LENGTH, 0.0))
                 .pivot(vec3(0.0, -0.5, 0.0))
                 .build(),
-            Bone::builder("Head", 1)
+            Bone::builder("Head")
                 .color(head_color)
                 .parent(0)
                 .dimension(HEAD_DIM)
@@ -91,17 +101,44 @@ impl Human {
         let clips = load_clip_repo(Path::new(CLIP_REPO_PATH))?;
         let animation = Animator::new(None, clips);
 
-        Ok(Human {
+        Ok(Body3D {
             label: label.into(),
             skeleton,
             animation,
         })
     }
+
+    pub fn load_bodies_repo(path: &Path) -> Result<HashMap<String, Self>> {
+        let mut bodies = HashMap::new();
+
+        let families: Vec<PathBuf> = fs::read_dir(path)
+            .with_context(|| format!("Impossible d'ouvrir le dossier {:?}", path.display()))?
+            .filter_map(|entry| entry.ok())
+            .map(|entry| entry.path())
+            .filter(|path| path.is_dir())
+            .collect();
+
+        for family in families {
+            let anim_path = family.join("animations");
+            let skeleton_path = family.join("skeletons");
+            let clips = load_clip_repo(&anim_path)?;
+            let skeletons = load_skeleton_repo(&skeleton_path)?;
+
+            for (name, skeleton) in skeletons {
+                let animation = Animator::new(None, clips.clone());
+                let body = Body3D::new(name.clone(), skeleton, animation);
+
+                bodies.insert(name, body);
+            }
+        }
+
+        Ok(bodies)
+    }
 }
 
 // ── Methods ─────────────────────────────────────────────────────────────────
 
-impl Human {
+impl Body3D {
     pub fn skeleton(&self) -> &Skeleton {
         &self.skeleton
     }
@@ -123,13 +160,13 @@ impl Human {
     }
 
     pub fn mut_animation(&mut self) -> &mut Animator {
-       &mut self.animation
+        &mut self.animation
     }
 }
 
 // ── Trait Implementations ─────────────────────────────────────────────────────────────────
 
-impl Animate for Human {
+impl Animate for Body3D {
     fn update(&mut self, dt: f32) {
         let time = self.animation.advance(dt);
 
@@ -155,14 +192,14 @@ fn arm(side: Side, first_id: usize, color: Rgba) -> [Bone; 2] {
     let name = side.name();
 
     [
-        Bone::builder(format!("{name}UpperArm"), first_id)
+        Bone::builder(format!("{name}UpperArm"))
             .parent(0)
             .color(color)
             .dimension(UPPERARM_DIM)
             .anchor(vec3(s * 0.5, 0.5, 0.0))
             .pivot(vec3(-s * 0.5, 0.5, 0.0))
             .build(),
-        Bone::builder(format!("{name}ForeArm"), first_id + 1)
+        Bone::builder(format!("{name}ForeArm"))
             .parent(first_id)
             .color(color)
             .dimension(FOREARM_DIM)
@@ -175,14 +212,14 @@ fn leg(side: Side, first_id: usize, color: Rgba) -> [Bone; 2] {
     let s = side.sign();
     let name = side.name();
     [
-        Bone::builder(format!("{name}Thigh"), first_id)
+        Bone::builder(format!("{name}Thigh"))
             .parent(0)
             .color(color)
             .dimension(THIGH_DIM)
             .anchor(vec3(s * 0.25, -0.5, 0.0))
             .pivot(vec3(0.0, 0.5, 0.0))
             .build(),
-        Bone::builder(format!("{name}LowerLeg"), first_id + 1)
+        Bone::builder(format!("{name}LowerLeg"))
             .parent(first_id)
             .color(color)
             .dimension(LOWERLEG_DIM)

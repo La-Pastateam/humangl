@@ -4,6 +4,7 @@ mod render;
 
 pub use data::AppData;
 
+use std::path::Path;
 use std::time::Instant;
 
 use anyhow::{Result, anyhow};
@@ -22,7 +23,8 @@ use vulkanalia::vk::KhrSurfaceExtensionInstanceCommands;
 use vulkanalia::vk::KhrSwapchainExtensionDeviceCommands;
 
 use crate::interactions::camera::Camera;
-use crate::model::{BoxMesh, Human, load_model};
+use crate::model::{BoxMesh, load_model};
+use crate::skeleton::{Bodies, Body3D};
 use crate::ui::UiSystem;
 use crate::utils::math::Deg;
 
@@ -44,6 +46,9 @@ use crate::vulkan::sync::{create_swapchain_sync_objects, create_sync_objects};
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
+const BODIES_PATH: &str = "resources/bodies";
+const DEFAULT_BODY: &str = "cat";
+
 // ── App ───────────────────────────────────────────────────────────────────────
 
 /// Our Vulkan app.
@@ -56,7 +61,7 @@ pub struct App {
     frame: usize,
     last_frame: Instant,
     start: Instant,
-    pub human: Human,
+    pub bodies: Bodies,
     pub camera: Camera,
     pub ui_system: UiSystem,
 }
@@ -94,7 +99,10 @@ impl App {
 
         let ui_system = unsafe { UiSystem::new(&instance, window, &device, &mut data) };
 
-        let human = Human::woman("Bob")?;
+        let bodies = Bodies::new(
+            Body3D::load_bodies_repo(Path::new(BODIES_PATH))?,
+            DEFAULT_BODY,
+        )?;
 
         let camera = Camera::new(Deg(130.0), Deg(-20.0));
 
@@ -109,7 +117,7 @@ impl App {
             frame: 0,
             start: Instant::now(),
             last_frame: Instant::now(),
-            human,
+            bodies,
             camera,
             ui_system: ui_system?,
         })
