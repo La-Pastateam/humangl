@@ -72,9 +72,9 @@ pub struct Bone {
     #[serde(skip)]
     pub rotation: Vector3,
     #[serde(skip)]
-    pub dimension_ovrd: Option<Vector3>,
+    dimension_override: Option<Vector3>,
     #[serde(skip)]
-    pub color_ovrd: Option<Rgba>,
+    color_override: Option<Rgba>,
 }
 
 // ── Associated Functions ─────────────────────────────────────────────────────────────────
@@ -94,11 +94,11 @@ impl Bone {
 
 impl Bone {
     pub fn change_color(&mut self, color: Rgba) {
-        self.color_ovrd = Some(color);
+        self.color_override = Some(color);
     }
 
     pub fn change_dimension(&mut self, dimension: Vector3) {
-        self.dimension_ovrd = Some(dimension);
+        self.dimension_override = Some(dimension);
     }
 
     pub fn change_pivot(&mut self, pivot: Vector3) {
@@ -118,7 +118,7 @@ impl Bone {
     }
 
     pub fn color(&self) -> Rgba {
-        self.color
+        self.color_override.unwrap_or(self.color)
     }
 
     pub fn rotation(&self) -> Vector3 {
@@ -126,35 +126,33 @@ impl Bone {
     }
 
     pub fn dimension(&self) -> Vector3 {
+        self.dimension_override.unwrap_or(self.dimension)
+    }
+
+    pub fn base_color(&self) -> Rgba {
+        self.color
+    }
+
+    pub fn base_dimension(&self) -> Vector3 {
         self.dimension
-    }
-
-    pub fn color_ovrd(&self) -> Option<Rgba> {
-        self.color_ovrd
-    }
-
-    pub fn dimension_ovrd(&self) -> Option<Vector3> {
-        self.dimension_ovrd
     }
 
     pub fn label(&self) -> &String {
         &self.label
     }
 
+    pub fn reset(&mut self) {
+        self.dimension_override = None;
+        self.color_override = None;
+    }
+
     pub fn transform(&self, parent: Option<&Bone>) -> Matrix4 {
         let anchor = match parent {
-            Some(p) => match p.dimension_ovrd {
-                Some(dimension) => vec3(
-                    (self.anchor.x - p.pivot.x) * dimension.x,
-                    (self.anchor.y - p.pivot.y) * dimension.y,
-                    (self.anchor.z - p.pivot.z) * dimension.z,
-                ),
-                None => vec3(
-                    (self.anchor.x - p.pivot.x) * p.dimension.x,
-                    (self.anchor.y - p.pivot.y) * p.dimension.y,
-                    (self.anchor.z - p.pivot.z) * p.dimension.z,
-                ),
-            },
+            Some(p) => vec3(
+                (self.anchor.x - p.pivot.x) * p.dimension.x,
+                (self.anchor.y - p.pivot.y) * p.dimension.y,
+                (self.anchor.z - p.pivot.z) * p.dimension.z,
+            ),
             None => self.anchor,
         };
 
