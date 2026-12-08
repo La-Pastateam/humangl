@@ -39,10 +39,11 @@ impl Skeleton {
         self
     }
 
-    pub fn children(&self, parent_id: usize) -> impl Iterator<Item = &Bone> {
+    pub fn children(&self, parent_id: usize) -> impl Iterator<Item = (usize, &Bone)> {
         self.bones
             .iter()
-            .filter(move |&bone| bone.parent_id == Some(parent_id))
+            .enumerate()
+            .filter(move |&(_, bone)| bone.parent_id == Some(parent_id))
     }
 
     pub fn reset_bones(&mut self) {
@@ -55,23 +56,17 @@ impl Skeleton {
         let mut verif_label = HashSet::new();
         for (idx, bone) in self.bones.iter().enumerate() {
             ensure!(
-                bone.id() == idx,
-                "Os « {} » (id {}, attendu {idx}) : son id doit être équivalent à sa position dans le vecteur",
-                bone.label(),
-                bone.id()
-            );
-            ensure!(
-                bone.parent_id.is_none_or(|parent_id| parent_id < bone.id()),
+                bone.parent_id.is_none_or(|parent_id| parent_id < idx),
                 "Os « {} » (id {}) : son parent (id {:?}) doit avoir un id inférieur au sien",
                 bone.label(),
-                bone.id(),
+                idx,
                 bone.parent_id,
             );
             ensure!(
                 verif_label.insert(bone.label()),
                 "Os « {} » (id {}) : deux os ne peuvent pas partager le même label",
                 bone.label(),
-                bone.id()
+                idx
             );
         }
         Ok(())
@@ -79,16 +74,17 @@ impl Skeleton {
 
     fn visit(
         &self,
+        idx: usize,
         bone: &Bone,
         parent: Option<&Bone>,
         stack: &mut MatrixStack,
         result: &mut [Matrix4],
     ) {
         stack.push(bone.transform(parent));
-        result[bone.id()] = *stack.top();
+        result[idx] = *stack.top();
 
-        self.children(bone.id())
-            .for_each(|child| self.visit(child, Some(bone), stack, result));
+        self.children(idx)
+            .for_each(|(child_idx, child)| self.visit(child_idx, child, Some(bone), stack, result));
         stack.pop();
     }
 
@@ -96,9 +92,9 @@ impl Skeleton {
         let mut stack = MatrixStack::new();
         let mut result: Vec<Matrix4> = vec![Matrix4::identity(); self.bones.len()];
 
-        for bone in self.bones() {
+        for (idx, bone) in self.bones().iter().enumerate() {
             if bone.parent_id.is_none() {
-                self.visit(bone, None, &mut stack, &mut result);
+                self.visit(idx, bone, None, &mut stack, &mut result);
             }
         }
 
