@@ -54,7 +54,6 @@
 
 * possibilité d'afficher plusieurs ~models~ Bone.✅
 * Ajouter le ~model skeleton à la swapchain~ skeleton et ses os à l'App afin de draw chacun d'entres eux en passant par le `update_secondary_buffer`.✅
-*
 
 ## **IV.** Préparer la Mutant Stack (Matrice Stack) -> nbacconn et tcros
 
@@ -131,6 +130,7 @@
 * Skeleton :
   * Ajouter la possibilité de load un skeleton depuis un fichier pour load des squelettes plus impressionnant
   * afin de rendre le projet plus versatile, modifier la struct Human -> Body3D.
+* La lecture des animations et de skeleton se fait maitnenant grâce à une architecture approprié (tout est rassemblé dans undossier de la créature)
 * Remplir le README
 * Empoehcer les cas de panic du programme (avec des fichiers malformés par exemple).
 
