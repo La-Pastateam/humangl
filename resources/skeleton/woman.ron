@@ -1,7 +1,9 @@
 // Woman : squelette humanoïde de 10 os (équivalent de Human::woman).
 // Conventions :
-// - id : de 0 à n-1, sans trou (index dans world_matrices).
-// - parent_id : id du parent, None pour la racine.
+// - Pas de champ id : l'id d'un os est sa position dans la liste (0, 1, 2…),
+//   indiquée en commentaire devant chaque os.
+// - parent_id : position du parent, toujours inférieure à celle de l'os ; None pour la racine.
+// - label : unique dans le squelette (les clips d'animation désignent les os par leur label).
 // - color : (r, g, b, a) en u8.
 // - dimension : taille de l'os (x, y, z) en cm.
 // - anchor : point d'attache sur le parent, normalisé (-0.5..0.5 par axe).
@@ -11,18 +13,16 @@
 Skeleton(
     name: "woman",
     bones: [
-        Bone(
+        Bone( // position 0
             label: "Torso",
-            id: 0,
             parent_id: None,
             color: (50, 250, 50, 255),
             dimension: (34.0, 52.0, 21.0),
             anchor: (0.0, 84.0, 0.0),
             pivot: (0.0, -0.5, 0.0),
         ),
-        Bone(
+        Bone( // position 1
             label: "Head",
-            id: 1,
             parent_id: Some(0),
             color: (50, 150, 50, 255),
             dimension: (16.0, 20.0, 18.5),
@@ -30,18 +30,16 @@ Skeleton(
             pivot: (0.0, -0.5, 0.0),
         ),
         // ── Bras gauche ──
-        Bone(
+        Bone( // position 2
             label: "LeftUpperArm",
-            id: 2,
             parent_id: Some(0),
             color: (100, 100, 255, 255),
             dimension: (9.0, 28.0, 9.0),
             anchor: (-0.5, 0.5, 0.0),
             pivot: (0.5, 0.5, 0.0),
         ),
-        Bone(
+        Bone( // position 3
             label: "LeftForeArm",
-            id: 3,
             parent_id: Some(2),
             color: (100, 100, 255, 255),
             dimension: (7.5, 25.0, 7.5),
@@ -49,18 +47,16 @@ Skeleton(
             pivot: (0.0, 0.5, 0.0),
         ),
         // ── Bras droit ──
-        Bone(
+        Bone( // position 4
             label: "RightUpperArm",
-            id: 4,
             parent_id: Some(0),
             color: (100, 100, 255, 255),
             dimension: (9.0, 28.0, 9.0),
             anchor: (0.5, 0.5, 0.0),
             pivot: (-0.5, 0.5, 0.0),
         ),
-        Bone(
+        Bone( // position 5
             label: "RightForeArm",
-            id: 5,
             parent_id: Some(4),
             color: (100, 100, 255, 255),
             dimension: (7.5, 25.0, 7.5),
@@ -68,18 +64,16 @@ Skeleton(
             pivot: (0.0, 0.5, 0.0),
         ),
         // ── Jambe gauche ──
-        Bone(
+        Bone( // position 6
             label: "LeftThigh",
-            id: 6,
             parent_id: Some(0),
             color: (250, 150, 0, 255),
             dimension: (14.5, 42.0, 15.5),
             anchor: (-0.25, -0.5, 0.0),
             pivot: (0.0, 0.5, 0.0),
         ),
-        Bone(
+        Bone( // position 7
             label: "LeftLowerLeg",
-            id: 7,
             parent_id: Some(6),
             color: (250, 150, 0, 255),
             dimension: (10.5, 42.0, 11.0),
@@ -87,18 +81,16 @@ Skeleton(
             pivot: (0.0, 0.5, 0.0),
         ),
         // ── Jambe droite ──
-        Bone(
+        Bone( // position 8
             label: "RightThigh",
-            id: 8,
             parent_id: Some(0),
             color: (250, 150, 0, 255),
             dimension: (14.5, 42.0, 15.5),
             anchor: (0.25, -0.5, 0.0),
             pivot: (0.0, 0.5, 0.0),
         ),
-        Bone(
+        Bone( // position 9
             label: "RightLowerLeg",
-            id: 9,
             parent_id: Some(8),
             color: (250, 150, 0, 255),
             dimension: (10.5, 42.0, 11.0),
