@@ -77,13 +77,13 @@ impl Human {
         let legs_color = Rgba::new(250, 150, 000, 255);
 
         let mut bones: Vec<Bone> = vec![
-            Bone::builder("Torso", 0)
+            Bone::builder("Torso")
                 .color(torso_color)
                 .dimension(TORSO_DIM)
                 .anchor(vec3(0.0, LEG_LENGTH, 0.0))
                 .pivot(vec3(0.0, -0.5, 0.0))
                 .build(),
-            Bone::builder("Head", 1)
+            Bone::builder("Head")
                 .color(head_color)
                 .parent(0)
                 .dimension(HEAD_DIM)
@@ -167,14 +167,14 @@ fn arm(side: Side, first_id: usize, color: Rgba) -> [Bone; 2] {
     let name = side.name();
 
     [
-        Bone::builder(format!("{name}UpperArm"), first_id)
+        Bone::builder(format!("{name}UpperArm"))
             .parent(0)
             .color(color)
             .dimension(UPPERARM_DIM)
             .anchor(vec3(s * 0.5, 0.5, 0.0))
             .pivot(vec3(-s * 0.5, 0.5, 0.0))
             .build(),
-        Bone::builder(format!("{name}ForeArm"), first_id + 1)
+        Bone::builder(format!("{name}ForeArm"))
             .parent(first_id)
             .color(color)
             .dimension(FOREARM_DIM)
@@ -187,14 +187,14 @@ fn leg(side: Side, first_id: usize, color: Rgba) -> [Bone; 2] {
     let s = side.sign();
     let name = side.name();
     [
-        Bone::builder(format!("{name}Thigh"), first_id)
+        Bone::builder(format!("{name}Thigh"))
             .parent(0)
             .color(color)
             .dimension(THIGH_DIM)
             .anchor(vec3(s * 0.25, -0.5, 0.0))
             .pivot(vec3(0.0, 0.5, 0.0))
             .build(),
-        Bone::builder(format!("{name}LowerLeg"), first_id + 1)
+        Bone::builder(format!("{name}LowerLeg"))
             .parent(first_id)
             .color(color)
             .dimension(LOWERLEG_DIM)
