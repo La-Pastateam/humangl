@@ -129,7 +129,9 @@
   * AJouter la possibilité de changer la position dans l'espace du Bone 0 (Torso) afin de simuler un Jump notamment (fait avec la variable root du fichier d'animation)✅
 * Skeleton :
   * Ajouter la possibilité de load un skeleton depuis un fichier pour load des squelettes plus impressionnant
+  * afin de rendre le projet plus versatile, modifier la struct Human -> Body3D.
 * Remplir le README
+* Empoehcer les cas de panic du programme (avec des fichiers malformés par exemple).
 
 ## **INFO**
 
