@@ -13,7 +13,7 @@ Quelques conseils, pas des règles : vous avez le dernier mot sur votre README.
   avant le comment, un exemple concret (« LeftForeArm follows LeftUpperArm »).
 - La partie « in 5 minutes » vise quelqu'un qui n'a jamais fait de 3D ; docs/ vise un dev.
 - Captures : interface.png et limb_*.png seront à refaire après les derniers réglages de l'interface
-  (méthode dans docs/images/README.md, ou demandez à Claude).
+  (demandez à Claude).
 -->
 
 <div align="center">
@@ -79,6 +79,12 @@ HumanGL was made as part of the HumanGL project of [42](https://42.fr/), a progr
 
 Every part of the body is the same cube, with its own size, colour and matrix. The interface is shown in [Instructions](#the-interface).
 
+The same engine moves other bodies, each read from a file:
+
+| `man` (`walk_plus`) | `cat` (`lick`) | `tree` (`storm`) |
+| :---: | :---: | :---: |
+| <img src="docs/images/man.webp" alt="The man walking, with hands and feet" width="260"> | <img src="docs/images/cat.webp" alt="The cat sitting, licking its paw then washing its face" width="260"> | <img src="docs/images/tree.webp" alt="The apple tree in a storm: branches, leaves and apples swing" width="260"> |
+
 ### How it works, in 6 steps
 
 <p align="center">
@@ -93,14 +99,14 @@ Four points sum up HumanGL. Each one has its own part below.
 
 | Point | Where to see it | Where in the code |
 | --- | --- | --- |
-| [1. The movement patterns: walk, jump, stay put, and more](#1-the-movement-patterns) | **Animations → Load animation**, then click a name | `src/animation/`, `resources/animation/human/*.ron` |
-| [2. Changing the size of a limb, in the code or at runtime](#2-changing-the-size-of-a-limb) | **Bones → Search bone**, click a bone, change **Dimension** | `src/ui/windows.rs`, `src/model/human.rs` (constants `*_DIM`) |
+| [1. The movement patterns: walk, jump, stay put, and more](#1-the-movement-patterns) | **Animations → Load animation**, then click a name | `src/animation/`, `resources/bodies/human/animations/*.ron` |
+| [2. Changing the size of a limb, in a file or at runtime](#2-changing-the-size-of-a-limb) | **Bones → Search bone**, click a bone, change **Dimension** | `src/ui/windows.rs`, `resources/bodies/human/skeletons/*.ron` (field `dimension`) |
 | [3. The drawing function: one call per body part](#3-the-drawing-function) | `App::draw`, called once per bone | `src/app/draw.rs`, `src/app/render.rs` |
-| [4. The hierarchical model and the matrix stack](#4-the-hierarchical-model-and-the-matrix-stack) | the two figures of part 4 | `src/model/skeleton.rs`, `src/matrix_stack.rs`, `src/model/bone.rs` |
+| [4. The hierarchical model and the matrix stack](#4-the-hierarchical-model-and-the-matrix-stack) | the two figures of part 4 | `src/skeleton/skeleton.rs`, `src/matrix_stack.rs`, `src/skeleton/bone.rs` |
 
 #### 1. The movement patterns
 
-The subject asks for 3 moves: walk, jump and stay put. HumanGL has 8, each in its own file in `resources/animation/human/`:
+The subject asks for 3 moves: walk, jump and stay put. The human has 11, each in its own file in `resources/bodies/human/animations/`. Both humans, `woman` and `man`, play them:
 
 | Animation | Keyframes | Duration | Loops? |
 | --- | ---: | ---: | :---: |
@@ -110,8 +116,13 @@ The subject asks for 3 moves: walk, jump and stay put. HumanGL has 8, each in it
 | `t_pose` | 1 | | yes |
 | `six_seven` | 16 | 0.90 s | yes |
 | `fortnite_dance` | 16 | 0.80 s | yes |
-| `orange_justice` | 64 | 1.60 s | yes |
+| `orange_justice` | 160 | 4.00 s | yes |
 | `default_dance` | 160 | 6.40 s | yes |
+| `walk_plus` | 16 | 1.00 s | yes |
+| `wave` | 10 | 2.27 s | no |
+| `stretch` | 8 | 3.40 s | no |
+
+`walk_plus`, `wave`, `stretch` and `orange_justice` also move the hands and feet of `man`. `woman` has no hands or feet: for her, those bones are ignored. The cat and the tree have their own moves (see [More features](#more-features)).
 
 <!-- TODO(tcros) · 3-4 lines
      - Qu'est-ce qu'une keyframe ? Que contient-elle (rotation de chaque os, `root`, `duration`) ?
@@ -120,13 +131,13 @@ The subject asks for 3 moves: walk, jump and stay put. HumanGL has 8, each in it
 ✍️
 
 <p align="center">
-  <img src="docs/images/dance.webp" alt="The human dancing orange_justice" width="360"><br>
-  <sub><code>orange_justice</code>, one of the 5 extra moves</sub>
+  <img src="docs/images/dance.webp" alt="The man dancing orange_justice: arms crossed in front, then a shrug, then a clap above the head" width="300"><br>
+  <sub><code>orange_justice</code>, one of the 8 extra moves</sub>
 </p>
 
 #### 2. Changing the size of a limb
 
-At runtime: **Bones → Search bone**, click a bone, then change **Dimension X / Y / Z**. **Reset** puts the size back, and **Bones → Reset bones** resets every bone (size and colour). In the code: the constants `HEAD_DIM`, `TORSO_DIM`, `UPPERARM_DIM`, `FOREARM_DIM`, `THIGH_DIM` and `LOWERLEG_DIM` of `src/model/human.rs`.
+At runtime: **Bones → Search bone**, click a bone, then change **Dimension X / Y / Z**. **Reset** puts the size back, and **Bones → Reset bones** resets every bone (size and colour). In the files: the field `dimension` of each bone, in `resources/bodies/human/skeletons/woman.ron` (or `man.ron`).
 
 <!-- TODO(nbacconn) · 2 lines
      - Quand on tape une valeur dans la fenêtre, quelle donnée de l'os change ? Quand est-ce que l'image se met à jour ? -->
@@ -144,15 +155,15 @@ At runtime: **Bones → Search bone**, click a bone, then change **Dimension X /
 
 #### 3. The drawing function
 
-One rule shapes the drawing: *each body part is drawn by one and only one function call, which draws a 1×1×1 shape at the origin of the current matrix.* In HumanGL, this function is `App::draw` (`src/app/draw.rs`). It is called once per bone, so 10 times per frame:
+One rule shapes the drawing: *each body part is drawn by one and only one function call, which draws a 1×1×1 shape at the origin of the current matrix.* In HumanGL, this function is `App::draw` (`src/app/draw.rs`). It is called once per bone: 10 times per frame for `woman`, 312 times for the tree.
 
 ```rust
 // src/app/render.rs, update_secondary_command_buffer(): once for each bone
-let bone = &self.human.skeleton().bones()[model_index];
+let bone = &self.bodies.current().skeleton().bones()[model_index];
 let transform = world[model_index]                 // the bone's matrix, from the matrix stack
-    * Mat4::from_scale(bone.dimension)             // the 1×1×1 cube gets the bone's size
+    * Mat4::from_scale(bone.dimension())           // the 1×1×1 cube gets the bone's size
     * Mat4::from_translation(-bone.pivot);         // the joint goes to the origin
-self.draw(command_buffer, &transform, &bone.color);
+self.draw(command_buffer, &transform, &bone.color());
 ```
 
 ```rust
@@ -170,7 +181,7 @@ self.device.cmd_draw_indexed(command_buffer, self.data.indices.len() as u32, 1, 
 
 #### 4. The hierarchical model and the matrix stack
 
-**The hierarchy.** The human has 10 bones. Each bone except the Torso has a parent:
+**The hierarchy.** The human `woman` has 10 bones. Each bone except the Torso has a parent:
 
 <p align="center">
   <img src="docs/diagrams/skeleton.svg" alt="The 10 bones: Torso is the root; Head, both upper arms and both thighs are its children; each forearm is the child of its upper arm, each lower leg the child of its thigh" width="860">
@@ -221,7 +232,9 @@ GPU, Vulkan, frame, shader: see the [Words to know of Scop](https://github.com/f
 make          # build the image (first time only), the shaders and HumanGL in a Podman container, then run it
 ```
 
-The first `make` builds the `rust-vulkan-env` image (a few minutes). HumanGL opens a 1024×768 window with the human in its rest pose. Choose a move in **Animations → Load animation**. `I` hides the interface, `Escape` quits.
+The first `make` builds the `rust-vulkan-env` image (a few minutes). HumanGL opens a 1024×768 window with the default body, the cat, in its rest pose. Choose a move in **Animations → Load animation**. `I` hides the interface, `Escape` quits.
+
+The default body is `DEFAULT_BODY` in `src/app.rs`. Set it to `woman`, `man`, `cat` or `tree` to start with another body: there is no body selector in the interface yet.
 
 <!-- TODO(nbacconn) · 2 lines
      - Pourquoi Podman ? Quel problème ça règle sur une machine sans droits root, comme celles de l'école (paquets Vulkan, glslc) ? -->
@@ -241,9 +254,9 @@ Keys are read by their **physical position**, named after a QWERTY layout. They 
 
 | Menu | Entry | What it does |
 | --- | --- | --- |
-| **Bones** | Search bone | Opens a list of the 10 bones, with a search field. Click a bone to open its window. |
+| **Bones** | Search bone | Opens the list of the bones of the current body, with a search field. Click a bone to open its window. |
 | | Reset bones | Puts back the size and colour of every bone |
-| **Animations** | Load animation | Opens the list of animations, with a search field. Click a name to play it; **Stop animation** freezes the current pose. |
+| **Animations** | Load animation | Opens the list of the animations of the current body, with a search field. Click a name to play it; **Stop animation** freezes the current pose. |
 
 A **bone window** has 2 parts, each with its own **Reset** button:
 
@@ -319,20 +332,29 @@ All rules accept `MODE=dev` (default) or `MODE=release`. The build, run, test an
 - **10 body parts, articulated with our own matrix stack:** head, torso, 2 upper arms, 2 forearms, 2 thighs, 2 lower legs. When the torso turns, everything follows; when an upper arm turns, only its forearm follows.
 - **One draw call per body part:** each part is the same 1×1×1 cube, drawn by `App::draw` with the part's matrix.
 - **Walk, jump and stay put:** `walk`, `jump` and `idle`.
-- **Limb sizes easy to change:** at runtime in the bone windows, or in the code with the `*_DIM` constants. The other parts reposition themselves.
+- **Limb sizes easy to change:** at runtime in the bone windows, or in the skeleton file with the field `dimension`. The other parts reposition themselves.
 - **Home-made math:** vectors, 4×4 matrices, rotations, perspective and look-at in `src/utils/math.rs`, no math crate.
 
 ### More features
 
-- **Other move patterns:** `six_seven`, `fortnite_dance`, `orange_justice`, `default_dance` and `t_pose`.
+- **Other move patterns:** `six_seven`, `fortnite_dance`, `orange_justice`, `default_dance`, `walk_plus`, `wave`, `stretch` and `t_pose`.
 - **A graphical interface to change each body part:** size and colour of every bone, with a reset per field, per bone, or for all bones.
+- **Skeletons from files, and several bodies:** every body is a `.ron` file. Bodies are grouped in families, and all the bodies of a family share its animations. <!-- TODO(tcros) · 1-2 lines : format du fichier (un os = label, parent_idx, color, dimension, anchor, pivot), ce que ça permet. -->
+
+  | Family | Bodies (`skeletons/`) | Bones | Animations (`animations/`) |
+  | --- | --- | ---: | --- |
+  | `human` | `woman`, `man` (with hands and feet) | 10, 14 | the 11 moves of [part 1](#1-the-movement-patterns) |
+  | `cat` | `cat` | 15 | `idle`, `walk`, `sit`, `pounce` (one-shot), `lick` (250 keyframes, 10 s) |
+  | `tree` | `tree`: an apple tree with roots, branches, leaves and 26 apples, on a patch of grass | 312 | `idle`, `wind`, `storm`, `swirl` (the wind turns all around), `shake` (one-shot); 75 to 120 keyframes each |
 
 ### Extras
 
 <details>
 <summary><b>Smaller features that make HumanGL easier to use</b></summary>
 
-- **Animations in files:** every `.ron` file of `resources/animation/human/` is loaded at start. A new move needs no new code.
+- **Bodies and animations in files:** every `.ron` file of `resources/bodies/<family>/skeletons/` and `resources/bodies/<family>/animations/` is loaded at start. A new body or a new move needs no new code.
+- **Checks at load:** a skeleton is refused if a bone's parent comes after it in the list, or if two bones share a label. The error names the file.
+- **Bones missing from a keyframe go back to their rest rotation,** so a bone moved by one animation does not stay frozen in the next one.
 - **Smooth moves:** the pose between two keyframes is interpolated, so the moves stay smooth at any frame rate.
 - **The whole body moves:** a keyframe can move the torso (`root`), so the human really leaves the ground when it jumps.
 - **Looping or one-shot animations:** a one-shot animation (`jump`) goes back to `idle` when it ends.
@@ -349,7 +371,7 @@ All rules accept `MODE=dev` (default) or `MODE=release`. The build, run, test an
 
 <!-- À compléter quand c'est fini, puis déplacer chaque ligne dans More features ou Extras. -->
 
-- **Skeleton from a file:** build the skeleton from a file instead of the code, to load other skeletons than the human. <!-- TODO(tcros) : 1-2 lines quand c'est fini : format du fichier, où il se trouve, ce qu'il permet. -->
+- **Body selector in the interface:** choose `woman`, `man`, `cat` or `tree` at runtime. Today the body is chosen in the code (`DEFAULT_BODY`). <!-- TODO(nbacconn) : 1 line quand c'est fini : où est le sélecteur, ce qu'il fait. -->
 - **Interface tweaks.** <!-- TODO(nbacconn) : liste les réglages faits, ou supprime la ligne. -->
 
 ****
@@ -370,9 +392,10 @@ HumanGL starts from tcros's Scop, itself built on the [Vulkan Tutorial (Rust) by
 | Math library | Scop | `src/utils/math.rs` |
 | OBJ and PPM parsers | Scop. The OBJ structure still holds the cube; the PPM parser is no longer used | `src/parser/` |
 | Cube mesh (`BoxMesh`) | Ours (tcros) | `src/model/box_mesh.rs` |
-| Bones, skeleton, human | Ours (tcros) | `src/model/` |
-| Matrix stack | Ours (nbacconn and tcros) | `src/matrix_stack.rs`, `src/model/skeleton.rs` |
-| Animations (`.ron` files, animator, interpolation) | Ours (tcros) | `src/animation/`, `resources/animation/` |
+| Bones, skeletons, bodies, loading of the skeleton files | Ours (tcros) | `src/skeleton/` |
+| Matrix stack | Ours (nbacconn and tcros) | `src/matrix_stack.rs`, `src/skeleton/skeleton.rs` |
+| Animations (`.ron` files, animator, interpolation) | Ours (tcros) | `src/animation/`, `resources/bodies/*/animations/` |
+| Files of `man`, `cat` and `tree`, and some human moves | Generated with AI (see [AI usage](#ai-usage)) | `resources/bodies/` |
 | Camera | Ours (tcros) | `src/interactions/camera.rs` |
 | Interface: Dear ImGui drawn with our own Vulkan pipeline, menu bar, windows, docking | Ours (nbacconn) | `src/ui/`, `shaders/imgui.*` |
 | Podman container, Makefile | Ours (nbacconn, tcros for the first Makefile) | `podman/`, `Makefile` |
@@ -405,13 +428,18 @@ The bugs we met, how we fixed them, and what we learned: [docs/lessons.md](docs/
 ├── README.md                      this file
 ├── TODO.md                        our task list
 ├── docs/                          the in-depth part of this README
-│   ├── diagrams/                  figures (SVG, light and dark themes) and make_diagrams.py
-│   └── images/                    banner (make_banner.py), screenshots and animations (list in docs/images/README.md)
+│   ├── diagrams/                  figures (SVG, light and dark themes)
+│   └── images/                    banner, screenshots and animations
 ├── podman/
 │   ├── Containerfile              image rust-vulkan-env: Rust, Vulkan, glslc, X11/Wayland libraries
 │   └── run.sh                     runs a command in the container, with the GPU and the display
 ├── resources/
-│   ├── animation/human/           the 8 animations (.ron)
+│   ├── bodies/                    one folder per family
+│   │   ├── human/
+│   │   │   ├── skeletons/         woman.ron (10 bones), man.ron (14 bones)
+│   │   │   └── animations/        the 11 human moves (.ron)
+│   │   ├── cat/                   skeletons/cat.ron (15 bones), animations/ (5 moves)
+│   │   └── tree/                  skeletons/tree.ron (312 bones), animations/ (5 moves)
 │   ├── fonts/JetBrainsMono-Medium.ttf   font of the interface
 │   ├── model/                     .obj files left from Scop
 │   └── texture/                   .ppm file left from Scop
@@ -428,11 +456,14 @@ The bugs we met, how we fixed them, and what we learned: [docs/lessons.md](docs/
     │   └── draw.rs                App::draw: draws one body part
     ├── matrix_stack.rs            MatrixStack: push, pop, top
     ├── model/
-    │   ├── bone.rs                Bone, BoneBuilder, Bone::transform
-    │   ├── skeleton.rs            Skeleton, world_matrices (the visit with the matrix stack)
-    │   ├── human.rs               Human::woman: the 10 bones, their sizes and colours
     │   ├── box_mesh.rs            the 1×1×1 cube
     │   └── load_model.rs          cube → vertices and indices
+    ├── skeleton/
+    │   ├── bone.rs                Bone, BoneBuilder, Bone::transform
+    │   ├── skeleton.rs            Skeleton, validate, world_matrices (the visit with the matrix stack)
+    │   ├── load_skeleton.rs       reads a skeleton file, or every skeleton file of a folder
+    │   ├── body3d.rs              Body3D: a skeleton and its animator; load_bodies_repo reads every family
+    │   └── bodies.rs              Bodies: every body by name, and the current one
     ├── animation/
     │   ├── keyframe.rs            KeyFrame: rotations, root, duration
     │   ├── animclip.rs            AnimationClip: sample, apply_pose (interpolation)
@@ -460,17 +491,19 @@ The bugs we met, how we fixed them, and what we learned: [docs/lessons.md](docs/
 
 <!-- TODO(tcros) et TODO(nbacconn) : une puce par limite, le problème puis la piste. Chacun ses parties.
      Faits relevés dans le code, à garder, corriger ou retirer :
-     - (tcros) Deux positions de repos différentes : au lancement (aucune animation), le Torso est à
-       y = LEG_LENGTH = 84 (human.rs) et la tête sort de l'écran (la caméra vise (0, 0, 0)). Dès qu'une animation
-       joue, `apply_pose` remplace l'anchor du Torso par `root` (≈ 0) : le corps descend de 84 et se recadre.
-       Lancer `idle` au démarrage, ou ajouter LEG_LENGTH à `root` ?
+     - (tcros) Un squelette n'a pas de rotation de repos : sans animation, l'arbre est tout droit (branches,
+       feuilles et pommes à la verticale) ; elles ne s'inclinent que dans les clips. Lancer `idle` au démarrage ?
+     - (tcros) Une erreur au chargement (.ron invalide, squelette refusé par `validate`) arrête le programme par
+       un panic (`expect` dans main.rs) : le message est là, mais pas propre.
+     - (tcros) Les fichiers de l'arbre pèsent 7 Mo (312 os × 80 à 120 keyframes par clip).
+     - (tcros) Le corps se choisit seulement dans le code (`DEFAULT_BODY`), en attendant le sélecteur.
      - (tcros) La caméra ne tourne qu'horizontalement : le pitch reste à −20° (le mouvement vertical de la souris
        est stocké dans angvel.y mais jamais utilisé). Pas de zoom à la molette.
      - (tcros) La vitesse d'animation existe (`Animator::change_speed`, de −5 à 5) mais rien ne l'appelle :
        elle n'est pas dans l'interface (le TODO.md la coche pourtant).
      - (tcros) Changer d'animation repart du temps 0 du nouveau clip, sans transition entre les deux clips.
      - (tcros) Le nom des os dans les .ron doit être exactement le label de l'os (« LeftForeArm ») : une faute de frappe
-       ne donne pas d'erreur, l'os ne bouge simplement pas.
+       ne donne pas d'erreur, l'os reste simplement dans sa rotation de repos.
      - (tcros) Restes de Scop : parser PPM, resources/model, resources/texture, mip_levels.
      - (nbacconn) Les points du Makefile (voir Instructions).
      - (nbacconn) Pas de raccourci clavier pour ouvrir les fenêtres (Bones / Animations).
@@ -517,7 +550,8 @@ The bugs we met, how we fixed them, and what we learned: [docs/lessons.md](docs/
 
 AI was used very little for the technical part of this project. The list below is **to be checked and completed by tcros and nbacconn**.
 
-- **This README:** structure, figures (`docs/diagrams/make_diagrams.py`), banner (`docs/images/make_banner.py`), screenshots and animations, tables, and the facts copied from the code (Claude, by Anthropic).
+- **This README:** structure, figures, banner, screenshots and animations, tables, and the facts copied from the code (Claude, by Anthropic).
+- **Body and animation files:** `woman.ron` (converted from the old `Human::woman` code), `man.ron`, the cat and the tree (skeletons and animations), and the human moves `walk_plus`, `wave`, `stretch` and `orange_justice` were generated by Claude. Python scripts computed the poses (inverse kinematics for `lick` and `orange_justice`), then the files were checked in a copy of the engine and in HumanGL. The loading code (`src/skeleton/`) is ours.
 
 <!-- TODO(tcros) · 1-3 lines : pour quoi as-tu utilisé l'IA (explications, débogage, relecture) ? Rien d'autre ? -->
 <!-- TODO(nbacconn) · 1-3 lines : pareil pour toi (interface, Podman, Makefile). -->
