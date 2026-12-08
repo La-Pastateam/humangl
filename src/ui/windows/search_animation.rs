@@ -1,14 +1,21 @@
+// ── Imports ─────────────────────────────────────────────────────────────────
 use std::collections::HashMap;
 
-use crate::animation::AnimationClip;
-
-use super::tiling::{
-    PendingTilingChanges, TileWindowId, TileableWindowSpec,
-    TilingFrameCtx, draw_tileable_window
+use crate::{
+    animation::AnimationClip,
+    ui::{
+        tiling::{
+            PendingTilingChanges,
+            TileWindowId,
+            TileableWindowSpec,
+            TilingFrameCtx,
+            draw_tileable_window
+        },
+        windows::utils::no_drag_on_item
+    }
 };
-use super::window_utils::{ no_drag_on_item };
 
-
+// ── Structs ─────────────────────────────────────────────────────────────────
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SearchAnimAction {
     None,
@@ -16,6 +23,7 @@ pub enum SearchAnimAction {
     StopAnim,
 }
 
+// ── Functions ─────────────────────────────────────────────────────────────────
 pub unsafe fn draw_search_anim_window(
     ui: &imgui::Ui,
     animations: &HashMap<String, AnimationClip>,
@@ -93,3 +101,4 @@ pub unsafe fn draw_search_anim_window(
 
     action
 }
+

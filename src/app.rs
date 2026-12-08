@@ -4,7 +4,6 @@ mod render;
 
 pub use data::AppData;
 
-use std::collections::HashMap;
 use std::path::Path;
 use std::time::Instant;
 

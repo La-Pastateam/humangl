@@ -1,9 +1,8 @@
-use anyhow::{Context, Result, bail};
-use std::fmt::format;
+use anyhow::{Context, Result};
 use std::path::{Path, PathBuf};
 use std::{collections::HashMap, fs};
 
-use crate::skeleton::{self, Skeleton};
+use crate::skeleton::Skeleton;
 
 pub fn load_skeleton(path: &Path) -> Result<Skeleton> {
     let text = fs::read_to_string(path)

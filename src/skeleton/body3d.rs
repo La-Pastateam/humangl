@@ -3,9 +3,8 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::animation::{self, Animate, Animator, load_clip_repo};
+use crate::animation::{Animate, Animator, load_clip_repo};
 use crate::skeleton::load_skeleton::load_skeleton_repo;
-use crate::skeleton::{self, load_skeleton};
 use crate::skeleton::{Skeleton, bone::Bone};
 use crate::utils::color::Rgba;
 use crate::utils::math::{Vector3, vec3};

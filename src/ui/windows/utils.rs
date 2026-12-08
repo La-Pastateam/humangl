@@ -1,15 +1,28 @@
-use crate::app::App;
-use crate::skeleton::Skeleton;
-use crate::utils::color::Rgba;
-use crate::utils::math::Vector3;
-
-use super::animation_selector::SearchAnimAction;
-use super::menu_bar::MenuBarAction;
-use super::tiling::{
-    PendingTilingChanges, TileWindowId, apply_tiling_changes, cleanup_tiled_windows,
+// ── Imports ─────────────────────────────────────────────────────────────────
+use crate::{
+    app::App,
+    skeleton::Skeleton,
+    ui::{
+        menu_bar::draw::MenuBarAction,
+        tiling::{
+            PendingTilingChanges,
+            TileWindowId,
+            apply_tiling_changes,
+            cleanup_tiled_windows
+        },
+        windows::{
+            draw::WindowType,
+            search_animation::SearchAnimAction,
+            search_bone::SearchBoneAction
+        }
+    },
+    utils::{
+        color::Rgba,
+        math::Vector3
+    }
 };
-use super::windows::{SearchBoneAction, WindowType};
 
+// ── Functions ─────────────────────────────────────────────────────────────────
 pub fn apply_frame_actions(
     app: &mut App,
     menu_action: MenuBarAction,
@@ -144,3 +157,4 @@ pub fn no_drag_on_item(ui: &imgui::Ui, dragging_item: &mut bool) {
         *dragging_item = true;
     }
 }
+
