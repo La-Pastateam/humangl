@@ -17,7 +17,7 @@ Skeleton(
             parent_idx: None,
             color: (50, 250, 50, 255),
             dimension: (34.0, 52.0, 21.0),
-            anchor: (0.0, 84.0, 0.0),
+            anchor: (0.0, 0.0, 0.0),
             pivot: (0.0, -0.5, 0.0),
         ),
         Bone( // position 1

@@ -1,0 +1,133 @@
+// Cat : chat à quatre pattes (15 os), orienté vers +z.
+// Corps horizontal (long selon z), tête devant, queue en trois segments.
+// Conventions : identiques à woman.ron (position = id, parent_idx < position, labels uniques).
+// - Racine : Body, anchor (0, 0, 0) et pivot au centre : le chat est centré sur l'origine.
+// - Queue : segments verticaux au repos ; les animations la couchent vers l'arrière (x négatif).
+Skeleton(
+    bones: [
+        Bone( // position 0
+            label: "Body",
+            parent_idx: None,
+            color: (225, 135, 50, 255),
+            dimension: (14.0, 12.0, 36.0),
+            anchor: (0.0, 0.0, 0.0),
+            pivot: (0.0, 0.0, 0.0),
+        ),
+        // ── Tête ──
+        Bone( // position 1
+            label: "Head",
+            parent_idx: Some(0),
+            color: (235, 150, 65, 255),
+            dimension: (11.0, 10.0, 10.0),
+            anchor: (0.0, 0.3, 0.5),
+            pivot: (0.0, -0.3, -0.5),
+        ),
+        Bone( // position 2
+            label: "LeftEar",
+            parent_idx: Some(1),
+            color: (235, 160, 160, 255),
+            dimension: (3.0, 4.0, 1.5),
+            anchor: (-0.3, 0.5, 0.0),
+            pivot: (0.0, -0.5, 0.0),
+        ),
+        Bone( // position 3
+            label: "RightEar",
+            parent_idx: Some(1),
+            color: (235, 160, 160, 255),
+            dimension: (3.0, 4.0, 1.5),
+            anchor: (0.3, 0.5, 0.0),
+            pivot: (0.0, -0.5, 0.0),
+        ),
+        // ── Pattes avant ──
+        Bone( // position 4
+            label: "FrontLeftUpper",
+            parent_idx: Some(0),
+            color: (190, 105, 35, 255),
+            dimension: (4.0, 10.0, 4.0),
+            anchor: (-0.3, -0.5, 0.4),
+            pivot: (0.0, 0.5, 0.0),
+        ),
+        Bone( // position 5
+            label: "FrontLeftLower",
+            parent_idx: Some(4),
+            color: (245, 230, 210, 255),
+            dimension: (3.2, 10.0, 3.2),
+            anchor: (0.0, -0.5, 0.0),
+            pivot: (0.0, 0.5, 0.0),
+        ),
+        Bone( // position 6
+            label: "FrontRightUpper",
+            parent_idx: Some(0),
+            color: (190, 105, 35, 255),
+            dimension: (4.0, 10.0, 4.0),
+            anchor: (0.3, -0.5, 0.4),
+            pivot: (0.0, 0.5, 0.0),
+        ),
+        Bone( // position 7
+            label: "FrontRightLower",
+            parent_idx: Some(6),
+            color: (245, 230, 210, 255),
+            dimension: (3.2, 10.0, 3.2),
+            anchor: (0.0, -0.5, 0.0),
+            pivot: (0.0, 0.5, 0.0),
+        ),
+        // ── Pattes arrière ──
+        Bone( // position 8
+            label: "BackLeftUpper",
+            parent_idx: Some(0),
+            color: (190, 105, 35, 255),
+            dimension: (4.5, 10.0, 5.0),
+            anchor: (-0.3, -0.5, -0.4),
+            pivot: (0.0, 0.5, 0.0),
+        ),
+        Bone( // position 9
+            label: "BackLeftLower",
+            parent_idx: Some(8),
+            color: (245, 230, 210, 255),
+            dimension: (3.2, 10.0, 3.2),
+            anchor: (0.0, -0.5, 0.0),
+            pivot: (0.0, 0.5, 0.0),
+        ),
+        Bone( // position 10
+            label: "BackRightUpper",
+            parent_idx: Some(0),
+            color: (190, 105, 35, 255),
+            dimension: (4.5, 10.0, 5.0),
+            anchor: (0.3, -0.5, -0.4),
+            pivot: (0.0, 0.5, 0.0),
+        ),
+        Bone( // position 11
+            label: "BackRightLower",
+            parent_idx: Some(10),
+            color: (245, 230, 210, 255),
+            dimension: (3.2, 10.0, 3.2),
+            anchor: (0.0, -0.5, 0.0),
+            pivot: (0.0, 0.5, 0.0),
+        ),
+        // ── Queue (dressée au repos) ──
+        Bone( // position 12
+            label: "Tail1",
+            parent_idx: Some(0),
+            color: (190, 105, 35, 255),
+            dimension: (2.6, 10.0, 2.6),
+            anchor: (0.0, 0.3, -0.5),
+            pivot: (0.0, -0.5, 0.0),
+        ),
+        Bone( // position 13
+            label: "Tail2",
+            parent_idx: Some(12),
+            color: (225, 135, 50, 255),
+            dimension: (2.3, 9.0, 2.3),
+            anchor: (0.0, 0.5, 0.0),
+            pivot: (0.0, -0.5, 0.0),
+        ),
+        Bone( // position 14
+            label: "Tail3",
+            parent_idx: Some(13),
+            color: (245, 230, 210, 255),
+            dimension: (2.0, 8.0, 2.0),
+            anchor: (0.0, 0.5, 0.0),
+            pivot: (0.0, -0.5, 0.0),
+        ),
+    ],
+)
