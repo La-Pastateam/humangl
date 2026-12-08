@@ -1,7 +1,10 @@
+use serde::Deserialize;
+
 use crate::utils::math::Vec3;
 
 #[repr(C)]
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, Deserialize, PartialEq)]
+#[serde(from = "[u8; 4]")]
 pub struct Rgba {
     pub r: u8,
     pub g: u8,
@@ -39,6 +42,12 @@ impl Rgba {
 }
 
 // ── Trait Implementations ─────────────────────────────────────────────────────────────────
+
+impl From<[u8; 4]> for Rgba {
+    fn from([r, g, b, a]: [u8; 4]) -> Self {
+        Self::new(r, g, b, a)
+    }
+}
 
 impl Default for Rgba {
     fn default() -> Self {
