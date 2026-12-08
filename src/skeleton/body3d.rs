@@ -9,7 +9,7 @@ use crate::utils::math::{Vector3, vec3};
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const CLIP_REPO_PATH: &str = "resources/animation/human/";
+const CLIP_REPO_PATH: &str = "resources/human/animations";
 
 const HEAD_DIM: Vector3 = vec3(16.0, 20.0, 18.5);
 
@@ -59,7 +59,7 @@ pub struct Body3D {
 
 impl Body3D {
     pub fn woman_test(label: impl Into<String>) -> Result<Self> {
-        let skeleton = load_skeleton(Path::new("resources/skeleton/woman.ron"))?;
+        let skeleton = load_skeleton(Path::new("resources/human/skeletons/woman.ron"))?;
         let clips = load_clip_repo(Path::new(CLIP_REPO_PATH))?;
         let animation = Animator::new(None, clips);
 
