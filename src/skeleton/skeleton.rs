@@ -39,27 +39,6 @@ impl Skeleton {
         self
     }
 
-    pub fn remove_bone<T: FindBone>(&mut self, target: &T) -> Result<()> {
-        let index = target
-            .find_bone(&self.bones)
-            .context("Bone not found in skeleton")?;
-        let removed = self.bones.remove(index);
-
-        self.remove_children(removed.id())?;
-
-        Ok(())
-    }
-
-    pub fn remove_children(&mut self, parent_id: usize) -> Result<()> {
-        let children_ids: Vec<usize> = self.children(parent_id).map(Bone::id).collect();
-
-        for id in children_ids {
-            self.remove_bone(&id)?;
-        }
-
-        Ok(())
-    }
-
     pub fn children(&self, parent_id: usize) -> impl Iterator<Item = &Bone> {
         self.bones
             .iter()
@@ -124,25 +103,5 @@ impl Skeleton {
         }
 
         result
-    }
-}
-
-// ── Trait Definitions ─────────────────────────────────────────────────────────────────
-
-pub trait FindBone {
-    fn find_bone(&self, bones: &[Bone]) -> Option<usize>;
-}
-
-// ── Trait Implementations ─────────────────────────────────────────────────────────────────
-
-impl FindBone for &Bone {
-    fn find_bone(&self, bones: &[Bone]) -> Option<usize> {
-        bones.iter().position(|elem| *self == elem)
-    }
-}
-
-impl FindBone for usize {
-    fn find_bone(&self, bones: &[Bone]) -> Option<usize> {
-        bones.iter().position(|elem| *self == elem.id())
     }
 }
