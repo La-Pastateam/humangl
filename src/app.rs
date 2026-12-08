@@ -4,6 +4,8 @@ mod render;
 
 pub use data::AppData;
 
+use std::collections::HashMap;
+use std::path::Path;
 use std::time::Instant;
 
 use anyhow::{Result, anyhow};
@@ -45,6 +47,8 @@ use crate::vulkan::sync::{create_swapchain_sync_objects, create_sync_objects};
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
+const BODIES_PATH: &str = "resources/bodies";
+
 // ── App ───────────────────────────────────────────────────────────────────────
 
 /// Our Vulkan app.
@@ -57,7 +61,7 @@ pub struct App {
     frame: usize,
     last_frame: Instant,
     start: Instant,
-    pub human: Body3D,
+    pub bodies: HashMap<String, Body3D>,
     pub camera: Camera,
     pub ui_system: UiSystem,
 }
@@ -95,7 +99,7 @@ impl App {
 
         let ui_system = unsafe { UiSystem::new(&instance, window, &device, &mut data) };
 
-        let human = Body3D::woman_test("Bob")?;
+        let bodies = Body3D::load_bodies_repo(Path::new(BODIES_PATH))?;
 
         let camera = Camera::new(Deg(130.0), Deg(-20.0));
 
@@ -110,7 +114,7 @@ impl App {
             frame: 0,
             start: Instant::now(),
             last_frame: Instant::now(),
-            human,
+            bodies,
             camera,
             ui_system: ui_system?,
         })
