@@ -148,11 +148,14 @@ impl Bone {
 
     pub fn transform(&self, parent: Option<&Bone>) -> Matrix4 {
         let anchor = match parent {
-            Some(p) => vec3(
-                (self.anchor.x - p.pivot.x) * p.dimension().x,
-                (self.anchor.y - p.pivot.y) * p.dimension().y,
-                (self.anchor.z - p.pivot.z) * p.dimension().z,
-            ),
+            Some(p) => {
+                let dim = p.dimension();
+                vec3(
+                    (self.anchor.x - p.pivot.x) * dim.x,
+                    (self.anchor.y - p.pivot.y) * dim.y,
+                    (self.anchor.z - p.pivot.z) * dim.z,
+                )
+            }
             None => self.anchor,
         };
 
