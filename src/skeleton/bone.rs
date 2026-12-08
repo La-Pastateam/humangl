@@ -8,7 +8,6 @@ use serde::Deserialize;
 #[derive(Default, Debug)]
 pub struct BoneBuilder {
     label: String,
-    id: usize,
     parent_id: Option<usize>,
     color: Rgba,
     dimension: Vector3,
