@@ -1,5 +1,6 @@
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use serde::Deserialize;
+use std::collections::HashSet;
 
 use crate::matrix_stack::MatrixStack;
 use crate::skeleton::bone::Bone;
@@ -69,6 +70,32 @@ impl Skeleton {
         for bone in self.bones_mut() {
             bone.reset();
         }
+    }
+
+    pub fn validate(&self) -> Result<()> {
+        let mut verif_label = HashSet::new();
+        for (idx, bone) in self.bones.iter().enumerate() {
+            ensure!(
+                bone.id() == idx,
+                "Os « {} » (id {}, attendu {idx}) : son id doit être équivalent à sa position dans le vecteur",
+                bone.label(),
+                bone.id()
+            );
+            ensure!(
+                bone.parent_id.is_none_or(|parent_id| parent_id < bone.id()),
+                "Os « {} » (id {}) : son parent (id {:?}) doit avoir un id inférieur au sien",
+                bone.label(),
+                bone.id(),
+                bone.parent_id,
+            );
+            ensure!(
+                verif_label.insert(bone.label()),
+                "Os « {} » (id {}) : deux os ne peuvent pas partager le même label",
+                bone.label(),
+                bone.id()
+            );
+        }
+        Ok(())
     }
 
     fn visit(
