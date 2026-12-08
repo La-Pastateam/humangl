@@ -1,11 +1,15 @@
+// ── Imports ─────────────────────────────────────────────────────────────────
 use imgui::StyleStackToken;
 
 use super::menu_bar::MenuBarLayout;
 use super::setup::UiSystem;
 use crate::app::App;
 
+// ── Constants ─────────────────────────────────────────────────────────────────
+
 const TILE_MARGIN_PX: f32 = 25.0;
 
+// ── Structs ─────────────────────────────────────────────────────────────────
 pub struct TilingFrameCtx<'a> {
     pub display_size: [f32; 2],
     pub zones: &'a [TilingZone; 2],
@@ -13,27 +17,18 @@ pub struct TilingFrameCtx<'a> {
     pub mouse_down_left: bool,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum TileWindowId {
-    SearchAnim,
-    SearchBone,
-    Bone(usize),
+pub struct TileableWindowSpec<'a> {
+    pub id: TileWindowId,
+    pub title: &'a str,
+    pub free_pos: [f32; 2],
+    pub free_size: [f32; 2],
 }
+
 
 pub struct PendingTilingChanges {
     set_zone: Vec<(TileWindowId, usize)>,
     remove: Vec<TileWindowId>,
     next_dragged: Option<TileWindowId>,
-}
-
-impl PendingTilingChanges {
-    pub fn new() -> Self {
-        Self {
-            set_zone: Vec::new(),
-            remove: Vec::new(),
-            next_dragged: None,
-        }
-    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -43,6 +38,25 @@ pub struct TilingZone {
     y: f32,
     width: f32,
     height: f32,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum TileWindowId {
+    SearchAnim,
+    SearchBone,
+    Bone(usize),
+}
+
+
+// ── Functions ─────────────────────────────────────────────────────────────────
+impl PendingTilingChanges {
+    pub fn new() -> Self {
+        Self {
+            set_zone: Vec::new(),
+            remove: Vec::new(),
+            next_dragged: None,
+        }
+    }
 }
 
 impl TilingZone {
@@ -196,13 +210,6 @@ pub fn apply_tiling_changes(app: &mut App, changes: PendingTilingChanges) {
             app.ui_system.tiled_windows.push((w_id, zone_id));
         }
     }
-}
-
-pub struct TileableWindowSpec<'a> {
-    pub id: TileWindowId,
-    pub title: &'a str,
-    pub free_pos: [f32; 2],
-    pub free_size: [f32; 2],
 }
 
 pub unsafe fn draw_tileable_window(
