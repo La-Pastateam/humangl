@@ -47,7 +47,6 @@ impl BoneBuilder {
     pub fn build(self) -> Bone {
         Bone {
             label: self.label,
-            id: self.id,
             parent_id: self.parent_id,
             color: self.color,
             dimension: self.dimension,
@@ -63,7 +62,6 @@ impl BoneBuilder {
 #[derive(PartialEq, Default, Debug, Deserialize, Clone)]
 pub struct Bone {
     pub label: String,
-    id: usize,
     pub parent_id: Option<usize>,
     color: Rgba,
     dimension: Vector3,
@@ -80,10 +78,9 @@ pub struct Bone {
 // ── Associated Functions ─────────────────────────────────────────────────────────────────
 
 impl Bone {
-    pub fn builder(label: impl Into<String>, id: usize) -> BoneBuilder {
+    pub fn builder(label: impl Into<String>) -> BoneBuilder {
         BoneBuilder {
             label: label.into(),
-            id,
             dimension: vec3(1.0, 1.0, 1.0),
             ..Default::default()
         }
@@ -111,10 +108,6 @@ impl Bone {
 
     pub fn change_rotation(&mut self, rotation: Vector3) {
         self.rotation = rotation;
-    }
-
-    pub fn id(&self) -> usize {
-        self.id
     }
 
     pub fn color(&self) -> Rgba {
