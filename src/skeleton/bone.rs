@@ -1,5 +1,6 @@
 use crate::utils::color::Rgba;
 use crate::utils::math::{Deg, Matrix4, Vector3, vec3};
+use serde::Deserialize;
 
 // ── BONEBUILDER ─────────────────────────────────────────────────────────────────
 
@@ -10,9 +11,7 @@ pub struct BoneBuilder {
     id: usize,
     parent_id: Option<usize>,
     color: Rgba,
-    base_color: Rgba,
     dimension: Vector3,
-    base_dimension: Vector3,
     anchor: Vector3,
     pivot: Vector3,
 }
@@ -51,9 +50,7 @@ impl BoneBuilder {
             id: self.id,
             parent_id: self.parent_id,
             color: self.color,
-            base_color: self.color,
             dimension: self.dimension,
-            base_dimension: self.dimension,
             anchor: self.anchor,
             pivot: self.pivot,
             ..Default::default()
@@ -63,18 +60,21 @@ impl BoneBuilder {
 
 // ── BONE ─────────────────────────────────────────────────────────────────
 
-#[derive(PartialEq, Default, Debug, Clone)]
+#[derive(PartialEq, Default, Debug, Deserialize, Clone)]
 pub struct Bone {
     pub label: String,
     id: usize,
     pub parent_id: Option<usize>,
-    pub color: Rgba,
-    pub base_color: Rgba,
-    pub dimension: Vector3,
-    pub base_dimension: Vector3,
-    pub rotation: Vector3,
+    color: Rgba,
+    dimension: Vector3,
     pub anchor: Vector3,
     pub pivot: Vector3,
+    #[serde(skip)]
+    pub rotation: Vector3,
+    #[serde(skip)]
+    pub dimension_ovrd: Option<Vector3>,
+    #[serde(skip)]
+    pub color_ovrd: Option<Rgba>,
 }
 
 // ── Associated Functions ─────────────────────────────────────────────────────────────────
@@ -94,11 +94,11 @@ impl Bone {
 
 impl Bone {
     pub fn change_color(&mut self, color: Rgba) {
-        self.color = color;
+        self.color_ovrd = Some(color);
     }
 
     pub fn change_dimension(&mut self, dimension: Vector3) {
-        self.dimension = dimension;
+        self.dimension_ovrd = Some(dimension);
     }
 
     pub fn change_pivot(&mut self, pivot: Vector3) {
@@ -121,10 +121,6 @@ impl Bone {
         self.color
     }
 
-    pub fn base_color(&self) -> Rgba {
-        self.base_color
-    }
-
     pub fn rotation(&self) -> Vector3 {
         self.rotation
     }
@@ -133,8 +129,12 @@ impl Bone {
         self.dimension
     }
 
-    pub fn base_dimension(&self) -> Vector3 {
-        self.base_dimension
+    pub fn color_ovrd(&self) -> Option<Rgba> {
+        self.color_ovrd
+    }
+
+    pub fn dimension_ovrd(&self) -> Option<Vector3> {
+        self.dimension_ovrd
     }
 
     pub fn label(&self) -> &String {
@@ -143,11 +143,18 @@ impl Bone {
 
     pub fn transform(&self, parent: Option<&Bone>) -> Matrix4 {
         let anchor = match parent {
-            Some(p) => vec3(
-                (self.anchor.x - p.pivot.x) * p.dimension.x,
-                (self.anchor.y - p.pivot.y) * p.dimension.y,
-                (self.anchor.z - p.pivot.z) * p.dimension.z,
-            ),
+            Some(p) => match p.dimension_ovrd {
+                Some(dimension) => vec3(
+                    (self.anchor.x - p.pivot.x) * dimension.x,
+                    (self.anchor.y - p.pivot.y) * dimension.y,
+                    (self.anchor.z - p.pivot.z) * dimension.z,
+                ),
+                None => vec3(
+                    (self.anchor.x - p.pivot.x) * p.dimension.x,
+                    (self.anchor.y - p.pivot.y) * p.dimension.y,
+                    (self.anchor.z - p.pivot.z) * p.dimension.z,
+                ),
+            },
             None => self.anchor,
         };
 
