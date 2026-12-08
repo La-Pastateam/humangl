@@ -102,6 +102,8 @@ impl AnimationClip {
                     ));
                 }
                 bone.change_rotation(lerp(Vector3::from(*a), Vector3::from(*b), progress));
+            } else {
+                bone.change_rotation(Vector3::default());
             }
         }
     }
