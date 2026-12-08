@@ -48,7 +48,7 @@ use crate::vulkan::sync::{create_swapchain_sync_objects, create_sync_objects};
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const BODIES_PATH: &str = "resources/bodies";
-const DEFAULT_BODY: &str = "woman";
+const DEFAULT_BODY: &str = "cat";
 
 // ── App ───────────────────────────────────────────────────────────────────────
 
