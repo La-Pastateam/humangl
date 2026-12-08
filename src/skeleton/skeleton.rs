@@ -39,11 +39,11 @@ impl Skeleton {
         self
     }
 
-    pub fn children(&self, parent_id: usize) -> impl Iterator<Item = (usize, &Bone)> {
+    pub fn children(&self, parent_idx: usize) -> impl Iterator<Item = (usize, &Bone)> {
         self.bones
             .iter()
             .enumerate()
-            .filter(move |&(_, bone)| bone.parent_id == Some(parent_id))
+            .filter(move |&(_, bone)| bone.parent_idx == Some(parent_idx))
     }
 
     pub fn reset_bones(&mut self) {
@@ -56,15 +56,15 @@ impl Skeleton {
         let mut verif_label = HashSet::new();
         for (idx, bone) in self.bones.iter().enumerate() {
             ensure!(
-                bone.parent_id.is_none_or(|parent_id| parent_id < idx),
-                "Os « {} » (id {}) : son parent (id {:?}) doit avoir un id inférieur au sien",
+                bone.parent_idx.is_none_or(|parent_idx| parent_idx < idx),
+                "Os « {} » (indice {}) : son parent (indice {:?}) doit avoir une indice inférieur au sien",
                 bone.label(),
                 idx,
-                bone.parent_id,
+                bone.parent_idx,
             );
             ensure!(
                 verif_label.insert(bone.label()),
-                "Os « {} » (id {}) : deux os ne peuvent pas partager le même label",
+                "Os « {} » (indice {}) : deux os ne peuvent pas partager le même label",
                 bone.label(),
                 idx
             );
@@ -93,7 +93,7 @@ impl Skeleton {
         let mut result: Vec<Matrix4> = vec![Matrix4::identity(); self.bones.len()];
 
         for (idx, bone) in self.bones().iter().enumerate() {
-            if bone.parent_id.is_none() {
+            if bone.parent_idx.is_none() {
                 self.visit(idx, bone, None, &mut stack, &mut result);
             }
         }

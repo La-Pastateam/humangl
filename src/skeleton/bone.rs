@@ -8,7 +8,7 @@ use serde::Deserialize;
 #[derive(Default, Debug)]
 pub struct BoneBuilder {
     label: String,
-    parent_id: Option<usize>,
+    parent_idx: Option<usize>,
     color: Rgba,
     dimension: Vector3,
     anchor: Vector3,
@@ -19,7 +19,7 @@ pub struct BoneBuilder {
 
 impl BoneBuilder {
     pub fn parent(mut self, id: usize) -> Self {
-        self.parent_id = Some(id);
+        self.parent_idx = Some(id);
         self
     }
 
@@ -46,7 +46,7 @@ impl BoneBuilder {
     pub fn build(self) -> Bone {
         Bone {
             label: self.label,
-            parent_id: self.parent_id,
+            parent_idx: self.parent_idx,
             color: self.color,
             dimension: self.dimension,
             anchor: self.anchor,
@@ -61,7 +61,7 @@ impl BoneBuilder {
 #[derive(PartialEq, Default, Debug, Deserialize, Clone)]
 pub struct Bone {
     pub label: String,
-    pub parent_id: Option<usize>,
+    pub parent_idx: Option<usize>,
     color: Rgba,
     dimension: Vector3,
     pub anchor: Vector3,
