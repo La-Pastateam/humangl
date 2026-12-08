@@ -12,6 +12,13 @@ pub fn load_skeleton(path: &Path) -> Result<Skeleton> {
     let skeleton: Skeleton = ron::from_str(&text)
         .with_context(|| format!("Fichier du squelette invalide : {:?}", path.display()))?;
 
+    skeleton.validate().with_context(|| {
+        format!(
+            "Condition(s) invalide lors de la formation du squelette : {:?}",
+            path.display()
+        )
+    })?;
+
     Ok(skeleton)
 }
 /* A faire plus tard, apres les tests load_skeleton
