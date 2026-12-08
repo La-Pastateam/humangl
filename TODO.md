@@ -43,6 +43,7 @@
 
 * Changement du Bone => Plus de matrice4 générale mais juste les dimension, la rotation et le point pivot sous forme de vec3.✅
 * Determiner où placer le point Pivot✅
+* Ajout important de dernière minute : ON UTILISE PLUS LES ID DES BONES MAIS LEUR POSITION DANS LE VECTEUR SKELETON
 
 ## **III.** Rendre Graphique le skeleton -> tcros
 
