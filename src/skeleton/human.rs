@@ -2,6 +2,7 @@ use anyhow::Result;
 use std::path::Path;
 
 use crate::animation::{Animate, Animator, load_clip_repo};
+use crate::skeleton::load_skeleton;
 use crate::skeleton::{Skeleton, bone::Bone};
 use crate::utils::color::Rgba;
 use crate::utils::math::{Vector3, vec3};
@@ -57,6 +58,18 @@ pub struct Human {
 // ── Associated Functions ─────────────────────────────────────────────────────────────────
 
 impl Human {
+    pub fn woman_test(label: impl Into<String>) -> Result<Self> {
+        let skeleton = load_skeleton(Path::new("resources/skeleton/woman.ron"))?;
+        let clips = load_clip_repo(Path::new(CLIP_REPO_PATH))?;
+        let animation = Animator::new(None, clips);
+
+        Ok(Human {
+            label: label.into(),
+            skeleton,
+            animation,
+        })
+    }
+
     pub fn woman(label: impl Into<String>) -> Result<Self> {
         let head_color = Rgba::new(50, 150, 50, 255);
         let torso_color = Rgba::new(50, 250, 50, 255);
