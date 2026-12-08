@@ -1,7 +1,7 @@
 use crate::utils::math::Matrix4;
 use anyhow::{Context, Result};
 
-use crate::model::bone::Bone;
+use crate::skeleton::bone::Bone;
 
 use crate::matrix_stack::MatrixStack;
 

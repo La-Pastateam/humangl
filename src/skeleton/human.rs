@@ -2,8 +2,7 @@ use anyhow::Result;
 use std::path::Path;
 
 use crate::animation::{Animate, Animator, load_clip_repo};
-use crate::model::Skeleton;
-use crate::model::bone::Bone;
+use crate::skeleton::{Skeleton, bone::Bone};
 use crate::utils::color::Rgba;
 use crate::utils::math::{Vector3, vec3};
 
@@ -123,7 +122,7 @@ impl Human {
     }
 
     pub fn mut_animation(&mut self) -> &mut Animator {
-       &mut self.animation
+        &mut self.animation
     }
 }
 
