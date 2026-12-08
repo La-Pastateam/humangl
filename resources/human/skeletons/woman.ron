@@ -11,7 +11,6 @@
 // - pivot : point de rotation de l'os, normalisé dans son propre volume.
 // - rotation n'apparaît pas : elle est pilotée par l'animation.
 Skeleton(
-    name: "woman",
     bones: [
         Bone( // position 0
             label: "Torso",
