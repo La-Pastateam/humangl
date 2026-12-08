@@ -34,7 +34,7 @@ pub fn apply_frame_actions(
             show_animation_search = true;
         }
         MenuBarAction::ResetBones => {
-            app.human.skeleton_mut().reset_bones();
+            app.bodies.current_mut().skeleton_mut().reset_bones();
         }
         MenuBarAction::None => {}
     }
@@ -52,11 +52,14 @@ pub fn apply_frame_actions(
     match search_animation_action {
         SearchAnimAction::None => {}
         SearchAnimAction::PlayAnim(anim_name) => {
-            app.human.mut_animation().change_to(Some(anim_name));
+            app.bodies
+                .current_mut()
+                .mut_animation()
+                .change_to(Some(anim_name));
             animation_search_query.clear();
         }
         SearchAnimAction::StopAnim => {
-            app.human.mut_animation().change_to(None);
+            app.bodies.current_mut().mut_animation().change_to(None);
             animation_search_query.clear();
         }
     }
@@ -74,7 +77,7 @@ pub fn apply_frame_actions(
 }
 
 fn apply_color_updates(app: &mut App, updates: Vec<(usize, Rgba)>) {
-    let skeleton = app.human.skeleton_mut();
+    let skeleton = app.bodies.current_mut().skeleton_mut();
     for (bone_idx, new_color) in updates {
         if let Some(bone) = skeleton.bones_mut().get_mut(bone_idx) {
             bone.change_color(new_color);
@@ -83,7 +86,7 @@ fn apply_color_updates(app: &mut App, updates: Vec<(usize, Rgba)>) {
 }
 
 fn apply_dimension_updates(app: &mut App, updates: Vec<(usize, Vector3)>) {
-    let skeleton = app.human.skeleton_mut();
+    let skeleton = app.bodies.current_mut().skeleton_mut();
     for (bone_idx, new_dim) in updates {
         if let Some(bone) = skeleton.bones_mut().get_mut(bone_idx) {
             bone.change_dimension(new_dim);
