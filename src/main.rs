@@ -16,7 +16,6 @@ use winit::event::{Event, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, EventLoop};
 use winit::window::{Window, WindowId};
 
-use std::process;
 
 use app::App;
 use interactions::key::*;
@@ -76,11 +75,10 @@ impl GeneralApp {
 
 impl ApplicationHandler for GeneralApp {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
-        if self.window.is_none() {
-            if let Err(err) = self.init(event_loop) {
+        if self.window.is_none()
+            && let Err(err) = self.init(event_loop) {
                 self.fail(event_loop, err);
             }
-        }
     }
 
     fn new_events(&mut self, _event_loop: &ActiveEventLoop, _cause: StartCause) {
