@@ -45,6 +45,7 @@ pub enum TileWindowId {
     SearchAnim,
     SearchBone,
     Bone(usize),
+    SearchModel,
 }
 
 
@@ -174,9 +175,11 @@ fn evaluate_tile_transition(
 pub fn cleanup_tiled_windows(app: &mut App) {
     let show_anim_search = app.ui_system.show_animation_search;
     let show_bone_search = app.ui_system.show_bone_search;
+    let show_model_search = app.ui_system.show_model_search;
     let open_bones = &app.ui_system.open_bone_windows;
 
     app.ui_system.tiled_windows.retain(|(w_id, _)| match w_id {
+        TileWindowId::SearchModel => show_model_search,
         TileWindowId::SearchAnim => show_anim_search,
         TileWindowId::SearchBone => show_bone_search,
         TileWindowId::Bone(idx) => open_bones.contains(idx),

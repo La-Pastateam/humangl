@@ -10,6 +10,7 @@ use crate::ui::{
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MenuBarAction {
     None,
+    OpenModelSearch,
     OpenBoneSearch,
     OpenAnimationPicker,
     ResetBones,

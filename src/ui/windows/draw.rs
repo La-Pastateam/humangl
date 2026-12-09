@@ -2,33 +2,24 @@
 use anyhow::Result;
 
 use crate::{
-    app::App,
-    ui::{
-        UiSystem,
-        menu_bar::MenuBarLayout,
-        tiling::{
+    app::App, ui::{
+        UiSystem, menu_bar::MenuBarLayout, tiling::{
             PendingTilingChanges,
             TilingFrameCtx,
             set_tiling_zone
-        },
-        windows::{
-            bone::draw_bone_window,
-            info::InfoWindow,
-            search_animation::{
+        }, windows::{
+            bone::draw_bone_window, info::InfoWindow, search_animation::{
                 SearchAnimAction,
                 draw_search_anim_window
-            },
-            search_bone::{
+            }, search_bone::{
                 SearchBoneAction,
                 draw_search_bone_window
-            },
-            utils::{
+            }, search_model::{SearchModelAction, draw_search_model_window}, utils::{
                 apply_frame_actions,
                 collect_windows
             }
         }
-    },
-    utils::{
+    }, utils::{
         color::Rgba,
         math::Vector3
     }
@@ -37,6 +28,7 @@ use crate::{
 // ── Structs ─────────────────────────────────────────────────────────────────
 pub enum WindowType {
     Bone { list_idx: usize, bone_idx: usize },
+    SearchModel,
     SearchBone,
     SearchAnim,
 }
@@ -65,6 +57,8 @@ impl UiSystem {
 
         // -- Tileable Windows --------------------------------------------------------------------
         // Save some data in app to use them without borrow issues
+        let mut show_model_search = app.ui_system.show_model_search;
+        let mut model_search_query = app.ui_system.model_search_query.clone();
         let mut show_bone_search = app.ui_system.show_bone_search;
         let mut bone_search_query = app.ui_system.bone_search_query.clone();
         let mut show_animation_search = app.ui_system.show_animation_search;
@@ -75,8 +69,9 @@ impl UiSystem {
         let dragged_window = app.ui_system.dragged_window;
 
         let windows = collect_windows(
-            app.bodies.current().skeleton(),
+            app.bodies.get_current_body().skeleton(),
             &open_bones,
+            show_model_search,
             show_bone_search,
             show_animation_search,
             &tiled_windows,
@@ -98,6 +93,7 @@ impl UiSystem {
         let mut color_updates: Vec<(usize, Rgba)> = Vec::new();
         let mut dimension_updates: Vec<(usize, Vector3)> = Vec::new();
         let mut still_open: Vec<usize> = Vec::new();
+        let mut search_model_action = SearchModelAction::None;
         let mut search_bone_action = SearchBoneAction::None;
         let mut search_animation_action = SearchAnimAction::None;
 
@@ -106,7 +102,7 @@ impl UiSystem {
                 WindowType::Bone { list_idx, bone_idx } => {
                     draw_bone_window(
                         ui,
-                        app.bodies.current().skeleton(),
+                        app.bodies.get_current_body().skeleton(),
                         list_idx,
                         bone_idx,
                         &open_bones,
@@ -120,10 +116,23 @@ impl UiSystem {
                     );
                 }
 
+                WindowType::SearchModel => {
+                    search_model_action = draw_search_model_window(
+                        ui,
+                        app.bodies.bodies(),
+                        &mut show_model_search,
+                        &mut model_search_query,
+                        &tiled_windows,
+                        dragged_window,
+                        &mut ctx,
+                        &mut changes,
+                    );
+                }
+
                 WindowType::SearchBone => {
                     search_bone_action = draw_search_bone_window(
                         ui,
-                        app.bodies.current().skeleton(),
+                        app.bodies.get_current_body().skeleton(),
                         &mut show_bone_search,
                         &mut bone_search_query,
                         selected_bone,
@@ -137,7 +146,7 @@ impl UiSystem {
                 WindowType::SearchAnim => {
                     search_animation_action = draw_search_anim_window(
                         ui,
-                        app.bodies.current().animation().clips(),
+                        app.bodies.get_current_body().animation().clips(),
                         &mut show_animation_search,
                         &mut animation_search_query,
                         &tiled_windows,
@@ -152,6 +161,9 @@ impl UiSystem {
         apply_frame_actions(
             app,
             menu_action,
+            search_model_action,
+            show_model_search,
+            model_search_query,
             search_bone_action,
             show_bone_search,
             bone_search_query,

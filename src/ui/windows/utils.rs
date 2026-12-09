@@ -1,22 +1,18 @@
 // ── Imports ─────────────────────────────────────────────────────────────────
 use crate::{
-    app::App,
-    skeleton::Skeleton,
-    ui::{
-        menu_bar::draw::MenuBarAction,
-        tiling::{
+    app::App, skeleton::Skeleton, ui::{
+        menu_bar::draw::MenuBarAction, tiling::{
             PendingTilingChanges,
             TileWindowId,
             apply_tiling_changes,
             cleanup_tiled_windows
-        },
-        windows::{
+        }, windows::{
             draw::WindowType,
             search_animation::SearchAnimAction,
-            search_bone::SearchBoneAction
+            search_bone::SearchBoneAction,
+            search_model::SearchModelAction
         }
-    },
-    utils::{
+    }, utils::{
         color::Rgba,
         math::Vector3
     }
@@ -26,6 +22,9 @@ use crate::{
 pub fn apply_frame_actions(
     app: &mut App,
     menu_action: MenuBarAction,
+    search_model_action: SearchModelAction,
+    mut show_model_search: bool,
+    mut model_search_query: String,
     search_bone_action: SearchBoneAction,
     mut show_bone_search: bool,
     mut bone_search_query: String,
@@ -38,6 +37,10 @@ pub fn apply_frame_actions(
     dimension_updates: Vec<(usize, Vector3)>,
 ) {
     match menu_action {
+        MenuBarAction::OpenModelSearch => {
+            // Check if we need to open Search Bone window next frame
+            show_model_search = true;
+        }
         MenuBarAction::OpenBoneSearch => {
             // Check if we need to open Search Bone window next frame
             show_bone_search = true;
@@ -47,9 +50,16 @@ pub fn apply_frame_actions(
             show_animation_search = true;
         }
         MenuBarAction::ResetBones => {
-            app.bodies.current_mut().skeleton_mut().reset_bones();
+            app.bodies.get_current_body_mut().skeleton_mut().reset_bones();
         }
         MenuBarAction::None => {}
+    }
+
+
+    // Check if we need to change 3D model and which one
+    if let SearchModelAction::OpenModel(name) = search_model_action {
+        *app.bodies.current_mut() = name;
+        model_search_query.clear();
     }
 
     // Check if we need to open a Bone window and which one
@@ -66,18 +76,20 @@ pub fn apply_frame_actions(
         SearchAnimAction::None => {}
         SearchAnimAction::PlayAnim(anim_name) => {
             app.bodies
-                .current_mut()
+                .get_current_body_mut()
                 .mut_animation()
                 .change_to(Some(anim_name));
             animation_search_query.clear();
         }
         SearchAnimAction::StopAnim => {
-            app.bodies.current_mut().mut_animation().change_to(None);
+            app.bodies.get_current_body_mut().mut_animation().change_to(None);
             animation_search_query.clear();
         }
     }
 
     // Update all vectors and state var
+    app.ui_system.show_model_search = show_model_search;
+    app.ui_system.model_search_query = model_search_query;
     app.ui_system.show_bone_search = show_bone_search;
     app.ui_system.bone_search_query = bone_search_query;
     app.ui_system.open_bone_windows = still_open;
@@ -90,7 +102,7 @@ pub fn apply_frame_actions(
 }
 
 fn apply_color_updates(app: &mut App, updates: Vec<(usize, Rgba)>) {
-    let skeleton = app.bodies.current_mut().skeleton_mut();
+    let skeleton = app.bodies.get_current_body_mut().skeleton_mut();
     for (bone_idx, new_color) in updates {
         if let Some(bone) = skeleton.bones_mut().get_mut(bone_idx) {
             bone.change_color(new_color);
@@ -99,7 +111,7 @@ fn apply_color_updates(app: &mut App, updates: Vec<(usize, Rgba)>) {
 }
 
 fn apply_dimension_updates(app: &mut App, updates: Vec<(usize, Vector3)>) {
-    let skeleton = app.bodies.current_mut().skeleton_mut();
+    let skeleton = app.bodies.get_current_body_mut().skeleton_mut();
     for (bone_idx, new_dim) in updates {
         if let Some(bone) = skeleton.bones_mut().get_mut(bone_idx) {
             bone.change_dimension(new_dim);
@@ -110,6 +122,7 @@ fn apply_dimension_updates(app: &mut App, updates: Vec<(usize, Vector3)>) {
 pub fn collect_windows(
     skeleton: &Skeleton,
     open_bones: &[usize],
+    show_model_search: bool,
     show_bone_search: bool,
     show_animation_search: bool,
     tiled_windows: &[(TileWindowId, usize)],
@@ -126,6 +139,15 @@ pub fn collect_windows(
                 .unwrap_or(usize::MAX);
             windows.push((order, WindowType::Bone { list_idx, bone_idx }));
         }
+    }
+
+    // Get model search window and take tis order in tiled_windows
+    if show_model_search {
+        let order = tiled_windows
+            .iter()
+            .position(|(w_id, _)| *w_id == TileWindowId::SearchModel)
+            .unwrap_or(usize::MAX);
+        windows.push((order, WindowType::SearchModel));
     }
 
     // Get bone search window and take tis order in tiled_windows

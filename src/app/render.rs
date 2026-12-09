@@ -69,7 +69,7 @@ impl App {
             .add_yaw(Deg((self.camera.angvel().x) * dt.min(0.1)));
         self.camera.decelerate_angvel(1.5, dt);
 
-        self.bodies.current_mut().update(dt.min(0.1));
+        self.bodies.get_current_body_mut().update(dt.min(0.1));
         self.last_frame = now;
 
         self.update_command_buffer(image_index)?;
@@ -179,7 +179,7 @@ impl App {
             vk::SubpassContents::SECONDARY_COMMAND_BUFFERS,
         );
 
-        let skeleton = self.bodies.current().skeleton();
+        let skeleton = self.bodies.get_current_body().skeleton();
 
         let world = skeleton.world_matrices();
         let bone_len = skeleton.bones().len();
@@ -258,7 +258,7 @@ impl App {
             &[],
         );
 
-        let bone = &self.bodies.current().skeleton().bones()[model_index];
+        let bone = &self.bodies.get_current_body().skeleton().bones()[model_index];
         let transform = world[model_index]
             * Mat4::from_scale(bone.dimension())
             * Mat4::from_translation(-bone.pivot);

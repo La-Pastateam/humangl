@@ -26,6 +26,20 @@ impl MenuBar {
     pub fn new() -> Self{
         let buttons = vec![
             Button::new(
+                "3D Model",
+                0,
+                0,
+                vec![Popup::new(
+                    "##model_dropdown",
+                    vec![
+                        PopupEntry {
+                            label: "Change model",
+                            action: MenuBarAction::OpenModelSearch,
+                        }
+                    ]
+                )]
+            ),
+            Button::new(
                 "Bones",
                 0,
                 0,
