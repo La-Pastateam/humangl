@@ -12,8 +12,6 @@ Quelques conseils, pas des règles : vous avez le dernier mot sur votre README.
 - Ce qui aide à rendre le texte digeste : des paragraphes courts, la voix active, le pourquoi
   avant le comment, un exemple concret (« LeftForeArm follows LeftUpperArm »).
 - La partie « in 5 minutes » vise quelqu'un qui n'a jamais fait de 3D ; docs/ vise un dev.
-- Captures : interface.png et limb_*.png seront à refaire après les derniers réglages de l'interface
-  (demandez à Claude).
 -->
 
 <div align="center">
@@ -88,7 +86,7 @@ The same engine moves other bodies, each read from a file:
 ### How it works, in 6 steps
 
 <p align="center">
-  <img src="docs/diagrams/six-steps.svg" alt="HumanGL in 6 steps: once at start, send one cube to the GPU, build the human, load the animations; then every frame: pose the bones, run the matrix stack, draw the cube once per bone and the interface on top" width="860">
+  <img src="docs/diagrams/six-steps.svg" alt="HumanGL in 6 steps: once at start, send one cube to the GPU, load the bodies, load the animations; then every frame: pose the bones, run the matrix stack, draw the cube once per bone and the interface on top" width="860">
 </p>
 
 The top row runs once, the bottom row many times per second. Each box is explained by one of the 4 parts below.
@@ -100,7 +98,7 @@ Four points sum up HumanGL. Each one has its own part below.
 | Point | Where to see it | Where in the code |
 | --- | --- | --- |
 | [1. The movement patterns: walk, jump, stay put, and more](#1-the-movement-patterns) | **Animations → Load animation**, then click a name | `src/animation/`, `resources/bodies/human/animations/*.ron` |
-| [2. Changing the size of a limb, in a file or at runtime](#2-changing-the-size-of-a-limb) | **Bones → Search bone**, click a bone, change **Dimension** | `src/ui/windows.rs`, `resources/bodies/human/skeletons/*.ron` (field `dimension`) |
+| [2. Changing the size of a limb, in a file or at runtime](#2-changing-the-size-of-a-limb) | **Bones → Search bone**, click a bone, change **Dimension** | `src/ui/windows/bone.rs`, `resources/bodies/human/skeletons/*.ron` (field `dimension`) |
 | [3. The drawing function: one call per body part](#3-the-drawing-function) | `App::draw`, called once per bone | `src/app/draw.rs`, `src/app/render.rs` |
 | [4. The hierarchical model and the matrix stack](#4-the-hierarchical-model-and-the-matrix-stack) | the two figures of part 4 | `src/body/skeleton.rs`, `src/matrix_stack.rs`, `src/body/bone.rs` |
 
@@ -159,7 +157,7 @@ One rule shapes the drawing: *each body part is drawn by one and only one functi
 
 ```rust
 // src/app/render.rs, update_secondary_command_buffer(): once for each bone
-let bone = &self.bodies.current().skeleton().bones()[model_index];
+let bone = &self.bodies.get_current_body().skeleton().bones()[model_index];
 let transform = world[model_index]                 // the bone's matrix, from the matrix stack
     * Mat4::from_scale(bone.dimension())           // the 1×1×1 cube gets the bone's size
     * Mat4::from_translation(-bone.pivot);         // the joint goes to the origin
@@ -232,9 +230,9 @@ GPU, Vulkan, frame, shader: see the [Words to know of Scop](https://github.com/f
 make          # build the image (first time only), the shaders and HumanGL in a Podman container, then run it
 ```
 
-The first `make` builds the `rust-vulkan-env` image (a few minutes). HumanGL opens a 1024×768 window with the default body, the cat, in its rest pose. Choose a move in **Animations → Load animation**. `I` hides the interface, `Escape` quits.
+The first `make` builds the `rust-vulkan-env` image (a few minutes). HumanGL opens a 1024×768 window with the default body, the cat, in its rest pose. Choose a move in **Animations → Load animation**, and another body in **3D Model → Change model**. `I` lists the keyboard shortcuts, `Escape` quits.
 
-The default body is `DEFAULT_BODY` in `src/app.rs`. Set it to `woman`, `man`, `cat` or `tree` to start with another body: there is no body selector in the interface yet.
+The body shown at start is `DEFAULT_BODY` in `src/app.rs`.
 
 <!-- TODO(nbacconn) · 2 lines
      - Pourquoi Podman ? Quel problème ça règle sur une machine sans droits root, comme celles de l'école (paquets Vulkan, glslc) ? -->
@@ -245,7 +243,12 @@ The default body is `DEFAULT_BODY` in `src/app.rs`. Set it to `woman`, `man`, `c
 | Input | Action |
 | --- | --- |
 | Right mouse button + drag | Turn the camera around the human. The camera keeps turning a little after you let go, then slows down. |
-| `I` | Show / hide the interface |
+| `I` | Show / hide the list of shortcuts |
+| `U` | Show / hide the whole interface |
+| `M` | Open / close the body list (**3D Model → Change model**) |
+| `B` | Open / close the bone list (**Bones → Search bone**) |
+| `A` | Open / close the animation list (**Animations → Load animation**) |
+| `R` | Reset the size and colour of every bone (**Bones → Reset bones**) |
 | `Escape` | Quit (closing the window also quits) |
 
 Keys are read by their **physical position**, named after a QWERTY layout. They are ignored while you type in a text field of the interface.
@@ -254,6 +257,7 @@ Keys are read by their **physical position**, named after a QWERTY layout. They 
 
 | Menu | Entry | What it does |
 | --- | --- | --- |
+| **3D Model** | Change model | Opens the list of the bodies (`woman`, `man`, `cat`, `tree`), with a search field. Click a name to show that body. |
 | **Bones** | Search bone | Opens the list of the bones of the current body, with a search field. Click a bone to open its window. |
 | | Reset bones | Puts back the size and colour of every bone |
 | **Animations** | Load animation | Opens the list of the animations of the current body, with a search field. Click a name to play it; **Stop animation** freezes the current pose. |
@@ -263,11 +267,13 @@ A **bone window** has 2 parts, each with its own **Reset** button:
 - **Dimension:** X, Y and Z of the bone (the torso is 34 × 52 × 21).
 - **Color:** R, G, B and A from 0 to 255, and a coloured button that opens a colour picker.
 
+The **shortcut window** (`I`) lists every key, in the middle of the screen.
+
 Drag a window against the left or right edge of the screen: it docks in a column (20 % of the width). Drag it away to undock it. The layout of the windows is saved in `imgui.ini`.
 
 <p align="center">
-  <img src="docs/images/interface.png" alt="The interface: the menu bar at the top, the animation list docked on the left, the window of LeftUpperArm docked on the right" width="720"><br>
-  <sub>The menu bar, the animation list docked on the left, and the window of <code>LeftUpperArm</code> docked on the right</sub>
+  <img src="docs/images/interface.png" alt="The interface: the menu bar at the top, the body list and the animation list docked on the left, the window of LeftUpperArm docked on the right" width="720"><br>
+  <sub>The menu bar, the body list and the animation list docked on the left, and the window of <code>LeftUpperArm</code> docked on the right</sub>
 </p>
 
 ### Prerequisites
@@ -339,6 +345,7 @@ All rules accept `MODE=dev` (default) or `MODE=release`. The build, run, test an
 
 - **Other move patterns:** `six_seven`, `fortnite_dance`, `orange_justice`, `default_dance`, `walk_plus`, `wave`, `stretch` and `t_pose`.
 - **A graphical interface to change each body part:** size and colour of every bone, with a reset per field, per bone, or for all bones.
+- **Change the body at runtime:** **3D Model → Change model** (or `M`) lists every body; click one to show it. Each body keeps its own animation and its own bone changes.
 - **Skeletons from files, and several bodies:** every body is a `.ron` file. Bodies are grouped in families, and all the bodies of a family share its animations. <!-- TODO(tcros) · 1-2 lines : format du fichier (un os = label, parent_idx, color, dimension, anchor, pivot), ce que ça permet. -->
 
   | Family | Bodies (`skeletons/`) | Bones | Animations (`animations/`) |
@@ -353,15 +360,17 @@ All rules accept `MODE=dev` (default) or `MODE=release`. The build, run, test an
 <summary><b>Smaller features that make HumanGL easier to use</b></summary>
 
 - **Bodies and animations in files:** every `.ron` file of `resources/bodies/<family>/skeletons/` and `resources/bodies/<family>/animations/` is loaded at start. A new body or a new move needs no new code.
-- **Checks at load:** a skeleton is refused if a bone's parent comes after it in the list, or if two bones share a label. The error names the file.
+- **Checks at load:** a skeleton is refused if a bone's parent comes after it in the list, or if two bones share a label.
+- **Clean errors:** a wrong file stops HumanGL with a message that names the file (and the line, for a syntax error) and the exit code 1, without a panic. Vulkan errors at start or while drawing a frame end the same way.
 - **Bones missing from a keyframe go back to their rest rotation,** so a bone moved by one animation does not stay frozen in the next one.
 - **Smooth moves:** the pose between two keyframes is interpolated, so the moves stay smooth at any frame rate.
 - **The whole body moves:** a keyframe can move the torso (`root`), so the human really leaves the ground when it jumps.
 - **Looping or one-shot animations:** a one-shot animation (`jump`) goes back to `idle` when it ends.
-- **Search fields:** in the bone list and in the animation list.
+- **Search fields:** in the body list, the bone list and the animation list.
 - **Window docking:** the interface windows dock to the left or right side of the screen.
 - **Orbit camera with inertia:** right click and drag to turn around the human.
-- **Hide the interface (`I`):** for a clean view of the human.
+- **Keyboard shortcuts:** one key per window (`M`, `B`, `A`), and a window that lists them (`I`).
+- **Hide the interface (`U`):** for a clean view of the human.
 - **Window resize and minimisation:** the swapchain is recreated at each resize, and rendering pauses while the window is minimised.
 - **Podman container:** the same build environment on every computer.
 
@@ -371,7 +380,6 @@ All rules accept `MODE=dev` (default) or `MODE=release`. The build, run, test an
 
 <!-- À compléter quand c'est fini, puis déplacer chaque ligne dans More features ou Extras. -->
 
-- **Body selector in the interface:** choose `woman`, `man`, `cat` or `tree` at runtime. Today the body is chosen in the code (`DEFAULT_BODY`). <!-- TODO(nbacconn) : 1 line quand c'est fini : où est le sélecteur, ce qu'il fait. -->
 - **Interface tweaks.** <!-- TODO(nbacconn) : liste les réglages faits, ou supprime la ligne. -->
 
 ****
@@ -390,7 +398,7 @@ HumanGL starts from tcros's Scop, itself built on the [Vulkan Tutorial (Rust) by
 | Window and event loop (`winit`, updated to 0.30) | Tutorial, then Scop | `src/main.rs` |
 | Vulkan setup: instance, device, swapchain, render pass, pipeline, command buffers, synchronisation | Tutorial, fixed in Scop | `src/app.rs`, `src/vulkan/` |
 | Math library | Scop | `src/utils/math.rs` |
-| OBJ and PPM parsers | Scop. The OBJ structure still holds the cube; the PPM parser is no longer used | `src/parser/` |
+| OBJ parser | Scop. Its structure (`ObjModel`) still holds the cube; reading `.obj` files (`parse_obj`) is no longer used, and the PPM parser was removed | `src/parser/obj.rs` |
 | Cube mesh (`BoxMesh`) | Ours (tcros) | `src/model/box_mesh.rs` |
 | Bones, skeletons, bodies, loading of the skeleton files | Ours (tcros) | `src/body/` |
 | Matrix stack | Ours (nbacconn and tcros) | `src/matrix_stack.rs`, `src/body/skeleton.rs` |
@@ -440,15 +448,13 @@ The bugs we met, how we fixed them, and what we learned: [docs/lessons.md](docs/
 │   │   │   └── animations/        the 11 human moves (.ron)
 │   │   ├── cat/                   skeletons/cat.ron (15 bones), animations/ (5 moves)
 │   │   └── tree/                  skeletons/tree.ron (312 bones), animations/ (5 moves)
-│   ├── fonts/JetBrainsMono-Medium.ttf   font of the interface
-│   ├── model/                     .obj files left from Scop
-│   └── texture/                   .ppm file left from Scop
+│   └── fonts/JetBrainsMono-Medium.ttf   font of the interface
 ├── shaders/
 │   ├── compile.sh                 compiles the 4 shaders with glslc (the .spv are not committed)
 │   ├── shader.vert / shader.frag  the human: matrix and colour from the push constants
 │   └── imgui.vert / imgui.frag    the interface
 └── src/
-    ├── main.rs                    window, event loop, mouse and keyboard
+    ├── main.rs                    window, event loop, mouse and keyboard; an error stops the loop and is returned by main
     ├── app.rs                     App: create, recreate_swapchain, destroy
     ├── app/
     │   ├── data.rs                AppData: every Vulkan handle
@@ -472,18 +478,23 @@ The bugs we met, how we fixed them, and what we learned: [docs/lessons.md](docs/
     │   └── load_clip.rs           reads the .ron files of a folder
     ├── interactions/
     │   ├── camera.rs              orbit camera: yaw, pitch, inertia
-    │   └── key.rs                 keyboard: I and Escape
+    │   └── key.rs                 keyboard shortcuts: Escape, I, U, M, B, A, R
     ├── ui/
     │   ├── setup.rs               UiSystem: font, pipeline, buffers and style of the interface
-    │   ├── menu_bar.rs            the menu bar and its popups
-    │   ├── windows.rs             bone windows and bone search
-    │   ├── animation_selector.rs  animation list
-    │   ├── tiling.rs              window docking
-    │   └── window_utils.rs        applies the actions of a frame
+    │   ├── menu_bar/              the menu bar (3D Model, Bones, Animations), its buttons and popups
+    │   ├── windows/
+    │   │   ├── draw.rs            draw_ui: draws every window of the frame
+    │   │   ├── search_model.rs    body list
+    │   │   ├── search_bone.rs     bone list
+    │   │   ├── bone.rs            bone window: dimension and colour
+    │   │   ├── search_animation.rs  animation list
+    │   │   ├── info.rs            shortcut window
+    │   │   └── utils.rs           applies the actions of a frame
+    │   └── tiling.rs              window docking
     ├── utils/
     │   ├── math.rs                vectors, Matrix4, Deg/Rad, perspective, look-at, lerp
     │   └── color.rs               Rgba
-    ├── parser/                    OBJ and PPM parsers (from Scop)
+    ├── parser/obj.rs              OBJ parser (from Scop): its ObjModel holds the cube
     └── vulkan/                    the Vulkan objects (from the tutorial and Scop)
 ```
 
@@ -493,10 +504,7 @@ The bugs we met, how we fixed them, and what we learned: [docs/lessons.md](docs/
      Faits relevés dans le code, à garder, corriger ou retirer :
      - (tcros) Un squelette n'a pas de rotation de repos : sans animation, l'arbre est tout droit (branches,
        feuilles et pommes à la verticale) ; elles ne s'inclinent que dans les clips. Lancer `idle` au démarrage ?
-     - (tcros) Une erreur au chargement (.ron invalide, squelette refusé par `validate`) arrête le programme par
-       un panic (`expect` dans main.rs) : le message est là, mais pas propre.
-     - (tcros) Les fichiers de l'arbre pèsent 7 Mo (312 os × 80 à 120 keyframes par clip).
-     - (tcros) Le corps se choisit seulement dans le code (`DEFAULT_BODY`), en attendant le sélecteur.
+     - (tcros) Les fichiers de l'arbre pèsent 7 Mo (312 os × 75 à 120 keyframes par clip).
      - (tcros) La caméra ne tourne qu'horizontalement : le pitch reste à −20° (le mouvement vertical de la souris
        est stocké dans angvel.y mais jamais utilisé). Pas de zoom à la molette.
      - (tcros) La vitesse d'animation existe (`Animator::change_speed`, de −5 à 5) mais rien ne l'appelle :
@@ -504,9 +512,12 @@ The bugs we met, how we fixed them, and what we learned: [docs/lessons.md](docs/
      - (tcros) Changer d'animation repart du temps 0 du nouveau clip, sans transition entre les deux clips.
      - (tcros) Le nom des os dans les .ron doit être exactement le label de l'os (« LeftForeArm ») : une faute de frappe
        ne donne pas d'erreur, l'os reste simplement dans sa rotation de repos.
-     - (tcros) Restes de Scop : parser PPM, resources/model, resources/texture, mip_levels.
+     - (tcros) Restes de Scop : `parse_obj` (lecture des .obj) et le champ `mip_levels` d'AppData ne servent plus.
+     - (tcros, si tu veux) Si `recreate_swapchain` échoue en plein milieu, `destroy` peut détruire une seconde fois
+       des objets déjà détruits (leurs handles restent dans `data`) : rare, le programme se ferme de toute façon.
      - (nbacconn) Les points du Makefile (voir Instructions).
-     - (nbacconn) Pas de raccourci clavier pour ouvrir les fenêtres (Bones / Animations).
+     - (nbacconn) En changeant de corps, une fenêtre d'os ouverte reste ouverte et montre l'os de même indice
+       dans le nouveau corps (un autre os), ou se ferme s'il n'existe pas (`collect_windows`). À vérifier.
      - (les deux) Aucun test (`make test` ne lance rien). -->
 ✍️
 

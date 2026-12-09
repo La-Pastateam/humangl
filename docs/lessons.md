@@ -90,7 +90,7 @@ Click on a bug to see what changed in the code.
 <details>
 <summary><b>9.</b> `t_pose` does not hold</summary>
 
-- **What changed in the code:** `t_pose.ron` set to `looping: true`. (to confirm: a one-shot clip with 1 keyframe ends at once and goes back to `idle`?)
+- **What changed in the code:** `t_pose.ron` set to `looping: true`. A one-shot clip with 1 keyframe has no segment: its duration is 0, so it ends at the first frame and `Body3D::update` switches to `idle`.
 - **Commit:** `dd7886f`
 - **Lesson:** <!-- TODO(tcros) --> ✍️
 

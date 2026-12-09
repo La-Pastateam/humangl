@@ -92,9 +92,9 @@ The skeletons are loaded at start, by family (`resources/bodies/<family>/`):
 | `Skeleton::validate` | `skeleton.rs` | refuses a bone whose parent comes after it, and two bones with the same label |
 | `load_skeleton_repo` | `load_skeleton.rs` | reads every `.ron` of a `skeletons/` folder; the name of a body is its file name (`woman`) |
 | `Body3D::load_bodies_repo` | `body3d.rs` | for each family: its animations, then one `Body3D` per skeleton, each with a copy of the animations |
-| `Bodies::new` | `bodies.rs` | keeps every body by name and the current one (`DEFAULT_BODY` in `src/app.rs`); refuses an unknown name |
+| `Bodies::new` | `bodies.rs` | keeps every body by name and the current one (`DEFAULT_BODY` in `src/app.rs` at start, then the one picked in **3D Model → Change model**); refuses an unknown name |
 
-Errors carry the name of the file (`anyhow::Context`). Bones can still be created in the code with a builder: `Bone::builder("Head").parent(0).dimension(HEAD_DIM)…build()` (`Body3D::woman`, the former `Human::woman`).
+Errors carry the name of the file (`anyhow::Context`). Bones can still be created in the code with a builder: `Bone::builder("Head").parent(0).dimension(HEAD_DIM)…build()` (`Body3D::woman`, the former `Human::woman`, no longer called: `woman.ron` replaces it).
 
 <!-- TODO(tcros) · 3-5 lines
      - Pourquoi l'anchor et le pivot sont-ils en fraction de la taille (−0.5 à 0.5) plutôt qu'en unités ?
@@ -146,7 +146,7 @@ fn visit(&self, idx: usize, bone: &Bone, parent: Option<&Bone>, stack: &mut Matr
 
 1. Wait for the frame's fence, then acquire a swapchain image (`OUT_OF_DATE_KHR` → recreate the swapchain).
 2. Build the interface of this frame (`UiSystem::draw_ui`).
-3. Compute `dt` (capped at 0.1 s), turn the camera, then `bodies.current_mut().update(dt)`: the animation poses the bones of the current body.
+3. Compute `dt` (capped at 0.1 s), turn the camera, then `bodies.get_current_body_mut().update(dt)`: the animation poses the bones of the current body.
 4. Record the primary command buffer: begin the render pass, `world_matrices()`, one secondary command buffer per bone (`App::draw`), then one secondary command buffer for the interface.
 5. Update the uniform buffer: view and projection matrices.
 6. Submit, then present. `SUBOPTIMAL_KHR` or `OUT_OF_DATE_KHR` → recreate the swapchain.
@@ -246,16 +246,21 @@ While the right mouse button is held, each mouse move adds to the angular speed 
 
 ## 8. Menu bar, windows and docking
 
-<!-- SCHÉMA (Claude, avec les captures de l'interface après les derniers réglages) : l'écran avec la barre de menus, les deux zones d'ancrage (20 % de la largeur), une fenêtre libre et une fenêtre ancrée -->
+<p align="center">
+  <img src="diagrams/tiling.svg" alt="Docking: two zones under the menu bar, 20 % of the width each; two windows share the left zone; a free window released less than 25 px from the right edge docks in the right zone" width="860">
+</p>
 
 | Part | File | What it does |
 | --- | --- | --- |
-| Menu bar | `menu_bar.rs` | buttons **Bones** and **Animations**; each opens a popup with its entries |
-| Bone window | `windows.rs` | Dimension X/Y/Z, Color R/G/B/A and colour picker, Reset per part |
-| Bone search | `windows.rs` | filter by name, click to open the bone window |
-| Animation list | `animation_selector.rs` | filter by name, click to play, **Stop animation** |
+| Menu bar | `menu_bar/` | buttons **3D Model**, **Bones** and **Animations**; each opens a popup with its entries |
+| Body list | `windows/search_model.rs` | filter by name, click to make that body the current one |
+| Bone search | `windows/search_bone.rs` | filter by name, click to open the bone window |
+| Bone window | `windows/bone.rs` | Dimension X/Y/Z, Color R/G/B/A and colour picker, Reset per part |
+| Animation list | `windows/search_animation.rs` | filter by name, click to play, **Stop animation** |
+| Shortcut window | `windows/info.rs` | the list of keys (`I`), centred, cannot be moved |
+| Shortcuts | `src/interactions/key.rs` | one key, one `Signal` (`ToggleUi`, `ToggleSearchModel`…), handled in `main.rs` |
 | Docking | `tiling.rs` | 2 zones (left and right), 20 % of the width (at least 140 px), a window docks when it comes within 25 px of the edge |
-| Actions | `window_utils.rs` | applies the changes of the frame (colours, sizes, animations, docking) after the windows are drawn |
+| Actions | `windows/utils.rs` | applies the changes of the frame (body, colours, sizes, animations, docking) after the windows are drawn |
 
 <!-- TODO(nbacconn) · 3-4 lines
      - Pourquoi collecter les changements pendant la frame et les appliquer après (`PendingTilingChanges`, `apply_frame_actions`) ? (indice : le borrow checker)
