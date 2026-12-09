@@ -1,6 +1,6 @@
 // ── Imports ─────────────────────────────────────────────────────────────────
 use crate::{
-    skeleton::Skeleton,
+    body::Skeleton,
     ui::{
         tiling::{
             PendingTilingChanges,

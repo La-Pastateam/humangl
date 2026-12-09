@@ -2,7 +2,7 @@ use anyhow::{Context, Result};
 use std::path::{Path, PathBuf};
 use std::{collections::HashMap, fs};
 
-use crate::skeleton::Skeleton;
+use crate::body::Skeleton;
 
 pub fn load_skeleton(path: &Path) -> Result<Skeleton> {
     let text = fs::read_to_string(path)

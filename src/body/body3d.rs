@@ -4,8 +4,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::animation::{Animate, Animator, load_clip_repo};
-use crate::skeleton::load_skeleton::load_skeleton_repo;
-use crate::skeleton::{Skeleton, bone::Bone};
+use crate::body::load_skeleton::load_skeleton_repo;
+use crate::body::{Skeleton, bone::Bone};
 use crate::utils::color::Rgba;
 use crate::utils::math::{Vector3, vec3};
 

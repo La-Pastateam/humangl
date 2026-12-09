@@ -16,17 +16,16 @@ use winit::event::{Event, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, EventLoop};
 use winit::window::{Window, WindowId};
 
-
 use app::App;
 use interactions::key::*;
 use utils::math::vec2;
 
 mod animation;
 mod app;
+mod body;
 mod interactions;
 mod model;
 mod parser;
-mod skeleton;
 mod utils;
 mod vulkan;
 
@@ -76,9 +75,10 @@ impl GeneralApp {
 impl ApplicationHandler for GeneralApp {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         if self.window.is_none()
-            && let Err(err) = self.init(event_loop) {
-                self.fail(event_loop, err);
-            }
+            && let Err(err) = self.init(event_loop)
+        {
+            self.fail(event_loop, err);
+        }
     }
 
     fn new_events(&mut self, _event_loop: &ActiveEventLoop, _cause: StartCause) {

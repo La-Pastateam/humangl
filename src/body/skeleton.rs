@@ -3,7 +3,7 @@ use serde::Deserialize;
 use std::collections::HashSet;
 
 use crate::matrix_stack::MatrixStack;
-use crate::skeleton::bone::Bone;
+use crate::body::bone::Bone;
 use crate::utils::math::Matrix4;
 
 #[derive(Debug, Deserialize, Clone)]

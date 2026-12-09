@@ -1,4 +1,4 @@
-use crate::skeleton::Skeleton;
+use crate::body::Skeleton;
 
 pub trait Animate {
     // dt : temps écoulé  depuis la derniere frame

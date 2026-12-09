@@ -1,6 +1,6 @@
 // ── Imports ─────────────────────────────────────────────────────────────────
 use crate::{
-    app::App, skeleton::Skeleton, ui::{
+    app::App, body::Skeleton, ui::{
         menu_bar::draw::MenuBarAction, tiling::{
             PendingTilingChanges,
             TileWindowId,

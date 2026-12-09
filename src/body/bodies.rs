@@ -1,7 +1,7 @@
 use anyhow::{Result, ensure};
 use std::collections::HashMap;
 
-use crate::skeleton::body3d::Body3D;
+use crate::body::body3d::Body3D;
 
 #[derive(Debug)]
 pub struct Bodies {
