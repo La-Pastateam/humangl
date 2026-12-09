@@ -41,6 +41,16 @@ struct GeneralApp {
     app: Option<App>,
     minimized: bool,
     last_frame: Instant,
+    state: Result<()>,
+}
+
+impl GeneralApp {
+    fn exit_app(&mut self, elwt: &ActiveEventLoop) {
+        elwt.exit();
+        if let Some(app) = &mut self.app {
+            unsafe { app.destroy() };
+        }
+    }
 }
 
 impl ApplicationHandler for GeneralApp {
@@ -54,10 +64,18 @@ impl ApplicationHandler for GeneralApp {
                 .create_window(window_attributes)
                 .expect("Failed to create window");
 
-            let app = unsafe { App::create(&window).expect("Failed to create app") };
+            let app = unsafe { App::create(&window) };
 
-            self.window = Some(window);
-            self.app = Some(app);
+            match app {
+                Ok(app) => {
+                    self.window = Some(window);
+                    self.app = Some(app);
+                }
+                Err(err) => {
+                    event_loop.exit();
+                    self.state = Err(err);
+                }
+            }
         }
     }
 
@@ -143,7 +161,7 @@ impl ApplicationHandler for GeneralApp {
             }
             // Destroy our Vulkan app.
             WindowEvent::CloseRequested => {
-                exit_app(app, event_loop);
+                self.exit_app(event_loop);
             }
 
             WindowEvent::MouseInput { button, state, .. } => match state {
@@ -164,15 +182,27 @@ impl ApplicationHandler for GeneralApp {
                     && !app.ui_system.imgui.io().want_capture_keyboard =>
             {
                 match handle_input(event.physical_key, &mut app.data) {
-                    Ok(Signal::ResetDimsAndColors) => app.bodies.get_current_body_mut().skeleton_mut().reset_bones(),
-                    Ok(Signal::ToggleSearchModel) => app.ui_system.show_model_search = !app.ui_system.show_model_search,
-                    Ok(Signal::ToggleSearchAnim) => app.ui_system.show_animation_search = !app.ui_system.show_animation_search,
-                    Ok(Signal::ToggleSearchBone) => app.ui_system.show_bone_search = !app.ui_system.show_bone_search,
-                    Ok(Signal::ToggleInfo) => app.ui_system.show_help_window = !app.ui_system.show_help_window,
+                    Ok(Signal::ResetDimsAndColors) => app
+                        .bodies
+                        .get_current_body_mut()
+                        .skeleton_mut()
+                        .reset_bones(),
+                    Ok(Signal::ToggleSearchModel) => {
+                        app.ui_system.show_model_search = !app.ui_system.show_model_search
+                    }
+                    Ok(Signal::ToggleSearchAnim) => {
+                        app.ui_system.show_animation_search = !app.ui_system.show_animation_search
+                    }
+                    Ok(Signal::ToggleSearchBone) => {
+                        app.ui_system.show_bone_search = !app.ui_system.show_bone_search
+                    }
+                    Ok(Signal::ToggleInfo) => {
+                        app.ui_system.show_help_window = !app.ui_system.show_help_window
+                    }
                     Ok(Signal::ToggleUi) => app.ui_system.show_ui = !app.ui_system.show_ui,
                     Ok(Signal::Nothing) => {}
                     Ok(Signal::Exit) => {
-                        exit_app(app, event_loop);
+                        self.exit_app(event_loop);
                     }
                     Err(e) => {
                         error!("Error has ocurred while operating input {e}");
@@ -193,15 +223,10 @@ fn main() -> Result<()> {
         app: None,
         minimized: false,
         last_frame: Instant::now(),
+        state: Ok(()),
     };
 
     event_loop.run_app(&mut runner)?;
-    Ok(())
-}
 
-fn exit_app(app: &mut App, elwt: &ActiveEventLoop) {
-    elwt.exit();
-    unsafe {
-        app.destroy();
-    }
+    runner.state
 }
