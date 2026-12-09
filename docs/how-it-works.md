@@ -43,7 +43,7 @@
   <img src="diagrams/anchor-pivot.svg" alt="LeftUpperArm and LeftForeArm, before and after the upper arm grows from 28 to 50: the translation a′ goes from the pivot of the upper arm to the anchor of the forearm, and grows with it" width="860">
 </p>
 
-A `Bone` (`src/skeleton/bone.rs`). The index of a bone is its position in the skeleton's list.
+A `Bone` (`src/body/bone.rs`). The index of a bone is its position in the skeleton's list.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -115,7 +115,7 @@ pub fn push(&mut self, matrix: Mat4) {
 ```
 
 ```rust
-// src/skeleton/skeleton.rs: depth-first visit, from each root
+// src/body/skeleton.rs: depth-first visit, from each root
 fn visit(&self, idx: usize, bone: &Bone, parent: Option<&Bone>, stack: &mut MatrixStack, result: &mut [Matrix4]) {
     stack.push(bone.transform(parent));
     result[idx] = *stack.top();
