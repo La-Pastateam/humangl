@@ -6,7 +6,7 @@
     clippy::unnecessary_wraps
 )]
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use log::*;
 use std::time::Instant;
 use winit::application::ApplicationHandler;
@@ -45,6 +45,27 @@ struct GeneralApp {
 }
 
 impl GeneralApp {
+    fn init(&mut self, event_loop: &ActiveEventLoop) -> Result<()> {
+        let window_attributes = Window::default_attributes()
+            .with_title("HumanGL")
+            .with_inner_size(LogicalSize::new(1024, 768));
+
+        let window = event_loop
+            .create_window(window_attributes)
+            .context("Failed to create window")?;
+
+        let app = unsafe { App::create(&window)? };
+
+        self.window = Some(window);
+        self.app = Some(app);
+        Ok(())
+    }
+
+    fn fail(&mut self, elwt: &ActiveEventLoop, err: anyhow::Error) {
+        self.state = Err(err);
+        self.exit_app(elwt)
+    }
+
     fn exit_app(&mut self, elwt: &ActiveEventLoop) {
         elwt.exit();
         if let Some(app) = &mut self.app {
@@ -56,25 +77,8 @@ impl GeneralApp {
 impl ApplicationHandler for GeneralApp {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         if self.window.is_none() {
-            let window_attributes = Window::default_attributes()
-                .with_title("HumanGL")
-                .with_inner_size(LogicalSize::new(1024, 768));
-
-            let window = event_loop
-                .create_window(window_attributes)
-                .expect("Failed to create window");
-
-            let app = unsafe { App::create(&window) };
-
-            match app {
-                Ok(app) => {
-                    self.window = Some(window);
-                    self.app = Some(app);
-                }
-                Err(err) => {
-                    event_loop.exit();
-                    self.state = Err(err);
-                }
+            if let Err(err) = self.init(event_loop) {
+                self.fail(event_loop, err);
             }
         }
     }
@@ -90,13 +94,20 @@ impl ApplicationHandler for GeneralApp {
         }
     }
 
-    fn about_to_wait(&mut self, _event_loop: &ActiveEventLoop) {
-        if let (Some(window), Some(app)) = (&self.window, &mut self.app) {
-            app.ui_system
-                .platform
-                .prepare_frame(app.ui_system.imgui.io_mut(), window)
-                .expect("Failed to prepare frame");
-            window.request_redraw();
+    fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        let (Some(window), Some(app)) = (&self.window, &mut self.app) else {
+            return;
+        };
+
+        let result = app
+            .ui_system
+            .platform
+            .prepare_frame(app.ui_system.imgui.io_mut(), window)
+            .context("Failed to prepare frame");
+
+        match result {
+            Ok(()) => window.request_redraw(),
+            Err(err) => self.fail(event_loop, err),
         }
     }
 
@@ -143,9 +154,8 @@ impl ApplicationHandler for GeneralApp {
         match event {
             // Render a frame if our Vulkan app is not being destroyed.
             WindowEvent::RedrawRequested if !event_loop.exiting() && !self.minimized => {
-                if let Err(e) = unsafe { app.render(window) } {
-                    error!("{e:#}");
-                    process::exit(1);
+                if let Err(err) = unsafe { app.render(window) } {
+                    self.fail(event_loop, err);
                 }
             }
             WindowEvent::Resized(size) => {
@@ -153,9 +163,10 @@ impl ApplicationHandler for GeneralApp {
                     self.minimized = true;
                 } else {
                     self.minimized = false;
-                    unsafe {
-                        app.recreate_swapchain(window)
-                            .expect("Swapchain recreation failed");
+                    let result = unsafe { app.recreate_swapchain(window) }
+                        .context("Swapchain recreation failed");
+                    if let Err(err) = result {
+                        self.fail(event_loop, err);
                     }
                 }
             }
