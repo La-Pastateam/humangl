@@ -131,14 +131,13 @@ To achieve a smooth movement, it is necessary to calculate the intermediate posi
 
 #### 2. Changing the size of a limb
 
-At runtime: **Bones → Search bone**, click a bone, then change **Dimension X / Y / Z**.  
+<u>At runtime</u>: **Bones → Search bone**, click a bone, then change **Dimension X / Y / Z**.  
 **Reset** puts the size back, and **Bones → Reset bones** resets every bone (size and colour).  
 
-In the files: the field `dimension` of each bone, in `resources/bodies/human/skeletons/woman.ron` (or `man.ron`).
+Changing X, Y, or Z updates the bone's `dimension` field in memory right away. Because the UI and scene are drawn every frame in an immediate-mode loop, the next rendered frame immediately uses the new `dimension` in the bone's transform matrix—no restart or reload needed.
 
-<!-- TODO(nbacconn) · 2 lines
-     - Quand on tape une valeur dans la fenêtre, quelle donnée de l'os change ? Quand est-ce que l'image se met à jour ? -->
-✍️
+<u>In the files</u>: the field `dimension` of each bone, in `resources/bodies/human/skeletons/woman.ron` (or `man.ron`).
+
 
 When the dimension of a member is modified, all child members are automatically repositioned – thanks to the matrix stack – whilst the `anchor` point is always calculated relative to the parent members, so they remain ‘glued’ together!  
 
@@ -185,11 +184,9 @@ This saves GPU memory, and resizing a limb only changes a matrix, so the vertice
   <img src="docs/diagrams/matrix-stack.svg" alt="The matrix stack during the visit: push(Torso), push(LeftUpperArm), push(LeftForeArm), then two pops back to the Torso, then push(RightUpperArm)" width="860">
 </p>
 
-<!-- TODO(nbacconn) · 3-4 lines
-     - Que fait `push` ? Que fait `pop` ? Pourquoi le bas de la pile est-il toujours la matrice identité ?
-     - Pourquoi a-t-on besoin d'un `pop` après les enfants d'un os (étape 4 du schéma) ?
-     - Différence avec le glPushMatrix d'OpenGL : ici `push(M)` empile directement top·M. -->
-✍️
+`push(M)` multiplies the current top matrix by `M` (`top * M`) and pushes the result onto the stack.  
+`pop()` removes the top matrix to restore the parent's transform.  
+Starting with the identity matrix at the base means root transforms apply in world space, and popping after visiting an arm's children prevents their transforms from leaking into the next sibling branch.
 
 ### Words to know
 
@@ -201,10 +198,10 @@ This saves GPU memory, and resizing a limb only changes a matrix, so the vertice
 | **Skeleton** | All the bones linked as a tree: one root bone (the Torso), and every other bone has a parent and can have children that follow it. |
 | **Anchor** | The point on the parent bone where the bone is attached, like the shoulder on the Torso. |
 | **Pivot** | The point of the bone that it rotates around: its joint, like the elbow for the forearm. |
-| **Matrix** | <!-- TODO(nbacconn) --> ✍️ |
-| **Matrix stack** | <!-- TODO(nbacconn) --> ✍️ |
-| **Keyframe** | <!-- TODO(nbacconn) : une pose (rotation de chaque os) et le temps pour aller à la suivante --> ✍️ |
-| **Interpolation** | <!-- TODO(nbacconn) : la pose entre deux keyframes --> ✍️ |
+| **Matrix** | A 4×4 table of numbers used to move, rotate, or scale points and bones in 3D space. |
+| **Matrix stack** | A push/pop stack of 4×4 matrices that keeps track of parent transforms while walking down the skeleton tree. |
+| **Keyframe** | A snapshot of a pose (the rotation of each bone, plus any root movement) and the duration to reach the next pose. |
+| **Interpolation** | Blending smoothly between two keyframes so the movement stays fluid instead of jumping from pose to pose. |
 
 <!-- GPU, Vulkan, frame, shader: see the [Words to know of Scop](https://github.com/ficeloo/scop#words-to-know). -->
 
@@ -222,9 +219,7 @@ The first `make` builds the `rust-vulkan-env` image (a few minutes). HumanGL ope
 
 The body shown at start is `DEFAULT_BODY` in `src/app.rs`.
 
-<!-- TODO(nbacconn) · 2 lines
-     - Pourquoi Podman ? Quel problème ça règle sur une machine sans droits root, comme celles de l'école (paquets Vulkan, glslc) ? -->
-✍️
+Podman runs rootless containers with a consistent Rust, Vulkan, glslc, and display setup.
 
 ### Controls
 
@@ -504,10 +499,7 @@ The bugs we met, how we fixed them, and what we learned: [docs/lessons.md](docs/
 
 ## Why this README
 
-<!-- TODO(nbacconn) · 3-4 lines (à écrire à deux si vous voulez)
-     - À qui sert ce README (un dev qui découvre le projet, vous deux, quelqu'un qui découvre la 3D) ?
-     - Qu'est-ce qu'il vous a appris en l'écrivant ? -->
-✍️
+This README is written for anyone discovering the project—whether a teammate, a fellow student with no 3D background, or a developer reading the code—as well as a reference for ourselves. Writing it helped clarify how our immediate-mode UI, matrix stack, and modular file layout fit together, and highlighted rough edges we still want to polish.
 
 ---
 
@@ -523,14 +515,14 @@ The bugs we met, how we fixed them, and what we learned: [docs/lessons.md](docs/
 
 **Hierarchical models and matrix stacks**
 
-<!-- TODO(tcros) et TODO(nbacconn) : ajoutez ce que vous avez vraiment lu (cours, vidéos, articles). -->
+- [Processing Forum](https://forum.processing.org/two/discussion/5022/understanding-the-concept-of-a-matrix-stack.html)
+- [Stack overflow](https://stackoverflow.com/questions/3755998/what-is-the-point-of-the-matrix-stack-in-opengl)
+- [Webgpu tutorial](https://webgpufundamentals.org/webgpu/lessons/webgpu-matrix-stacks.html)
 
 **Interface**
 
 - [Dear ImGui](https://github.com/ocornut/imgui) and its Rust bindings [`imgui-rs` 0.12](https://docs.rs/imgui/0.12.0/imgui/)
 - [`imgui-winit-support` 0.13](https://docs.rs/imgui-winit-support/0.13.0/imgui_winit_support/)
-
-<!-- TODO(nbacconn) : ajoute ce qui t'a servi pour écrire le renderer ImGui sur Vulkan (exemples imgui_impl_vulkan, etc.). -->
 
 **Animation files and tools**
 
@@ -542,9 +534,8 @@ The bugs we met, how we fixed them, and what we learned: [docs/lessons.md](docs/
 
 AI was used very little for the technical part of this project. The list below is **to be checked and completed by tcros and nbacconn**.
 
-- **This README:** structure, figures, banner, screenshots and animations, tables, and the facts copied from the code (Claude, by Anthropic).
+- **This README:** structure, figures, banner, screenshots and animations, tables, and the facts copied from the code (Claude, by Anthropic, and Gemini, by Google).
 - **Body and animation files:** `woman.ron` (converted from the old `Human::woman` code), `man.ron`, the cat and the tree (skeletons and animations), and the human moves `walk_plus`, `wave`, `stretch` and `orange_justice` were generated by Claude. The loading code (`src/body/`) is ours.
-
+- **UI**: AI was used to understand the various functionalities of the imgui crate and sometimes to give a `Rust` syntax of a `C++` imgui function
 <!-- TODO(tcros) · 1-3 lines : pour quoi as-tu utilisé l'IA (explications, débogage, relecture) ? Rien d'autre ? -->
 <!-- TODO(nbacconn) · 1-3 lines : pareil pour toi (interface, Podman, Makefile). -->
-✍️
