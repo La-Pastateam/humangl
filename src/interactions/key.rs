@@ -10,6 +10,8 @@ pub enum Signal {
     ToggleInfo,
     ToggleSearchBone,
     ToggleSearchAnim,
+    ToggleSearchModel,
+    ResetDimsAndColors,
 }
 
 pub fn handle_input(input: PhysicalKey, data: &mut AppData) -> Result<Signal> {
@@ -18,6 +20,8 @@ pub fn handle_input(input: PhysicalKey, data: &mut AppData) -> Result<Signal> {
         PhysicalKey::Code(KeyCode::KeyI) => Ok(Signal::ToggleInfo),
         PhysicalKey::Code(KeyCode::KeyB) => Ok(Signal::ToggleSearchBone),
         PhysicalKey::Code(KeyCode::KeyA) => Ok(Signal::ToggleSearchAnim),
+        PhysicalKey::Code(KeyCode::KeyM) => Ok(Signal::ToggleSearchModel),
+        PhysicalKey::Code(KeyCode::KeyR) => Ok(Signal::ResetDimsAndColors),
         PhysicalKey::Code(KeyCode::Escape) => Ok(Signal::Exit),
         _ => Ok(Signal::Nothing),
     }

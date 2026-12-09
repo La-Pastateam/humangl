@@ -25,7 +25,23 @@ impl Bodies {
 // ── Methods ─────────────────────────────────────────────────────────────────
 
 impl Bodies {
-    pub fn current(&self) -> &Body3D {
+    pub fn bodies(&self) -> &HashMap<String, Body3D> {
+        &self.bodies
+    }
+
+    pub fn bodies_mut(&mut self) -> &mut HashMap<String, Body3D> {
+        &mut self.bodies
+    }
+
+    pub fn current(&self) -> &String {
+        &self.current
+    }
+
+    pub fn current_mut(&mut self) -> &mut String {
+        &mut self.current
+    }
+
+    pub fn get_current_body(&self) -> &Body3D {
         self.bodies.get(&self.current).unwrap_or_else(|| {
             panic!(
                 "Le body courant « {} » est introuvable (devrait être garanti par Bodies::new)",
@@ -34,7 +50,7 @@ impl Bodies {
         })
     }
 
-    pub fn current_mut(&mut self) -> &mut Body3D {
+    pub fn get_current_body_mut(&mut self) -> &mut Body3D {
         self.bodies.get_mut(&self.current).unwrap_or_else(|| {
             panic!(
                 "Le body courant « {} » est introuvable (devrait être garanti par Bodies::new)",

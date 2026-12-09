@@ -32,10 +32,13 @@ impl InfoWindow {
         let title = "INFO";
 
         let info_content = vec![
+            ShortcutEntry { key: "Esc", description: "Exit program" },
             ShortcutEntry { key: "I", description: "Toggle Info Window" },
             ShortcutEntry { key: "U", description: "Toggle all UI" },
+            ShortcutEntry { key: "M", description: "Toggle Search 3D Model Window" },
             ShortcutEntry { key: "B", description: "Toggle Search Bone Window" },
             ShortcutEntry { key: "A", description: "Toggle Search Anim Window" },
+            ShortcutEntry { key: "R", description: "Reset dimensions and colors" },
             ShortcutEntry { key: "Mouse right Click", description: "Rotate model" },
         ];
 

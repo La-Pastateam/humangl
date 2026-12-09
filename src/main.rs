@@ -164,6 +164,8 @@ impl ApplicationHandler for GeneralApp {
                     && !app.ui_system.imgui.io().want_capture_keyboard =>
             {
                 match handle_input(event.physical_key, &mut app.data) {
+                    Ok(Signal::ResetDimsAndColors) => app.bodies.get_current_body_mut().skeleton_mut().reset_bones(),
+                    Ok(Signal::ToggleSearchModel) => app.ui_system.show_model_search = !app.ui_system.show_model_search,
                     Ok(Signal::ToggleSearchAnim) => app.ui_system.show_animation_search = !app.ui_system.show_animation_search,
                     Ok(Signal::ToggleSearchBone) => app.ui_system.show_bone_search = !app.ui_system.show_bone_search,
                     Ok(Signal::ToggleInfo) => app.ui_system.show_help_window = !app.ui_system.show_help_window,
