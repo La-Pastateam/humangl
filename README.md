@@ -60,14 +60,9 @@ HumanGL was made as part of the HumanGL project of [42](https://42.fr/), a progr
 
 ### What is HumanGL
 
-<!-- TODO(tcros) · 4-5 lines
-     - Quel est le but du projet ? (modèle hiérarchique et matrix stack faite maison)
-     - Que voit-on à l'écran quand on lance HumanGL ?
-     - Pourquoi refaire sa propre matrix stack ? (depuis OpenGL 3.0, glRotate, glPushMatrix… sont dépréciés)
-     - Pourquoi Vulkan plutôt qu'OpenGL, et pourquoi ça ne change rien au cœur du projet
-       (la matrix stack et les transformations sont les nôtres) ? Lien avec Scop (même base de code).
-     Le contexte 42 est déjà donné en haut : ne parle ni du sujet ni de la soutenance. -->
-✍️
+HumanGL explores the basics of creating an animated model, moving from a matrix hierarchy to position calculations.  
+We used Vulkan for the simple reason that we take pleasure in ~~suffering~~ understanding the inner workings of low-level 3D modelling, hence our choice of Rust as our primary language.  
+Finally, much of this project stems directly from [Scop](https://github.com/ficeloo/scop), another 42 project.
 
 ### What you see
 
@@ -77,7 +72,7 @@ HumanGL was made as part of the HumanGL project of [42](https://42.fr/), a progr
 
 Every part of the body is the same cube, with its own size, colour and matrix. The interface is shown in [Instructions](#the-interface).
 
-The same engine moves other bodies, each read from a file:
+The same engine moves other bodies, with more bones, each read from a file:
 
 | `man` (`walk_plus`) | `cat` (`lick`) | `tree` (`storm`) |
 | :---: | :---: | :---: |
@@ -104,48 +99,48 @@ Four points sum up HumanGL. Each one has its own part below.
 
 #### 1. The movement patterns
 
-The subject asks for 3 moves: walk, jump and stay put. The human has 11, each in its own file in `resources/bodies/human/animations/`. Both humans, `woman` and `man`, play them:
+The subject asks for 3 moves: walk, jump and stay put. The human has 10, each in its own file in `resources/bodies/human/animations/`. Both humans, `woman` and `man`, can play them:
 
 | Animation | Keyframes | Duration | Loops? |
 | --- | ---: | ---: | :---: |
 | `idle` (stay put) | 16 | 3.20 s | yes |
 | `walk` | 16 | 1.00 s | yes |
-| `jump` | 11 | 1.64 s | no: goes back to `idle` at the end |
+| `jump` | 11 | 1.64 s | no |
 | `t_pose` | 1 | | yes |
 | `six_seven` | 16 | 0.90 s | yes |
-| `fortnite_dance` | 16 | 0.80 s | yes |
 | `orange_justice` | 160 | 4.00 s | yes |
 | `default_dance` | 160 | 6.40 s | yes |
 | `walk_plus` | 16 | 1.00 s | yes |
 | `wave` | 10 | 2.27 s | no |
 | `stretch` | 8 | 3.40 s | no |
 
+> Note that every non-looping animation goes back to `idle` at the end
+
 `walk_plus`, `wave`, `stretch` and `orange_justice` also move the hands and feet of `man`. `woman` has no hands or feet: for her, those bones are ignored. The cat and the tree have their own moves (see [More features](#more-features)).
 
-<!-- TODO(tcros) · 3-4 lines
-     - Qu'est-ce qu'une keyframe ? Que contient-elle (rotation de chaque os, `root`, `duration`) ?
-     - Entre deux keyframes, que fait le programme (interpolation) ? Pourquoi c'est fluide ?
-     - Comment le corps entier se déplace-t-il pendant le saut (`root`) ? -->
-✍️
+To perform an animation, we need to determine the axis of rotation for each bone over time – a movement is, in fact, simply a succession of rotations around an axis, the pivot point !  
+
+To do this, we use the `KeyFrame` structure, which records the position of all the bones in the skeleton at a given time, whilst also providing the duration of that position.  
+
+To achieve a smooth movement, it is necessary to calculate the intermediate positions by interpolating between two `KeyFrames`  
 
 <p align="center">
   <img src="docs/images/dance.webp" alt="The man dancing orange_justice: arms crossed in front, then a shrug, then a clap above the head" width="300"><br>
-  <sub><code>orange_justice</code>, one of the 8 extra moves</sub>
+  <sub><code>orange_justice</code>, one of the 7 extra moves</sub>
 </p>
 
 #### 2. Changing the size of a limb
 
-At runtime: **Bones → Search bone**, click a bone, then change **Dimension X / Y / Z**. **Reset** puts the size back, and **Bones → Reset bones** resets every bone (size and colour). In the files: the field `dimension` of each bone, in `resources/bodies/human/skeletons/woman.ron` (or `man.ron`).
+At runtime: **Bones → Search bone**, click a bone, then change **Dimension X / Y / Z**.  
+**Reset** puts the size back, and **Bones → Reset bones** resets every bone (size and colour).  
+
+In the files: the field `dimension` of each bone, in `resources/bodies/human/skeletons/woman.ron` (or `man.ron`).
 
 <!-- TODO(nbacconn) · 2 lines
      - Quand on tape une valeur dans la fenêtre, quelle donnée de l'os change ? Quand est-ce que l'image se met à jour ? -->
 ✍️
 
-<!-- TODO(tcros) · 2-3 lines
-     - Quand un membre change de taille, ceux qui y sont attachés se replacent seuls.
-       Pourquoi l'avant-bras reste-t-il collé au bras quand le bras grandit ?
-     - Indice : l'anchor de l'enfant est donné en fraction de la taille du parent (`Bone::transform`). -->
-✍️
+When the dimension of a member is modified, all child members are automatically repositioned – thanks to the matrix stack – whilst the `anchor` point is always calculated relative to the parent members, so they remain ‘glued’ together!  
 
 | Before: `LeftUpperArm` is 28 long | After: 50 long, the forearm follows |
 | :---: | :---: |
@@ -171,11 +166,8 @@ self.device.cmd_push_constants(command_buffer, layout, vk::ShaderStageFlags::FRA
 self.device.cmd_draw_indexed(command_buffer, self.data.indices.len() as u32, 1, 0, 0, 0);
 ```
 
-<!-- TODO(tcros) · 3-4 lines
-     - Pourquoi un seul cube 1×1×1 sur le GPU, et pas 10 objets ?
-     - Que font `from_scale(dimension)` et `from_translation(-pivot)`, et pourquoi dans cet ordre ?
-     - Qu'est-ce qu'un push constant, en une phrase simple ? -->
-✍️
+Every body part has the same shape, so the GPU stores one 1×1×1 cube and each bone reuses it with its own matrix.  
+This saves GPU memory, and resizing a limb only changes a matrix, so the vertices never have to be uploaded again.
 
 #### 4. The hierarchical model and the matrix stack
 
@@ -185,11 +177,7 @@ self.device.cmd_draw_indexed(command_buffer, self.data.indices.len() as u32, 1, 
   <img src="docs/diagrams/skeleton.svg" alt="The 10 bones: Torso is the root; Head, both upper arms and both thighs are its children; each forearm is the child of its upper arm, each lower leg the child of its thigh" width="860">
 </p>
 
-<!-- TODO(tcros) · 2-3 lines
-     - Pourquoi le Torso est-il la racine ?
-     - Si le Torso tourne, tous les membres suivent ; si le bras tourne, seul l'avant-bras suit.
-       Comment la hiérarchie donne-t-elle ce comportement ? -->
-✍️
+> The Torso is the root because every limb is attached to it, and it sits near the body's centre of mass, so moving it moves the whole body naturally.
 
 **The matrix stack.** To compute where each bone is, we visit the tree from the Torso, and a stack of matrices remembers the parents:
 
@@ -209,16 +197,16 @@ self.device.cmd_draw_indexed(command_buffer, self.data.indices.len() as u32, 1, 
 
 | Word | Meaning |
 | --- | --- |
-| **Bone** | <!-- TODO(tcros) --> ✍️ |
-| **Skeleton** | <!-- TODO(tcros) : un os racine, des parents, des enfants --> ✍️ |
-| **Anchor** | <!-- TODO(tcros) : où l'os s'accroche sur son parent --> ✍️ |
-| **Pivot** | <!-- TODO(tcros) : le point autour duquel l'os tourne (l'articulation) --> ✍️ |
+| **Bone** | One part of the body (head, forearm, thigh…), drawn as a box with its own size and colour. |
+| **Skeleton** | All the bones linked as a tree: one root bone (the Torso), and every other bone has a parent and can have children that follow it. |
+| **Anchor** | The point on the parent bone where the bone is attached, like the shoulder on the Torso. |
+| **Pivot** | The point of the bone that it rotates around: its joint, like the elbow for the forearm. |
 | **Matrix** | <!-- TODO(nbacconn) --> ✍️ |
 | **Matrix stack** | <!-- TODO(nbacconn) --> ✍️ |
 | **Keyframe** | <!-- TODO(nbacconn) : une pose (rotation de chaque os) et le temps pour aller à la suivante --> ✍️ |
 | **Interpolation** | <!-- TODO(nbacconn) : la pose entre deux keyframes --> ✍️ |
 
-GPU, Vulkan, frame, shader: see the [Words to know of Scop](https://github.com/ficeloo/scop#words-to-know).
+<!-- GPU, Vulkan, frame, shader: see the [Words to know of Scop](https://github.com/ficeloo/scop#words-to-know). -->
 
 ****
 
@@ -343,7 +331,7 @@ All rules accept `MODE=dev` (default) or `MODE=release`. The build, run, test an
 
 ### More features
 
-- **Other move patterns:** `six_seven`, `fortnite_dance`, `orange_justice`, `default_dance`, `walk_plus`, `wave`, `stretch` and `t_pose`.
+- **Other move patterns:** `six_seven`,  `orange_justice`, `default_dance`, `walk_plus`, `wave`, `stretch` and `t_pose`.
 - **A graphical interface to change each body part:** size and colour of every bone, with a reset per field, per bone, or for all bones.
 - **Change the body at runtime:** **3D Model → Change model** (or `M`) lists every body; click one to show it. Each body keeps its own animation and its own bone changes.
 - **Skeletons from files, and several bodies:** every body is a `.ron` file. Bodies are grouped in families, and all the bodies of a family share its animations. <!-- TODO(tcros) · 1-2 lines : format du fichier (un os = label, parent_idx, color, dimension, anchor, pivot), ce que ça permet. -->
@@ -361,7 +349,6 @@ All rules accept `MODE=dev` (default) or `MODE=release`. The build, run, test an
 
 - **Bodies and animations in files:** every `.ron` file of `resources/bodies/<family>/skeletons/` and `resources/bodies/<family>/animations/` is loaded at start. A new body or a new move needs no new code.
 - **Checks at load:** a skeleton is refused if a bone's parent comes after it in the list, or if two bones share a label.
-- **Clean errors:** a wrong file stops HumanGL with a message that names the file (and the line, for a syntax error) and the exit code 1, without a panic. Vulkan errors at start or while drawing a frame end the same way.
 - **Bones missing from a keyframe go back to their rest rotation,** so a bone moved by one animation does not stay frozen in the next one.
 - **Smooth moves:** the pose between two keyframes is interpolated, so the moves stay smooth at any frame rate.
 - **The whole body moves:** a keyframe can move the torso (`root`), so the human really leaves the ground when it jumps.
@@ -375,12 +362,6 @@ All rules accept `MODE=dev` (default) or `MODE=release`. The build, run, test an
 - **Podman container:** the same build environment on every computer.
 
 </details>
-
-### In progress
-
-<!-- À compléter quand c'est fini, puis déplacer chaque ligne dans More features ou Extras. -->
-
-- **Interface tweaks.** <!-- TODO(nbacconn) : liste les réglages faits, ou supprime la ligne. -->
 
 ****
 
@@ -562,7 +543,7 @@ The bugs we met, how we fixed them, and what we learned: [docs/lessons.md](docs/
 AI was used very little for the technical part of this project. The list below is **to be checked and completed by tcros and nbacconn**.
 
 - **This README:** structure, figures, banner, screenshots and animations, tables, and the facts copied from the code (Claude, by Anthropic).
-- **Body and animation files:** `woman.ron` (converted from the old `Human::woman` code), `man.ron`, the cat and the tree (skeletons and animations), and the human moves `walk_plus`, `wave`, `stretch` and `orange_justice` were generated by Claude. Python scripts computed the poses (inverse kinematics for `lick` and `orange_justice`), then the files were checked in a copy of the engine and in HumanGL. The loading code (`src/body/`) is ours.
+- **Body and animation files:** `woman.ron` (converted from the old `Human::woman` code), `man.ron`, the cat and the tree (skeletons and animations), and the human moves `walk_plus`, `wave`, `stretch` and `orange_justice` were generated by Claude. The loading code (`src/body/`) is ours.
 
 <!-- TODO(tcros) · 1-3 lines : pour quoi as-tu utilisé l'IA (explications, débogage, relecture) ? Rien d'autre ? -->
 <!-- TODO(nbacconn) · 1-3 lines : pareil pour toi (interface, Podman, Makefile). -->
