@@ -370,26 +370,21 @@ You can check more of this project in the [docs](docs/) folder.
 
 ### Known limitations
 
-<!-- TODO(tcros) et TODO(nbacconn) : une puce par limite, le problème puis la piste. Chacun ses parties.
-     Faits relevés dans le code, à garder, corriger ou retirer :
-     - (tcros) Un squelette n'a pas de rotation de repos : sans animation, l'arbre est tout droit (branches,
-       feuilles et pommes à la verticale) ; elles ne s'inclinent que dans les clips. Lancer `idle` au démarrage ?
-     - (tcros) Les fichiers de l'arbre pèsent 7 Mo (312 os × 75 à 120 keyframes par clip).
-     - (tcros) La caméra ne tourne qu'horizontalement : le pitch reste à −20° (le mouvement vertical de la souris
-       est stocké dans angvel.y mais jamais utilisé). Pas de zoom à la molette.
-     - (tcros) La vitesse d'animation existe (`Animator::change_speed`, de −5 à 5) mais rien ne l'appelle :
-       elle n'est pas dans l'interface (le TODO.md la coche pourtant).
-     - (tcros) Changer d'animation repart du temps 0 du nouveau clip, sans transition entre les deux clips.
-     - (tcros) Le nom des os dans les .ron doit être exactement le label de l'os (« LeftForeArm ») : une faute de frappe
-       ne donne pas d'erreur, l'os reste simplement dans sa rotation de repos.
-     - (tcros) Restes de Scop : `parse_obj` (lecture des .obj) et le champ `mip_levels` d'AppData ne servent plus.
-     - (tcros, si tu veux) Si `recreate_swapchain` échoue en plein milieu, `destroy` peut détruire une seconde fois
-       des objets déjà détruits (leurs handles restent dans `data`) : rare, le programme se ferme de toute façon.
-     - (nbacconn) Les points du Makefile (voir Instructions).
-     - (nbacconn) En changeant de corps, une fenêtre d'os ouverte reste ouverte et montre l'os de même indice
-       dans le nouveau corps (un autre os), ou se ferme s'il n'existe pas (`collect_windows`). À vérifier.
-     - (les deux) Aucun test (`make test` ne lance rien). -->
-✍️
+- **No rest pose on skeletons.** Bones have no rest rotation: with no animation playing, every
+  skeleton is perfectly straight (the tree's branches, leaves and apples all point upwards) and only
+  bends inside clips.
+- **Heavy animation files.** The tree's clips weigh about 7 MB (312 bones × 75 to 120 keyframes
+  per clip).
+- **Horizontal-only camera.** The pitch stays at −20°: vertical mouse movement is stored in
+  `angvel.y` but never applied, and there is no scroll zoom.
+- **Animation speed not exposed.** `Animator::change_speed` (−5 to 5) exists, but nothing calls it,
+  so it cannot be changed from the UI.
+- **No blending between clips.** Switching animation restarts the new clip at time 0 with no
+  transition, so bones snap to the new pose.
+- **Linear interpolation only.** Keyframes are joined by plain lerps with no easing, so motion can
+  look stiff between poses.
+- **Bone names are not validated.** A bone name in a clip must exactly match the bone label
+  (`LeftForeArm`): a typo raises no error, and the bone silently stays in its rest rotation.
 
 ## Why this README
 
