@@ -129,12 +129,14 @@ fn visit(&self, idx: usize, bone: &Bone, parent: Option<&Bone>, stack: &mut Matr
 - `children(idx)` returns the children of a bone with their index: `(usize, &Bone)`.
 - `world_matrices` returns one matrix per bone, in the order of the list, computed again at every frame.
 
-<!-- TODO(nbacconn) · 3-4 lines (tu peux t'appuyer sur le schéma matrix-stack.svg du README)
-     - Pourquoi une pile plutôt que de multiplier les matrices des parents à chaque os ?
-     - Pourquoi la visite est-elle récursive (en profondeur) ? Dans quel ordre les os sont-ils visités ?
-     - Que se passerait-il si on oubliait le `pop` ?
-     - Qui a écrit quoi entre toi et tcros (push/pop d'un côté, visit de l'autre) ? -->
-✍️
+The `Matrix Stack` is a tool used to compute the world position of each bone
+taking in account the position of their parent.  
+Because a single bone can be the parent of multiple children,
+we need a tool that allow us to compute positions for one child branch
+(we use `push` to go forward in this branch),
+then to come back at the parent matrix (we use `pop` to come back),
+and then to compute the following branches with the same method
+(and this is done recursively).
 
 ## 4. Rendering one frame
 
@@ -238,11 +240,9 @@ While the right mouse button is held, each mouse move adds to the angular speed 
 - **Drawing:** one secondary command buffer, executed after those of the bones, in the same render pass.
 - **Input:** `imgui-winit-support` passes the window events to ImGui; the keys are ignored by HumanGL while ImGui uses the keyboard.
 
-<!-- TODO(nbacconn) · 3-4 lines
-     - Pourquoi écrire ton propre renderer plutôt qu'une crate toute faite (imgui-vulkan) ?
-     - Pourquoi un buffer par frame en vol (le bug de tearing, commit 492b0d9) ?
-     - Pourquoi l'interface est-elle dessinée en dernier ? -->
-✍️
+We use one `Vertex` and `Index` buffer per `frame_in_flight`
+so if a window is modified or moved, it won't modify a `Vertex` or `Index`
+buffer in use. 
 
 ## 8. Menu bar, windows and docking
 
@@ -262,19 +262,20 @@ While the right mouse button is held, each mouse move adds to the angular speed 
 | Docking | `tiling.rs` | 2 zones (left and right), 20 % of the width (at least 140 px), a window docks when it comes within 25 px of the edge |
 | Actions | `windows/utils.rs` | applies the changes of the frame (body, colours, sizes, animations, docking) after the windows are drawn |
 
-<!-- TODO(nbacconn) · 3-4 lines
-     - Pourquoi collecter les changements pendant la frame et les appliquer après (`PendingTilingChanges`, `apply_frame_actions`) ? (indice : le borrow checker)
-     - Comment as-tu fait le docking : quelles étapes pour une fenêtre qu'on lâche près d'un bord ?
-     - Pourquoi `no_drag_on_item` (commit 648a3b7) ? -->
-✍️
 
+The code is made so it's easy to add a new `menu` field, `tiling zone` or `window type`.
 ## 9. The build environment: Podman
 
 - `podman/Containerfile`: from `rust:latest`, installs `libvulkan-dev`, `vulkan-tools`, `vulkan-validationlayers`, `glslc`, the X11 libraries, `libxkbcommon` and `libwayland-dev`, and `clippy`.
 - `podman/run.sh`: builds the image if it is missing, detects Wayland or X11, and runs the command with `--device /dev/dri`, the display socket, and the project mounted on `/app`.
 
-<!-- TODO(nbacconn) · 3-4 lines
-     - Quel problème Podman règle-t-il sur une machine sans droits root, comme celles de l'école ?
-     - Comment l'affichage sort-il du conteneur (socket Wayland, /tmp/.X11-unix) ?
-     - Pourquoi Podman plutôt que Docker ? -->
-✍️
+Because a container has no screen or GPU by default, `podman/run.sh`
+bridges only the resources HumanGL needs from the host:
+the repository is bind-mounted at `/app` so shaders and Rust binaries are built directly
+into the host's `target/` folder, `/dev/dri` exposes the host GPU to Vulkan,
+and the active display socket
+(Wayland's `$XDG_RUNTIME_DIR/` `$WAYLAND_DISPLAY` or X11's `/tmp/.X11-unix`)
+is mounted into the container so `winit` opens its window directly on the host desktop.  
+Each `make` rule runs inside a disposable container (`--rm`) on top of the
+`rust-vulkan-env` image, keeping the toolchain identical across machines without
+requiring root privileges on the host.
