@@ -17,7 +17,7 @@ IMAGE_NAME = rust-vulkan-env
 # COMPILATION #
 RUNNER   = ./podman/run.sh
 CMPL     = cargo
-MODE     ?= dev
+MODE     ?= release
 UI_SAVE  = imgui.ini
 
 ifeq ($(MODE),release)
