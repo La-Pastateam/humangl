@@ -47,10 +47,9 @@ else
     all: build
 endif
 
-all: $(EXEC)
-
 $(EXEC): build run
 	@printf "$(BLUE)[INFO] Copie de l'exécutable $(EXEC) à la racine...$(NC)\n"
+	@cp "$(BIN_DIR)/$(EXEC)" "./$(EXEC)"
 	@printf "$(GREEN)[SUCCÈS] $(EXEC) compilé avec succès ($(MODE)). ✅\n$(NC)"
 
 build: compile-shaders
@@ -62,7 +61,7 @@ compile-shaders:
 	@$(RUNNER) bash -c "cd shaders && ./compile.sh"
 	@printf "$(GREEN)[SUCCÈS] Compilation des shaders terminée !$(NC)\n"
 
-run:
+run: compile-shaders
 	@printf "$(ORANGE)[INFO] Run de $(EXEC) en mode $(MODE) (via Podman)...$(NC)\n"
 	@$(RUNNER) $(CMPL) run $(RFLAG)
 
@@ -91,6 +90,18 @@ image-clean:
 	@podman rmi -f $(IMAGE_NAME) 2>/dev/null || true
 	@printf "$(GREEN)[SUCCÈS] Image Podman supprimée.$(NC)\n"
 
+clean:
+	@printf "$(ORANGE)[CLEAN] Suppression target/ et $(UI_SAVE) (via Podman)...$(NC)\n"
+	@$(RUNNER) $(CMPL) clean
+	@rm -f $(EXEC)
+	@printf "$(ORANGE)[CLEAN] Fichiers target et $(UI_SAVE) supprimés.$(NC)\n"
+
+fclean: clean image-clean
+	@rm -f $(EXEC)
+	@printf "$(RED)[FCLEAN] binaire et image supprimés.$(NC)\n"
+
+re: fclean all
+
 help:
 	@echo "Usage : make [règle] [MODE=dev|release]"
 	@echo ""
@@ -117,14 +128,3 @@ help:
 	@echo "  make MODE=release"
 	@echo "  make run "
 	@echo "  make re MODE=release"
-
-clean:
-	$(CMPL) clean
-	@printf "$(ORANGE)[CLEAN] Fichiers target supprimés.$(NC)\n"
-
-fclean: clean image-clean
-	@rm -f $(EXEC)
-	@rm -f $(UI_SAVE)
-	@printf "$(RED)[FCLEAN] binaire supprimé.$(NC)\n"
-
-re: fclean all
