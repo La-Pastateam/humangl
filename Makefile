@@ -87,8 +87,8 @@ image-clean:
 	@printf "$(GREEN)[SUCCÈS] Image Podman supprimée.$(NC)\n"
 
 clean:
-	@printf "$(ORANGE)[CLEAN] Suppression target/ et $(UI_SAVE) (via Podman)...$(NC)\n"
-	@$(RUNNER) $(CMPL) clean
+	@printf "$(ORANGE)[CLEAN] Suppression target/ et $(UI_SAVE)...$(NC)\n"
+	@$(CMPL) clean
 	@rm -f $(EXEC)
 	@printf "$(ORANGE)[CLEAN] Fichiers target et $(UI_SAVE) supprimés.$(NC)\n"
 
@@ -110,7 +110,7 @@ help:
 	@echo "  make fix         - Applique les corrections automatiques de Clippy (avec confirmation)"
 	@echo "  make image       - Construit l'image Podman (Containerfile)"
 	@echo "  make image-clean - Supprime l'image Podman du système"
-	@echo "  make clean       - Supprime le dossier target/ via Podman"
+	@echo "  make clean       - Supprime le dossier target/"
 	@echo "  make fclean      - clean + supprime l'exécutable $(EXEC) et l'image Podman"
 	@echo "  make re          - fclean puis all"
 	@echo "  make help        - Affiche cette aide"
