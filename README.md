@@ -138,7 +138,6 @@ Changing X, Y, or Z updates the bone's `dimension` field in memory right away. B
 
 <u>In the files</u>: the field `dimension` of each bone, in `resources/bodies/human/skeletons/woman.ron` (or `man.ron`).
 
-
 When the dimension of a member is modified, all child members are automatically repositioned – thanks to the matrix stack – whilst the `anchor` point is always calculated relative to the parent members, so they remain ‘glued’ together!  
 
 | Before: `LeftUpperArm` is 28 long | After: 50 long, the forearm follows |
@@ -184,7 +183,7 @@ This saves GPU memory, and resizing a limb only changes a matrix, so the vertice
   <img src="docs/diagrams/matrix-stack.svg" alt="The matrix stack during the visit: push(Torso), push(LeftUpperArm), push(LeftForeArm), then two pops back to the Torso, then push(RightUpperArm)" width="860">
 </p>
 
-`push(M)` multiplies the current top matrix by `M` (`top * M`) and pushes the result onto the stack.  
+> `push(M)` multiplies the current top matrix by `M` (`top * M`) and pushes the result onto the stack.  
 `pop()` removes the top matrix to restore the parent's transform.  
 Starting with the identity matrix at the base means root transforms apply in world space, and popping after visiting an arm's children prevents their transforms from leaking into the next sibling branch.
 
@@ -203,7 +202,7 @@ Starting with the identity matrix at the base means root transforms apply in wor
 | **Keyframe** | A snapshot of a pose (the rotation of each bone, plus any root movement) and the duration to reach the next pose. |
 | **Interpolation** | Blending smoothly between two keyframes so the movement stays fluid instead of jumping from pose to pose. |
 
-<!-- GPU, Vulkan, frame, shader: see the [Words to know of Scop](https://github.com/ficeloo/scop#words-to-know). -->
+>GPU, Vulkan, frame, shader: see the [Words to know of Scop](https://github.com/ficeloo/scop#words-to-know).
 
 ****
 
@@ -234,7 +233,7 @@ Podman runs rootless containers with a consistent Rust, Vulkan, glslc, and displ
 | `R` | Reset the size and colour of every bone (**Bones → Reset bones**) |
 | `Escape` | Quit (closing the window also quits) |
 
-Keys are read by their **physical position**, named after a QWERTY layout. They are ignored while you type in a text field of the interface.
+>Keys are read by their **physical position**, named after a QWERTY layout. They are ignored while you type in a text field of the interface.
 
 ### The interface
 
@@ -329,11 +328,11 @@ All rules accept `MODE=dev` (default) or `MODE=release`. The build, run, test an
 - **Other move patterns:** `six_seven`,  `orange_justice`, `default_dance`, `walk_plus`, `wave`, `stretch` and `t_pose`.
 - **A graphical interface to change each body part:** size and colour of every bone, with a reset per field, per bone, or for all bones.
 - **Change the body at runtime:** **3D Model → Change model** (or `M`) lists every body; click one to show it. Each body keeps its own animation and its own bone changes.
-- **Skeletons from files, and several bodies:** every body is a `.ron` file. Bodies are grouped in families, and all the bodies of a family share its animations. <!-- TODO(tcros) · 1-2 lines : format du fichier (un os = label, parent_idx, color, dimension, anchor, pivot), ce que ça permet. -->
+- **Skeletons from files, and several bodies:** every body is a `.ron` file. Bodies are grouped in families, and all the bodies of a family share its animations.
 
   | Family | Bodies (`skeletons/`) | Bones | Animations (`animations/`) |
   | --- | --- | ---: | --- |
-  | `human` | `woman`, `man` (with hands and feet) | 10, 14 | the 11 moves of [part 1](#1-the-movement-patterns) |
+  | `human` | `woman`, `man` (with hands and feet) | 10, 14 | the 10 moves of [part 1](#1-the-movement-patterns) |
   | `cat` | `cat` | 15 | `idle`, `walk`, `sit`, `pounce` (one-shot), `lick` (250 keyframes, 10 s) |
   | `tree` | `tree`: an apple tree with roots, branches, leaves and 26 apples, on a patch of grass | 312 | `idle`, `wind`, `storm`, `swirl` (the wind turns all around), `shake` (one-shot); 75 to 120 keyframes each |
 
@@ -350,9 +349,9 @@ All rules accept `MODE=dev` (default) or `MODE=release`. The build, run, test an
 - **Looping or one-shot animations:** a one-shot animation (`jump`) goes back to `idle` when it ends.
 - **Search fields:** in the body list, the bone list and the animation list.
 - **Window docking:** the interface windows dock to the left or right side of the screen.
-- **Orbit camera with inertia:** right click and drag to turn around the human.
+- **Orbit camera with inertia:** right click and drag to turn around the model.
 - **Keyboard shortcuts:** one key per window (`M`, `B`, `A`), and a window that lists them (`I`).
-- **Hide the interface (`U`):** for a clean view of the human.
+- **Hide the interface (`U`):** for a clean view of the model.
 - **Window resize and minimisation:** the swapchain is recreated at each resize, and rendering pauses while the window is minimised.
 - **Podman container:** the same build environment on every computer.
 
@@ -384,95 +383,14 @@ HumanGL starts from tcros's Scop, itself built on the [Vulkan Tutorial (Rust) by
 | Interface: Dear ImGui drawn with our own Vulkan pipeline, menu bar, windows, docking | Ours (nbacconn) | `src/ui/`, `shaders/imgui.*` |
 | Podman container, Makefile | Ours (nbacconn, tcros for the first Makefile) | `podman/`, `Makefile` |
 
-<!-- TODO(tcros) · 2 lines : qu'avez-vous retiré de Scop (textures, chargement de .obj, sélecteur de fichiers) et pourquoi ? -->
-✍️
+### Further informations
 
-### How it works
+You can check more of this project in the [docs](docs/) folder.  
 
-The code explained step by step, from the bones to the pixels on the screen: [docs/how-it-works.md](docs/how-it-works.md).
-
-### The math behind HumanGL
-
-Every formula used in the code, from a bone's matrix to the camera: [docs/math.md](docs/math.md).
-
-### Technical choices
-
-The choices we made, the problem each one solves, and the alternatives we didn't keep: [docs/technical-choices.md](docs/technical-choices.md).
-
-### Bugs & lessons learned
-
-The bugs we met, how we fixed them, and what we learned: [docs/lessons.md](docs/lessons.md).
-
-### Project structure
-
-```text
-.
-├── Cargo.toml                     crates and their versions
-├── Makefile                       build rules (see Instructions)
-├── README.md                      this file
-├── TODO.md                        our task list
-├── docs/                          the in-depth part of this README
-│   ├── diagrams/                  figures (SVG, light and dark themes)
-│   └── images/                    banner, screenshots and animations
-├── podman/
-│   ├── Containerfile              image rust-vulkan-env: Rust, Vulkan, glslc, X11/Wayland libraries
-│   └── run.sh                     runs a command in the container, with the GPU and the display
-├── resources/
-│   ├── bodies/                    one folder per family
-│   │   ├── human/
-│   │   │   ├── skeletons/         woman.ron (10 bones), man.ron (14 bones)
-│   │   │   └── animations/        the 11 human moves (.ron)
-│   │   ├── cat/                   skeletons/cat.ron (15 bones), animations/ (5 moves)
-│   │   └── tree/                  skeletons/tree.ron (312 bones), animations/ (5 moves)
-│   └── fonts/JetBrainsMono-Medium.ttf   font of the interface
-├── shaders/
-│   ├── compile.sh                 compiles the 4 shaders with glslc (the .spv are not committed)
-│   ├── shader.vert / shader.frag  the human: matrix and colour from the push constants
-│   └── imgui.vert / imgui.frag    the interface
-└── src/
-    ├── main.rs                    window, event loop, mouse and keyboard; an error stops the loop and is returned by main
-    ├── app.rs                     App: create, recreate_swapchain, destroy
-    ├── app/
-    │   ├── data.rs                AppData: every Vulkan handle
-    │   ├── render.rs              one frame: animation, camera, command buffers, uniform buffer
-    │   └── draw.rs                App::draw: draws one body part
-    ├── matrix_stack.rs            MatrixStack: push, pop, top
-    ├── model/
-    │   ├── box_mesh.rs            the 1×1×1 cube
-    │   └── load_model.rs          cube → vertices and indices
-    ├── body/
-    │   ├── bone.rs                Bone, BoneBuilder, Bone::transform
-    │   ├── skeleton.rs            Skeleton, validate, world_matrices (the visit with the matrix stack)
-    │   ├── load_skeleton.rs       reads a skeleton file, or every skeleton file of a folder
-    │   ├── body3d.rs              Body3D: a skeleton and its animator; load_bodies_repo reads every family
-    │   └── bodies.rs              Bodies: every body by name, and the current one
-    ├── animation/
-    │   ├── keyframe.rs            KeyFrame: rotations, root, duration
-    │   ├── animclip.rs            AnimationClip: sample, apply_pose (interpolation)
-    │   ├── animator.rs            Animator: current clip, time, speed, loop
-    │   ├── animate.rs             trait Animate
-    │   └── load_clip.rs           reads the .ron files of a folder
-    ├── interactions/
-    │   ├── camera.rs              orbit camera: yaw, pitch, inertia
-    │   └── key.rs                 keyboard shortcuts: Escape, I, U, M, B, A, R
-    ├── ui/
-    │   ├── setup.rs               UiSystem: font, pipeline, buffers and style of the interface
-    │   ├── menu_bar/              the menu bar (3D Model, Bones, Animations), its buttons and popups
-    │   ├── windows/
-    │   │   ├── draw.rs            draw_ui: draws every window of the frame
-    │   │   ├── search_model.rs    body list
-    │   │   ├── search_bone.rs     bone list
-    │   │   ├── bone.rs            bone window: dimension and colour
-    │   │   ├── search_animation.rs  animation list
-    │   │   ├── info.rs            shortcut window
-    │   │   └── utils.rs           applies the actions of a frame
-    │   └── tiling.rs              window docking
-    ├── utils/
-    │   ├── math.rs                vectors, Matrix4, Deg/Rad, perspective, look-at, lerp
-    │   └── color.rs               Rgba
-    ├── parser/obj.rs              OBJ parser (from Scop): its ObjModel holds the cube
-    └── vulkan/                    the Vulkan objects (from the tutorial and Scop)
-```
+- The code explained step by step, from the bones to the pixels on the screen in [how-it-works.md](docs/how-it-works.md).  
+- Every formula used in the code, from a bone's matrix to the camera in [math.md](docs/math.md).  
+- The choices we made, the problem each one solves, and the alternatives we didn't keep in [technical-choices.md](docs/technical-choices.md).  
+- The bugs we met, how we fixed them, and what we learned in [lessons.md](docs/lessons.md).
 
 ### Known limitations / future work
 
@@ -499,9 +417,9 @@ The bugs we met, how we fixed them, and what we learned: [docs/lessons.md](docs/
 
 ## Why this README
 
-This README is written for anyone discovering the project—whether a teammate, a fellow student with no 3D background, or a developer reading the code—as well as a reference for ourselves. Writing it helped clarify how our immediate-mode UI, matrix stack, and modular file layout fit together, and highlighted rough edges we still want to polish.
+This README is written for anyone discovering the project — whether a teammate, a fellow student with no 3D background, or a developer reading the code — as well as a reference for ourselves. Writing it helped clarify how our immediate-mode UI, matrix stack, and modular file layout fit together, and highlighted rough edges we still want to polish.
 
----
+****
 
 ## Resources
 
@@ -532,7 +450,7 @@ This README is written for anyone discovering the project—whether a teammate, 
 
 ### AI usage
 
-AI was used very little for the technical part of this project. The list below is **to be checked and completed by tcros and nbacconn**.
+AI was used very little for the technical part of this project. It helped solely for helping speeding up the tidious tasks :
 
 - **This README:** structure, figures, banner, screenshots and animations, tables, and the facts copied from the code (Claude, by Anthropic, and Gemini, by Google).
 - **Body and animation files:** `woman.ron` (converted from the old `Human::woman` code), `man.ron`, the cat and the tree (skeletons and animations), and the human moves `walk_plus`, `wave`, `stretch` and `orange_justice` were generated by Claude. The loading code (`src/body/`) is ours.
