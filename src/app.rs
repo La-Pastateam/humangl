@@ -22,9 +22,9 @@ use vulkanalia::vk::KhrSurfaceExtensionInstanceCommands;
 // NOTE: This trait was called `KhrSwapchainExtension` in versions of `vulkanalia` prior to `v0.31.0`.
 use vulkanalia::vk::KhrSwapchainExtensionDeviceCommands;
 
+use crate::body::{Bodies, Body3D};
 use crate::interactions::camera::Camera;
 use crate::model::{BoxMesh, load_model};
-use crate::body::{Bodies, Body3D};
 use crate::ui::UiSystem;
 use crate::utils::math::Deg;
 

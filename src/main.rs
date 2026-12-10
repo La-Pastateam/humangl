@@ -11,7 +11,7 @@ use log::*;
 use std::time::Instant;
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
-use winit::event::{DeviceEvent, ElementState};
+use winit::event::{DeviceEvent, ElementState, MouseScrollDelta};
 use winit::event::{Event, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, EventLoop};
 use winit::window::{Window, WindowId};
@@ -172,6 +172,11 @@ impl ApplicationHandler for GeneralApp {
             WindowEvent::CloseRequested => {
                 self.exit_app(event_loop);
             }
+
+            WindowEvent::MouseWheel { delta, .. } => match delta {
+                MouseScrollDelta::LineDelta(_, y) => app.camera.zoom(y),
+                _ => (),
+            },
 
             WindowEvent::MouseInput { button, state, .. } => match state {
                 ElementState::Pressed => {

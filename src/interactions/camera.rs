@@ -2,6 +2,8 @@ use crate::utils::math::{Angle, Deg, Point3, Vector2, point3, vec2};
 
 // ── Constants ────────────────────────────────────────────────────────────────────
 
+pub const ZOOM_SPEED: f32 = 40.0;
+
 const CENTER: Point3 = point3(0.0, 00.0, 0.0);
 
 // ── Camera ────────────────────────────────────────────────────────────────────
@@ -50,6 +52,10 @@ impl Camera {
 
     pub fn angvel(&self) -> Vector2 {
         self.angvel
+    }
+
+    pub fn zoom(&mut self, delta: f32) {
+        self.radius = (self.radius + (-delta) * ZOOM_SPEED).clamp(50.0, 500.0);
     }
 
     pub fn add_angvel(&mut self, delta: Vector2) {
