@@ -39,7 +39,7 @@ NC        = \033[0m
 
 ### REGLES D'INFERENCES ###
 # REGLES PHONY #
-.PHONY: all build compile-shaders run test clippy fix help clean fclean re image image-clean 
+.PHONY: all build compile-shaders run clippy fix help clean fclean re image image-clean 
 
 ifeq ($(MODE),release)
     all: $(EXEC)
@@ -64,10 +64,6 @@ compile-shaders:
 run: compile-shaders
 	@printf "$(ORANGE)[INFO] Run de $(EXEC) en mode $(MODE) (via Podman)...$(NC)\n"
 	@$(RUNNER) $(CMPL) run $(RFLAG)
-
-test:
-	@printf "$(BLUE)[INFO] Test du projet $(EXEC) (via Podman)...$(NC)\n"
-	@$(RUNNER) $(CMPL) test $(RFLAG)
 
 clippy:
 	@printf "$(BLUE)[INFO] Analyse Clippy de $(EXEC) (via Podman)...$(NC)\n"
@@ -110,7 +106,6 @@ help:
 	@echo "  make $(EXEC)        - Compile et copie l'exécutable $(EXEC) à la racine"
 	@echo "  make build       - Compile le projet dans Podman sans copier l'exécutable"
 	@echo "  make run         - Compile et exécute le projet dans le conteneur Podman (avec GPU et affichage)"
-	@echo "  make test        - Lance les tests dans Podman"
 	@echo "  make clippy      - Lance le linter Clippy dans Podman (warnings traités comme erreurs)"
 	@echo "  make fix         - Applique les corrections automatiques de Clippy (avec confirmation)"
 	@echo "  make image       - Construit l'image Podman (Containerfile)"
