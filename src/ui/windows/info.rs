@@ -39,7 +39,8 @@ impl InfoWindow {
             ShortcutEntry { key: "B", description: "Toggle Search Bone Window" },
             ShortcutEntry { key: "A", description: "Toggle Search Anim Window" },
             ShortcutEntry { key: "R", description: "Reset dimensions and colors" },
-            ShortcutEntry { key: "Mouse right Click", description: "Rotate model" },
+            ShortcutEntry { key: "Mouse Right Click", description: "Rotate model" },
+            ShortcutEntry { key: "Mouse Wheel", description: "Zoom in/out" },
         ];
 
         Self {

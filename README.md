@@ -208,6 +208,7 @@ Podman runs rootless containers with a consistent Rust, Vulkan, glslc, and displ
 | Input | Action |
 | --- | --- |
 | Right mouse button + drag | Turn the camera around the human. The camera keeps turning a little after you let go, then slows down. |
+| `Mouse wheel` | Zoom in or out on the 3D model |
 | `I` | Show / hide the list of shortcuts |
 | `U` | Show / hide the whole interface |
 | `M` | Open / close the body list (**3D Model → Change model**) |
@@ -275,7 +276,6 @@ All rules accept `MODE=dev` (default) or `MODE=release`. The build, run, test an
 | `make build` | Compiles the shaders and the project, without running it. |
 | `make compile-shaders` | Runs `shaders/compile.sh` only. |
 | `make run` | `cargo run`. |
-| `make test` | `cargo test`. |
 | `make clippy` | `cargo clippy` with warnings treated as errors. |
 | `make fix` | `cargo clippy --fix` after a `[y/N]` confirmation. |
 | `make image` | Builds the Podman image from `podman/Containerfile`. |
@@ -326,6 +326,7 @@ All rules accept `MODE=dev` (default) or `MODE=release`. The build, run, test an
 - **Search fields:** in the body list, the bone list and the animation list.
 - **Window docking:** the interface windows dock to the left or right side of the screen.
 - **Orbit camera with inertia:** right click and drag to turn around the model.
+- **Zoom in/out:** use the mouse wheel to zoom in or out.
 - **Keyboard shortcuts:** one key per window (`M`, `B`, `A`), and a window that lists them (`I`).
 - **Hide the interface (`U`):** for a clean view of the model.
 - **Window resize and minimisation:** the swapchain is recreated at each resize, and rendering pauses while the window is minimised.
