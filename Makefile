@@ -87,10 +87,12 @@ image-clean:
 	@printf "$(GREEN)[SUCCÈS] Image Podman supprimée.$(NC)\n"
 
 clean:
-	@printf "$(ORANGE)[CLEAN] Suppression target/ et $(UI_SAVE)...$(NC)\n"
+	@printf "$(ORANGE)[CLEAN] Suppression target/ ...$(NC)\n"
 	@$(CMPL) clean
+	@printf "$(ORANGE)[CLEAN] Suppression de l'executable...$(NC)\n"
 	@rm -f $(EXEC)
-	@printf "$(ORANGE)[CLEAN] Fichiers target et $(UI_SAVE) supprimés.$(NC)\n"
+	@printf "$(ORANGE)[CLEAN] Suppression de $(UI_SAVE)...$(NC)\n"
+	@rm -f $(UI_SAVE)
 
 fclean: clean image-clean
 	@rm -f $(EXEC)
